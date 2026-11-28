@@ -1,6 +1,3 @@
-using Microsoft.Playwright;
-using TeachingRecordSystem.Core.Services.Persons;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Persons;
 
 public static class InductionsPageExtensions
@@ -12,20 +9,20 @@ public static class InductionsPageExtensions
 
     public static Task ClickEditInductionStatusPageAsync(this IPage page)
     {
-        return page.GetByTestId($"change-induction-status").ClickAsync();
+        return page.GetSummaryListRowByKey("Status").ChangeLink.ClickAsync();
     }
 
     public static Task ClickEditInductionStartDatePageAsync(this IPage page)
     {
-        return page.GetByTestId($"change-induction-start-date").ClickAsync();
+        return page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
     }
     public static Task ClickEditInductionCompletedDatePageAsync(this IPage page)
     {
-        return page.GetByTestId($"change-induction-completed-date").ClickAsync();
+        return page.GetSummaryListRowByKey("Completion date").ChangeLink.ClickAsync();
     }
     public static Task ClickEditInductionExemptionReasonPageAsync(this IPage page)
     {
-        return page.GetByTestId($"change-induction-exemption-reason").ClickAsync();
+        return page.GetSummaryListRowByKey("Exemption reason").ChangeLink.ClickAsync();
     }
 
     public static Task AssertOnPersonInductionPageAsync(this IPage page, Guid personId)
@@ -63,27 +60,12 @@ public static class InductionsPageExtensions
         return page.WaitForUrlPathAsync($"/persons/{personId}/edit-induction/check-answers");
     }
 
-    public static Task AssertInductionStatusSelectedAsync(this IPage page, InductionStatus status)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{status}']");
-        return radioButton.Locator("xpath=following-sibling::label").IsCheckedAsync();
-    }
+    public static Task AssertInductionStatusSelectedAsync(this IPage page, InductionStatus status) =>
+        Expect(page.GetFieldByName<RadiosLocator>("InductionStatus").GetItemByValue(status.ToString()).Input).ToBeCheckedAsync();
 
-    public static Task SelectStatusAsync(this IPage page, InductionStatus status)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{status}']");
-        return radioButton.Locator("xpath=following-sibling::label").ClickAsync();
-    }
+    public static Task SelectStatusAsync(this IPage page, InductionStatus status) =>
+        page.GetFieldByName<RadiosLocator>("InductionStatus").GetItemByValue(status.ToString()).Input.CheckAsync();
 
-    public static Task SelectChangeReasonAsync(this IPage page, PersonInductionChangeReason reason)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{reason}']");
-        return radioButton.Locator("xpath=following-sibling::label").ClickAsync();
-    }
-
-    public static Task SelectExemptionReasonAsync(this IPage page, Guid exemptionReasonId)
-    {
-        var checkbox = page.Locator($"input[type='checkbox'][value='{exemptionReasonId}']");
-        return checkbox.Locator("xpath=following-sibling::label").ClickAsync();
-    }
+    public static Task SelectExemptionReasonAsync(this IPage page, Guid exemptionReasonId) =>
+        page.GetFieldByName<CheckboxesLocator>("ExemptionReasonIds").GetItemByValue(exemptionReasonId.ToString()).Input.CheckAsync();
 }

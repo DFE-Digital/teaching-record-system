@@ -21,23 +21,23 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Merge with another record");
+        await page.GetButtonByText("Merge with another record").ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.FillAsync("label:text-is('Enter the TRN of the other record you want to merge')", person2.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByLabelAsync("Enter the TRN of the other record you want to merge", person2.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
         // select Person 2 as primary record
         await page.ClickRadioByLabelAsync($"TRN {person2.Trn}");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm and update primary record");
+        await page.GetButtonByText("Confirm and update primary record").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person1.PersonId);
         await page.AssertBannerAsync("Success", $"Records merged for {string.JoinNonEmpty(' ', person1.FirstName, person1.MiddleName, person1.LastName)}");
@@ -62,19 +62,19 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Merge with another record");
+        await page.GetButtonByText("Merge with another record").ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.FillAsync("label:text-is('Enter the TRN of the other record you want to merge')", person2.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByLabelAsync("Enter the TRN of the other record you want to merge", person2.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
         // select Person 1 as primary record
         await page.ClickRadioByLabelAsync($"TRN {person1.Trn}");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.ClickRadioByLabelAsync(person2.FirstName);
         await page.ClickRadioByLabelAsync(person2.MiddleName);
@@ -83,16 +83,16 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickRadioByLabelAsync(person2.EmailAddress!);
         await page.ClickRadioByLabelAsync(person2.NationalInsuranceNumber!);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.AssertContentEqualsAsync(person2.FirstName, "First name");
-        await page.AssertContentEqualsAsync(person2.MiddleName, "Middle name");
-        await page.AssertContentEqualsAsync(person2.LastName, "Last name");
-        await page.AssertContentEqualsAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), "Date of birth");
-        await page.AssertContentEqualsAsync(person2.EmailAddress!, "Email");
-        await page.AssertContentEqualsAsync(person2.NationalInsuranceNumber!, "National Insurance number");
-        await page.ClickGovUkButtonAsync("Confirm and update primary record");
+        await Expect(page.GetSummaryListRowByKey("First name").Value).ToHaveTextAsync(person2.FirstName);
+        await Expect(page.GetSummaryListRowByKey("Middle name").Value).ToHaveTextAsync(person2.MiddleName);
+        await Expect(page.GetSummaryListRowByKey("Last name").Value).ToHaveTextAsync(person2.LastName);
+        await Expect(page.GetSummaryListRowByKey("Date of birth").Value).ToHaveTextAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Email").Value).ToHaveTextAsync(person2.EmailAddress!);
+        await Expect(page.GetSummaryListRowByKey("National Insurance number").Value).ToHaveTextAsync(person2.NationalInsuranceNumber!);
+        await page.GetButtonByText("Confirm and update primary record").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person1.PersonId);
         await page.AssertBannerAsync("Success", $"Records merged for {person2.FirstName} {person2.MiddleName} {person2.LastName}");
@@ -117,19 +117,19 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Merge with another record");
+        await page.GetButtonByText("Merge with another record").ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.FillAsync("label:text-is('Enter the TRN of the other record you want to merge')", person2.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByLabelAsync("Enter the TRN of the other record you want to merge", person2.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
         // select Person 1 as primary record
         await page.ClickRadioByLabelAsync($"TRN {person1.Trn}");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.ClickRadioByLabelAsync(person2.FirstName);
         await page.ClickRadioByLabelAsync(person2.MiddleName);
@@ -138,38 +138,38 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickRadioByLabelAsync(person2.EmailAddress!);
         await page.ClickRadioByLabelAsync(person2.NationalInsuranceNumber!);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.AssertContentEqualsAsync(person2.FirstName, "First name");
-        await page.AssertContentEqualsAsync(person2.MiddleName, "Middle name");
-        await page.AssertContentEqualsAsync(person2.LastName, "Last name");
-        await page.AssertContentEqualsAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), "Date of birth");
-        await page.AssertContentEqualsAsync(person2.EmailAddress!, "Email");
-        await page.AssertContentEqualsAsync(person2.NationalInsuranceNumber!, "National Insurance number");
-        await page.ClickBackLinkAsync();
+        await Expect(page.GetSummaryListRowByKey("First name").Value).ToHaveTextAsync(person2.FirstName);
+        await Expect(page.GetSummaryListRowByKey("Middle name").Value).ToHaveTextAsync(person2.MiddleName);
+        await Expect(page.GetSummaryListRowByKey("Last name").Value).ToHaveTextAsync(person2.LastName);
+        await Expect(page.GetSummaryListRowByKey("Date of birth").Value).ToHaveTextAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Email").Value).ToHaveTextAsync(person2.EmailAddress!);
+        await Expect(page.GetSummaryListRowByKey("National Insurance number").Value).ToHaveTextAsync(person2.NationalInsuranceNumber!);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person1.PersonId);
     }
 
 
     [Theory]
-    [InlineData("change-firstname-link")]
-    [InlineData("change-middlename-link")]
-    [InlineData("change-lastname-link")]
-    [InlineData("change-dob-link")]
-    [InlineData("change-email-link")]
-    [InlineData("change-gender-link")]
-    public async Task MergePerson_CYA_ClickChangeLink_RedirectsToMergePage(string testIdSelector)
+    [InlineData("First name")]
+    [InlineData("Middle name")]
+    [InlineData("Last name")]
+    [InlineData("Date of birth")]
+    [InlineData("Email")]
+    [InlineData("Gender")]
+    public async Task MergePerson_CYA_ClickChangeLink_RedirectsToMergePage(string rowKey)
     {
         var person1 = await TestData.CreatePersonAsync(p => p
             .WithFirstName("Alice").WithMiddleName("Amelia").WithLastName("Anderson")
@@ -185,16 +185,16 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Merge with another record");
+        await page.GetButtonByText("Merge with another record").ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.FillAsync("label:text-is('Enter the TRN of the other record you want to merge')", person2.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByLabelAsync("Enter the TRN of the other record you want to merge", person2.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
         // select Person 1 as primary record
         await page.ClickRadioByLabelAsync($"TRN {person1.Trn}");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
         await page.ClickRadioByLabelAsync(person2.FirstName);
@@ -205,29 +205,29 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickRadioByLabelAsync(person2.NationalInsuranceNumber!);
         await page.ClickRadioByLabelAsync(person2.Gender.ToString()!);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.AssertContentEqualsAsync(person2.FirstName, "First name");
-        await page.AssertContentEqualsAsync(person2.MiddleName, "Middle name");
-        await page.AssertContentEqualsAsync(person2.LastName, "Last name");
-        await page.AssertContentEqualsAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), "Date of birth");
-        await page.AssertContentEqualsAsync(person2.EmailAddress!, "Email");
-        await page.AssertContentEqualsAsync(person2.NationalInsuranceNumber!, "National Insurance number");
-        await page.ClickLinkForElementWithTestIdAsync(testIdSelector);
+        await Expect(page.GetSummaryListRowByKey("First name").Value).ToHaveTextAsync(person2.FirstName);
+        await Expect(page.GetSummaryListRowByKey("Middle name").Value).ToHaveTextAsync(person2.MiddleName);
+        await Expect(page.GetSummaryListRowByKey("Last name").Value).ToHaveTextAsync(person2.LastName);
+        await Expect(page.GetSummaryListRowByKey("Date of birth").Value).ToHaveTextAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Email").Value).ToHaveTextAsync(person2.EmailAddress!);
+        await Expect(page.GetSummaryListRowByKey("National Insurance number").Value).ToHaveTextAsync(person2.NationalInsuranceNumber!);
+        await page.GetSummaryListRowByKey(rowKey).ChangeLink.ClickAsync();
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
     }
 
     [Theory]
-    [InlineData("change-firstname-link")]
-    [InlineData("change-middlename-link")]
-    [InlineData("change-lastname-link")]
-    [InlineData("change-dob-link")]
-    [InlineData("change-email-link")]
-    [InlineData("change-ni-link")]
-    [InlineData("change-evidence-link")]
-    [InlineData("change-comments-link")]
-    public async Task MergePerson_CYA_ChangeDetails_ContinuesToCYA(string changeLink)
+    [InlineData("First name")]
+    [InlineData("Middle name")]
+    [InlineData("Last name")]
+    [InlineData("Date of birth")]
+    [InlineData("Email")]
+    [InlineData("National Insurance number")]
+    [InlineData("Evidence")]
+    [InlineData("Comments")]
+    public async Task MergePerson_CYA_ChangeDetails_ContinuesToCYA(string rowKey)
     {
         var person1 = await TestData.CreatePersonAsync(p => p
             .WithFirstName("Alice").WithMiddleName("Amelia").WithLastName("Anderson")
@@ -243,16 +243,16 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person1.PersonId);
-        await page.ClickGovUkButtonAsync("Merge with another record");
+        await page.GetButtonByText("Merge with another record").ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.FillAsync("label:text-is('Enter the TRN of the other record you want to merge')", person2.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByLabelAsync("Enter the TRN of the other record you want to merge", person2.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
         // select Person 1 as primary record
         await page.ClickRadioByLabelAsync($"TRN {person1.Trn}");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
         await page.ClickRadioByLabelAsync(person2.FirstName);
@@ -262,18 +262,18 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickRadioByLabelAsync(person2.EmailAddress!);
         await page.ClickRadioByLabelAsync(person2.NationalInsuranceNumber!);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.AssertContentEqualsAsync(person2.FirstName, "First name");
-        await page.AssertContentEqualsAsync(person2.MiddleName, "Middle name");
-        await page.AssertContentEqualsAsync(person2.LastName, "Last name");
-        await page.AssertContentEqualsAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), "Date of birth");
-        await page.AssertContentEqualsAsync(person2.EmailAddress!, "Email");
-        await page.AssertContentEqualsAsync(person2.NationalInsuranceNumber!, "National Insurance number");
+        await Expect(page.GetSummaryListRowByKey("First name").Value).ToHaveTextAsync(person2.FirstName);
+        await Expect(page.GetSummaryListRowByKey("Middle name").Value).ToHaveTextAsync(person2.MiddleName);
+        await Expect(page.GetSummaryListRowByKey("Last name").Value).ToHaveTextAsync(person2.LastName);
+        await Expect(page.GetSummaryListRowByKey("Date of birth").Value).ToHaveTextAsync(person2.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Email").Value).ToHaveTextAsync(person2.EmailAddress!);
+        await Expect(page.GetSummaryListRowByKey("National Insurance number").Value).ToHaveTextAsync(person2.NationalInsuranceNumber!);
 
 
-        await page.ClickLinkForElementWithTestIdAsync(changeLink);
+        await page.GetSummaryListRowByKey(rowKey).ChangeLink.ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
         await page.ClickRadioByLabelAsync(person1.FirstName);
@@ -282,25 +282,25 @@ public class MergePersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickRadioByLabelAsync(person1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
         await page.ClickRadioByLabelAsync(person1.EmailAddress!);
         await page.ClickRadioByLabelAsync(person1.NationalInsuranceNumber!);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnMergePersonCheckAnswersPageAsync(person1.PersonId);
-        await page.AssertContentEqualsAsync(person1.FirstName, "First name");
-        await page.AssertContentEqualsAsync(person1.MiddleName, "Middle name");
-        await page.AssertContentEqualsAsync(person1.LastName, "Last name");
-        await page.AssertContentEqualsAsync(person1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), "Date of birth");
-        await page.AssertContentEqualsAsync(person1.EmailAddress!, "Email");
-        await page.AssertContentEqualsAsync(person1.NationalInsuranceNumber!, "National Insurance number");
-        await page.ClickBackLinkAsync();
+        await Expect(page.GetSummaryListRowByKey("First name").Value).ToHaveTextAsync(person1.FirstName);
+        await Expect(page.GetSummaryListRowByKey("Middle name").Value).ToHaveTextAsync(person1.MiddleName);
+        await Expect(page.GetSummaryListRowByKey("Last name").Value).ToHaveTextAsync(person1.LastName);
+        await Expect(page.GetSummaryListRowByKey("Date of birth").Value).ToHaveTextAsync(person1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Email").Value).ToHaveTextAsync(person1.EmailAddress!);
+        await Expect(page.GetSummaryListRowByKey("National Insurance number").Value).ToHaveTextAsync(person1.NationalInsuranceNumber!);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonMergePageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonMatchesPageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnMergePersonEnterTrnPageAsync(person1.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person1.PersonId);
     }

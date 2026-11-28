@@ -35,11 +35,11 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
-        await page.ClickAcceptChangeButtonAsync();
+        await page.GetButtonByText("Accept change").ClickAsync();
 
         await page.AssertOnAcceptChangeRequestPageAsync(supportTaskReference);
 
-        await page.ClickConfirmButtonAsync();
+        await page.GetButtonByText("Confirm").ClickAsync();
 
         await page.AssertOnChangeRequestsPageAsync();
 
@@ -79,13 +79,13 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
-        await page.ClickRejectChangeButtonAsync();
+        await page.GetButtonByText("Reject change").ClickAsync();
 
         await page.AssertOnRejectChangeRequestPageAsync(supportTaskReference);
 
         await page.CheckAsync("label:text-is('Request and proof don’t match')");
 
-        await page.ClickRejectButtonAsync();
+        await page.GetButtonByText("Reject").ClickAsync();
 
         await page.AssertOnChangeRequestsPageAsync();
 
@@ -123,13 +123,13 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
-        await page.ClickRejectChangeButtonAsync();
+        await page.GetButtonByText("Reject change").ClickAsync();
 
         await page.AssertOnRejectChangeRequestPageAsync(supportTaskReference);
 
         await page.CheckAsync("label:text-is('Change no longer required')");
 
-        await page.ClickRejectButtonAsync();
+        await page.GetButtonByText("Reject").ClickAsync();
 
         await page.AssertOnChangeRequestsPageAsync();
 

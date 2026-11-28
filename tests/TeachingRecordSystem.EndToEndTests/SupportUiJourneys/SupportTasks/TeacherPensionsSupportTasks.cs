@@ -45,14 +45,14 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('Keep it as a separate record')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('The records do not match')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskConfirmKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
         await page.AssertFlashMessageAsync("Teachers’ Pensions duplicate task completed", "The records were not merged.");
     }
@@ -94,14 +94,14 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('Keep it as a separate record')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('The records do not match')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskConfirmKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
-        await page.ClickGovUkButtonAsync("Cancel");
+        await page.GetButtonByText("Cancel").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
     }
 
@@ -142,15 +142,15 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('Merge it with Record A')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMergePageAsync(supportTask.SupportTaskReference);
 
         await page.ClickRadioByLabelAsync($"{duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat, CultureInfo.InvariantCulture)}");
         await page.CheckAsync("label:text-is('No')"); //no evidence
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskResolveCheckAnswersPageAsync(supportTask.SupportTaskReference);
 
-        await page.ClickGovUkButtonAsync("Confirm and merge records");
+        await page.GetButtonByText("Confirm and merge records").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
         await page.AssertFlashMessageAsync("Teachers’ Pensions duplicate task completed");
     }
@@ -192,15 +192,15 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
         await page.CheckAsync("label:text-is('Merge it with Record A')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMergePageAsync(supportTask.SupportTaskReference);
 
         await page.ClickRadioByLabelAsync($"{duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat, CultureInfo.InvariantCulture)}");
         await page.CheckAsync("label:text-is('No')"); //no evidence
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskResolveCheckAnswersPageAsync(supportTask.SupportTaskReference);
 
-        await page.ClickGovUkButtonAsync("Cancel");
+        await page.GetButtonByText("Cancel").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
     }
 }

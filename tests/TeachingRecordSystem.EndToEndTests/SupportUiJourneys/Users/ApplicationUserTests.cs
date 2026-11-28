@@ -16,13 +16,13 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnApplicationUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync("add-application-user");
+        await page.GetButtonByText("Add application user").ClickAsync();
 
         await page.AssertOnAddApplicationUserPageAsync();
 
         await page.FillAsync("text=Name", applicationUserName);
 
-        await page.ClickGovUkButtonAsync("Save");
+        await page.GetButtonByText("Save").ClickAsync();
 
         var applicationUserId = await WithDbContextAsync(async dbContext =>
         {
@@ -58,7 +58,7 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnApplicationUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-application-user-{applicationUserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = applicationUser.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 
@@ -72,13 +72,13 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
         await page.FillAsync("text=Post logout redirect URIs", newPostLogoutRedirectUris);
         await page.FillAsync("text=Authentication scheme name", newAuthenticationSchemeName);
         await page.FillAsync("text=One Login client ID", newOneLoginClientId);
-        await page.CheckAsync("input[value='False']:below(legend:has-text('Use shared One Login signing keys'))");
+        await page.GetFieldByName<RadiosLocator>("UseSharedOneLoginSigningKeys").GetItemByValue("False").Input.CheckAsync();
         await page.FillAsync("text=One Login private key", newOneLoginPrivateKeyPem);
         await page.FillAsync("text=One Login redirect URI path", newOneLoginRedirectUri);
         await page.FillAsync("text=One Login post logout redirect URI path", newOneLoginPostLogoutRedirectUri);
-        await page.CheckAsync("input[value='Deferred']:below(legend:has-text('Record matching policy'))");
+        await page.GetFieldByName<RadiosLocator>("RecordMatchingPolicy").GetItemByValue("Deferred").Input.CheckAsync();
 
-        await page.ClickGovUkButtonAsync("Save changes");
+        await page.GetButtonByText("Save changes").ClickAsync();
 
         await page.AssertOnApplicationUsersPageAsync();
 
@@ -99,17 +99,17 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnApplicationUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-application-user-{applicationUserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = applicationUser.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 
-        await page.ClickLinkForElementWithTestIdAsync("AddApiKey");
+        await page.GetButtonByText("Add API key").ClickAsync();
 
         await page.AssertOnAddApiKeyPageAsync();
 
-        await page.FillAsync("label:text-is('Key')", apiKey);
+        await page.FillFieldByLabelAsync("Key", apiKey);
 
-        await page.ClickGovUkButtonAsync("Save");
+        await page.GetButtonByText("Save").ClickAsync();
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 
@@ -130,15 +130,15 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnApplicationUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-application-user-{applicationUserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = applicationUser.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"EditApiKey-{apiKey.ApiKeyId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = apiKey.ApiKeyId.ToString(), Exact = true }).ClickAsync();
 
         await page.AssertOnEditApiKeyPageAsync(apiKey.ApiKeyId);
 
-        await page.ClickGovUkButtonAsync("Expire");
+        await page.GetButtonByText("Expire").ClickAsync();
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 

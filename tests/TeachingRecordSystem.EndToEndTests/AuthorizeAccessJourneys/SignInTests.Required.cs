@@ -50,15 +50,15 @@ public partial class SignInTests
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/connect");
-        await page.ClickGovUkButtonAsync("Find your teaching record");
+        await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=No");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
         await page.CheckAsync("label:text-is('No')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/no-trn");
     }

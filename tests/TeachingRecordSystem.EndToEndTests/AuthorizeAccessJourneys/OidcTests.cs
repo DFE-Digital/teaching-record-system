@@ -21,7 +21,7 @@ public class OidcTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Act
         await page.GotoAsync($"{AuthorizeAccessBaseUrl}/oidc-test");
-        await page.ClickGovUkStartButtonAsync();
+        await page.GetButtonByText("Start").ClickAsync();
         await page.WaitForUrlPathAsync("/oidc-test/signed-in");
 
         // Assert
@@ -53,7 +53,7 @@ public class OidcTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GotoAsync($"{AuthorizeAccessBaseUrl}/oidc-test");
-        await page.ClickGovUkStartButtonAsync();
+        await page.GetButtonByText("Start").ClickAsync();
         await page.WaitForUrlPathAsync("/oidc-test/signed-in");
 
         await Expect(page.GetByLabel("Access token")).Not.ToHaveValueAsync("");
@@ -65,7 +65,7 @@ public class OidcTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickAsync("a:text-is('Test refresh token')");
         await page.WaitForUrlPathAsync("/oidc-test/refresh-token");
 
-        await page.ClickButtonAsync("Exchange refresh token for new access token");
+        await page.GetButtonByText("Exchange refresh token for new access token").ClickAsync();
         await page.WaitForSelectorAsync("input#OldAccessToken[value]:not([value=''])", new() { Timeout = 10000 });
 
         await Expect(page.GetByLabel("Old access token")).ToHaveValueAsync(initialAccessToken);

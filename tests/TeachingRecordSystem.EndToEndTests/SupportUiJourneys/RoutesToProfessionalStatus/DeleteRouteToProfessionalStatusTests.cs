@@ -22,16 +22,16 @@ public class DeleteRouteToProfessionalStatusTests(HostFixture hostFixture) : Tes
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"delete-route-link-{qualificationId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Delete route" }).ClickAsync();
 
         await page.AssertOnRouteDeleteChangeReasonPage(qualificationId);
-        await page.SelectRouteChangeReasonOption(deletionReason.ToString());
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ChangeReason", deletionReason);
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteDeleteCheckYourAnswersPageAsync(qualificationId);
-        await page.ClickGovUkButtonAsync("Confirm and delete route");
+        await page.GetButtonByText("Confirm and delete route").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
     }
@@ -51,16 +51,16 @@ public class DeleteRouteToProfessionalStatusTests(HostFixture hostFixture) : Tes
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"delete-route-link-{qualificationId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Delete route" }).ClickAsync();
 
         await page.AssertOnRouteDeleteChangeReasonPage(qualificationId);
-        await page.SelectRouteChangeReasonOption(deletionReason.ToString(), "some reason");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Some additional information");
+        await page.SelectChangeReasonAsync("ChangeReason", deletionReason, "some reason");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.Yes, "Some additional information");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteDeleteCheckYourAnswersPageAsync(qualificationId);
-        await page.ClickGovUkButtonAsync("Confirm and delete route");
+        await page.GetButtonByText("Confirm and delete route").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
     }

@@ -1,5 +1,4 @@
-using Microsoft.Playwright;
-
+using System.Text.RegularExpressions;
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.SupportTasks;
 
 public static class SupportTasksPageExtensions
@@ -19,7 +18,7 @@ public static class SupportTasksPageExtensions
     // Ticks the checkbox for the first task shown and returns its reference
     public static async Task<string> SelectFirstTaskAsync(this IPage page)
     {
-        var checkbox = page.Locator("[data-testid='results'] tbody input[type='checkbox']").First;
+        var checkbox = page.Table.Rows.GetByRole(AriaRole.Checkbox).First;
         var supportTaskReference = await checkbox.GetAttributeAsync("value");
 
         // The checkbox itself sits underneath its label, which is stretched across the row
@@ -33,8 +32,8 @@ public static class SupportTasksPageExtensions
         page.ClickAsync("label[for='select-all-tasks']");
 
     public static Task AssertSelectedTaskCountAsync(this IPage page, int count) =>
-        page.Locator($"[data-testid='selected-task-count']{TestBase.TextIsSelector(count.ToString())}").WaitForAsync();
+        Expect(page.GetByText(new Regex($@"(?<!\d){count} task{(count == 1 ? "" : "s")} selected"))).ToBeVisibleAsync();
 
     public static Task AssertNoTasksSelectedAsync(this IPage page) =>
-        page.Locator("[data-testid='selected-task-count']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Detached });
+        Expect(page.GetByText(new Regex(@"\d+ tasks? selected"))).Not.ToBeAttachedAsync();
 }

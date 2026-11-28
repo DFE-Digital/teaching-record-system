@@ -1,4 +1,3 @@
-using Microsoft.Playwright;
 using Optional;
 using TeachingRecordSystem.Core.DataStore.Postgres.Models;
 
@@ -37,15 +36,15 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/connect");
-        await page.ClickGovUkButtonAsync("Find your teaching record");
+        await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('National Insurance number')", person.NationalInsuranceNumber!);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(person.NationalInsuranceNumber!);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/found");
-        await page.ClickAsync("[data-testid='continue-link']");
+        await page.GetByRole(AriaRole.Link, new() { Name = "access your teaching record", Exact = true }).ClickAsync();
 
         await page.AssertSignedInAsync(person.Trn);
     }
@@ -66,20 +65,20 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/connect");
-        await page.ClickGovUkButtonAsync("Find your teaching record");
+        await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('National Insurance number')", TestData.GenerateNationalInsuranceNumber());
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('Teacher reference number')", person.Trn);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync(person.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/found");
-        await page.ClickAsync("[data-testid='continue-link']");
+        await page.GetByRole(AriaRole.Link, new() { Name = "access your teaching record", Exact = true }).ClickAsync();
 
         await page.AssertSignedInAsync(person.Trn);
     }
@@ -100,19 +99,19 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/connect");
-        await page.ClickGovUkButtonAsync("Find your teaching record");
+        await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=No");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('Teacher reference number')", person.Trn);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync(person.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/found");
-        await page.ClickAsync("[data-testid='continue-link']");
+        await page.GetByRole(AriaRole.Link, new() { Name = "access your teaching record", Exact = true }).ClickAsync();
 
         await page.AssertSignedInAsync(person.Trn);
     }
@@ -133,20 +132,20 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/connect");
-        await page.ClickGovUkButtonAsync("Find your teaching record");
+        await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('National Insurance number')", TestData.GenerateNationalInsuranceNumber());
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('Teacher reference number')", "9999999");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/not-found");
-        await page.ClickGovUkButtonAsync("Next");
+        await page.GetButtonByText("Next").ClickAsync();
 
         var trainingProvider = (await TestData.ReferenceDataCache.GetTrainingProvidersAsync())
             .First(x => !x.Name.Contains('\''));
@@ -155,19 +154,19 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
 
         await page.WaitForUrlPathAsync("/qts-status");
         await page.CheckAsync("text=Yes");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-details");
         await Expect(page.Locator("select#TrainingProviderId")).ToHaveCountAsync(1);
         await Expect(page.Locator("select#SubjectId")).ToHaveCountAsync(1);
         await Expect(page.Locator(".autocomplete__input")).ToHaveCountAsync(0);
-        await page.FillAsync("input#YearQtsReceived", TimeProvider.UtcNow.Year.ToString());
+        await page.FillFieldByNameAsync("YearQtsReceived", TimeProvider.UtcNow.Year.ToString());
         await page.SelectOptionAsync("select#TrainingProviderId", [new SelectOptionValue { Value = trainingProvider.TrainingProviderId.ToString() }]);
         await page.SelectOptionAsync("select#SubjectId", [new SelectOptionValue { Value = qtsSubject.TrainingSubjectId.ToString() }]);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
-        await page.ClickGovUkButtonAsync("Submit support request");
+        await page.GetButtonByText("Submit support request").ClickAsync();
 
         await page.WaitForUrlPathAsync("/request-submitted");
     }
@@ -258,28 +257,26 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GoToAuthorizeAccessTestStartPageAsync();
 
         await page.WaitForUrlPathAsync("/not-verified");
-        await page.ClickButtonAsync("Verify using my personal details");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Verify using my personal details", Exact = true }).ClickAsync();
 
         await page.WaitForUrlPathAsync("/name");
-        await page.FillAsync("label:text-is('First name')", TestData.GenerateFirstName());
-        await page.FillAsync("label:text-is('Last name')", TestData.GenerateLastName());
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.FillFieldByLabelAsync("First name", TestData.GenerateFirstName());
+        await page.FillFieldByLabelAsync("Last name", TestData.GenerateLastName());
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/date-of-birth");
-        await page.FillAsync("label:text-is('Day')", "15");
-        await page.FillAsync("label:text-is('Month')", "06");
-        await page.FillAsync("label:text-is('Year')", "1990");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync("15", "06", "1990");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('National Insurance number')", TestData.GenerateNationalInsuranceNumber());
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
         await page.CheckAsync("text=Yes");
-        await page.FillAsync("label:text-is('Teacher reference number')", "9999999");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/proof-of-identity");
         await page
@@ -291,10 +288,10 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
                     MimeType = "image/jpeg",
                     Buffer = TestData.JpegImage
                 });
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
-        await page.ClickGovUkButtonAsync("Submit support request");
+        await page.GetButtonByText("Submit support request").ClickAsync();
 
         await page.WaitForUrlPathAsync("/request-submitted");
     }

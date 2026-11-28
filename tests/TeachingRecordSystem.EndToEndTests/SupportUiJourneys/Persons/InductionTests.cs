@@ -28,25 +28,25 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(InductionStatus.Passed);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm induction details");
+        await page.GetButtonByText("Confirm induction details").ClickAsync();
         await page.AssertOnPersonInductionPageAsync(person.PersonId);
     }
 
@@ -69,18 +69,18 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(InductionStatus.Exempt);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionExemptionReasonPageAsync(person.PersonId);
         await page.SelectExemptionReasonAsync(exemptionReasonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
     }
@@ -104,27 +104,27 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(InductionStatus.Exempt);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionExemptionReasonPageAsync(person.PersonId);
         await page.SelectExemptionReasonAsync(exemptionReasonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionExemptionReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
     }
@@ -155,36 +155,36 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(inductionStatusToSelect);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.AssertDateInputAsync(setCompletedDate);
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("CompletedDate", setCompletedDate);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.AssertDateInputAsync(setStartDate);
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("StartDate", setStartDate);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.AssertInductionStatusSelectedAsync(inductionStatusToSelect);
@@ -214,33 +214,33 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickEditInductionStartDatePageAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.AssertDateInputAsync(setCompletedDate);
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("CompletedDate", setCompletedDate);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.AssertDateInputAsync(setStartDate);
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("StartDate", setStartDate);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonInductionPageAsync(person.PersonId);
     }
@@ -268,26 +268,26 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickEditInductionCompletedDatePageAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
 
         await page.SelectReasonMoreDetailsAsync(true, TestData.GenerateLoremIpsum(), "Enter details");
         await page.SelectUploadEvidenceAsync(true, "document.jpeg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.AssertDateInputAsync(setCompletedDate);
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("CompletedDate", setCompletedDate);
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonInductionPageAsync(person.PersonId);
     }
@@ -314,8 +314,8 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickEditInductionStartDatePageAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
     }
@@ -342,57 +342,57 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(InductionStatus.Passed);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Start date");
+        await page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Completion date");
+        await page.GetSummaryListRowByKey("Completion date").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Reason details");
+        await page.GetSummaryListRowByKey("Reason details").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Evidence");
+        await page.GetSummaryListRowByKey("Evidence").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Additional information");
+        await page.GetSummaryListRowByKey("Additional information").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
         await page.SelectReasonMoreDetailsAsync(true, "some details", "Enter details");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
     }
 
@@ -419,37 +419,37 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
         await page.SelectStatusAsync(InductionStatus.Passed);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setStartDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(setStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(setCompletedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(setCompletedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Status");
+        await page.GetSummaryListRowByKey("Status").ChangeLink.ClickAsync();
 
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
     }
@@ -477,42 +477,42 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
 
         await page.SelectStatusAsync(InductionStatus.Passed);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(startDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(startDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.FillDateInputAsync(completedDate);
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("CompletedDate").FillAsync(completedDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Status");
+        await page.GetSummaryListRowByKey("Status").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionStatusPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Start date");
+        await page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionStartDatePageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Completion date");
+        await page.GetSummaryListRowByKey("Completion date").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionCompletedDatePageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Reason details");
+        await page.GetSummaryListRowByKey("Reason details").ChangeLink.ClickAsync();
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
     }
@@ -540,12 +540,12 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonInductionPageAsync(personId);
-        await page.AssertContentContainsAsync(routeType.InductionExemptionReason!.Name, "Route induction exemption reason");
+        await Expect(page.GetSummaryListRowByKey("Route induction exemption reason").Value).ToContainTextAsync(routeType.InductionExemptionReason!.Name);
 
-        await page.ClickChangeLinkForSummaryListRowWithKeyAsync("Route induction exemption reason");
+        await page.GetSummaryListRowByKey("Route induction exemption reason").ChangeLink.ClickAsync();
 
         await page.AssertOnRouteDetailPageAsync(person.Qualifications!.OfType<RouteToProfessionalStatus>().Single().QualificationId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonInductionPageAsync(person.PersonId);
     }
@@ -571,23 +571,23 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         await page.ClickEditInductionExemptionReasonPageAsync();
 
         await page.AssertOnEditInductionExemptionReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync(PersonInductionChangeReason.AnotherReason);
-        await page.FillAsync("label:text-is('Enter a reason')", "A reason for editing induction");
+        await page.SelectChangeReasonAsync("ChangeReason", PersonInductionChangeReason.AnotherReason);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync("A reason for editing induction");
         await page.SelectReasonMoreDetailsAsync(false);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditInductionCheckYourAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnEditInductionExemptionReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonInductionPageAsync(person.PersonId);
     }
