@@ -7,7 +7,12 @@ RUN apk add --no-cache gcompat
 COPY . ./
 RUN dotnet tool restore
 RUN dotnet restore
-RUN dotnet publish --no-restore --configuration Release
+# AuthorizeAccess and SupportUi restore the same LibMan library from LibMan's shared cache, and when they're built in
+# parallel they can try to open the same cached file at once, which fails. Restore their libraries one project at a time
+# and skip LibMan's restore when publishing.
+RUN dotnet msbuild src/TeachingRecordSystem.AuthorizeAccess -t:LibraryManagerRestore -p:Configuration=Release && \
+    dotnet msbuild src/TeachingRecordSystem.SupportUi -t:LibraryManagerRestore -p:Configuration=Release
+RUN dotnet publish --no-restore --configuration Release -p:LibraryRestore=False
 RUN dotnet ef migrations bundle -p src/TeachingRecordSystem.Core/ --configuration Release --context TrsDbContext --output efbundle
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine3.24@sha256:d39b72ad1534fa0faf52b488bffb0762df7ba269d120f0338713d4dda2a41bf5
