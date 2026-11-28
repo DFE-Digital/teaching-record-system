@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.SupportTasks;
 
 public static class IntegrationTransactionExtensions
