@@ -83,7 +83,6 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         Assert.Equal(journeyInstance.State.AdditionalInformation, additionalInformation!.Value);
 
         var uploadedEvidenceLink = doc.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(uploadedEvidenceLink);
         Assert.Equal($"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} ({journeyInstance.State.Evidence.UploadedEvidenceFile!.FileSizeDescription})", uploadedEvidenceLink!.TrimmedText());
 
         void AssertCheckedRadioOption(string name, string expectedCheckedValue)
@@ -116,20 +115,18 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReasonDetail", "false" },
-                { "Evidence.UploadEvidence", "false" }
-            }
-        };
+            { "HasAdditionalReasonDetail", "false" },
+            { "Evidence.UploadEvidence", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AddReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AddReason", "Select a reason");
     }
 
     [Fact]
@@ -139,20 +136,18 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.AnotherReason.ToString() },
-                { "Evidence.UploadEvidence", "false" }
-            }
-        };
+            { "AddReason", AddMqReasonOption.AnotherReason.ToString() },
+            { "Evidence.UploadEvidence", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re adding this mandatory qualification");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re adding this mandatory qualification");
     }
 
     [Fact]
@@ -162,23 +157,21 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.AnotherReason.ToString() },
-                { "ProvideAdditionalInformation", "true" },
-                { "AdditionalInformation", "some additional information" },
-                { "AddReasonDetail", "" },
-                { "Evidence.UploadEvidence", "false" }
-            }
-        };
+            { "AddReason", AddMqReasonOption.AnotherReason.ToString() },
+            { "ProvideAdditionalInformation", "true" },
+            { "AdditionalInformation", "some additional information" },
+            { "AddReasonDetail", "" },
+            { "Evidence.UploadEvidence", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AddReasonDetail", "Enter a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AddReasonDetail", "Enter a reason");
     }
 
     [Fact]
@@ -188,21 +181,19 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
-                { "HasAdditionalReasonDetail", "false" },
-                { "Evidence.UploadEvidence", null }
-            }
-        };
+            { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
+            { "HasAdditionalReasonDetail", "false" },
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -212,21 +203,19 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
-                { "HasAdditionalReasonDetail", "false" },
-                { "Evidence.UploadEvidence", "true" }
-            }
-        };
+            { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
+            { "HasAdditionalReasonDetail", "false" },
+            { "Evidence.UploadEvidence", "true" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -236,22 +225,19 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
-                { "HasAdditionalReasonDetail", "false" },
-                { "Evidence.UploadEvidence", "true" },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(), "badevidence.exe") }
-            }
-        };
+            { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
+            { "HasAdditionalReasonDetail", "false" },
+            { "Evidence.UploadEvidence", "true" }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(), "badevidence.exe").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -261,23 +247,21 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
-                { "ProvideAdditionalInformation", "true" },
-                { "AddReasonDetail", "true" },
-                { "AdditionalInformation", new string('a', 4001) },
-                { "Evidence.UploadEvidence", "false" }
-            }
-        };
+            { "AddReason", AddMqReasonOption.NewInformationReceived.ToString() },
+            { "ProvideAdditionalInformation", "true" },
+            { "AddReasonDetail", "true" },
+            { "AdditionalInformation", new string('a', 4001) },
+            { "Evidence.UploadEvidence", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Additional detail must be 4000 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalInformation", "Additional detail must be 4000 characters or less");
     }
 
     [Fact]
@@ -292,24 +276,20 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var addReasonDetail = "More details";
         var additionalInformation = "Additional information";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", addReason.ToString() },
-                { "ProvideAdditionalInformation", hasAdditionalReasonDetail.ToString() },
-                { "AdditionalInformation", additionalInformation},
-                { "AddReasonDetail", addReasonDetail },
-                { "Evidence.UploadEvidence", "false" }
-            }
-        };
+            { "AddReason", addReason.ToString() },
+            { "ProvideAdditionalInformation", hasAdditionalReasonDetail.ToString() },
+            { "AdditionalInformation", additionalInformation},
+            { "AddReasonDetail", addReasonDetail },
+            { "Evidence.UploadEvidence", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
 
         Assert.Equal(addReason, journeyInstance.State.AddReason);
         Assert.Equal(hasAdditionalReasonDetail, journeyInstance.State.ProvideAdditionalInformation);
@@ -328,24 +308,19 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var hasAdditionalReasonDetail = false;
         var evidenceFileName = "evidence.pdf";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "AddReason", addReason.ToString() },
-                { "AdditionalInformation", addReason.ToString() },
-                { "ProvideAdditionalInformation", hasAdditionalReasonDetail.ToString() },
-                { "Evidence.UploadEvidence", "true" },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(), evidenceFileName) }
-            }
-        };
+            { "AddReason", addReason.ToString() },
+            { "AdditionalInformation", addReason.ToString() },
+            { "ProvideAdditionalInformation", hasAdditionalReasonDetail.ToString() },
+            { "Evidence.UploadEvidence", "true" }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(), evidenceFileName).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
 
         Assert.Equal(addReason, journeyInstance.State.AddReason);
         Assert.False(journeyInstance.State.ProvideAdditionalInformation);
@@ -386,17 +361,13 @@ public class ReasonTests(HostFixture hostFixture) : AddMqTestBase(hostFixture)
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

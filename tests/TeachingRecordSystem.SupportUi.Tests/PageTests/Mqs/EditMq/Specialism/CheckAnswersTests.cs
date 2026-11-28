@@ -48,14 +48,12 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqSpecialismTestBa
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var changeSummary = doc.GetElementByTestId("change-summary");
-        Assert.NotNull(changeSummary);
-        Assert.Equal(oldMqSpecialism.GetTitle(), changeSummary.GetElementByTestId("current-specialism")!.TrimmedText());
-        Assert.Equal(newMqSpecialism.GetTitle(), changeSummary.GetElementByTestId("new-specialism")!.TrimmedText());
+        Assert.Equal(oldMqSpecialism.GetTitle(), changeSummary.GetElementByTestId("current-specialism").TrimmedText());
+        Assert.Equal(newMqSpecialism.GetTitle(), changeSummary.GetElementByTestId("new-specialism").TrimmedText());
         var changeReasonSummary = doc.GetElementByTestId("change-reason-summary");
-        Assert.NotNull(changeReasonSummary);
-        Assert.Equal(changeReason.GetDisplayName(), changeReasonSummary.GetElementByTestId("change-reason")!.TrimmedText());
-        Assert.Equal(!string.IsNullOrEmpty(changeReasonDetail) ? changeReasonDetail : "None", changeReasonSummary.GetElementByTestId("change-reason-detail")!.TrimmedText());
-        var uploadedEvidenceLink = changeReasonSummary.GetElementByTestId("uploaded-evidence-file-link");
+        Assert.Equal(changeReason.GetDisplayName(), changeReasonSummary.GetElementByTestId("change-reason").TrimmedText());
+        Assert.Equal(!string.IsNullOrEmpty(changeReasonDetail) ? changeReasonDetail : "None", changeReasonSummary.GetElementByTestId("change-reason-detail").TrimmedText());
+        var uploadedEvidenceLink = changeReasonSummary.FindElementByTestId("uploaded-evidence-file-link");
         if (uploadEvidence)
         {
             Assert.NotNull(uploadedEvidenceLink);
@@ -98,10 +96,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqSpecialismTestBa
                 }
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -109,8 +104,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqSpecialismTestBa
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Mandatory qualification changed");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Mandatory qualification changed");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
 
@@ -163,10 +158,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqSpecialismTestBa
                 }
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -17,18 +17,14 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
         AssertTitle(entry, "Teachers’ Pensions potential duplicate task resolved");
 
         var mergeMessage = entry.GetElementByTestId("merge-message");
-        Assert.NotNull(mergeMessage);
         Assert.Contains($"Record merged with TRN {deactivatedPerson.Trn}", mergeMessage!.TextContent);
 
-        Assert.NotNull(entry.GetElementByTestId("name"));
+        Assert.NotNull(entry.FindElementByTestId("name"));
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
         var taskLink = entry.GetElementByTestId("support-task-link");
-        Assert.NotNull(taskLink);
 
         var reason = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(reason);
         Assert.Contains("Some comments", reason!.TextContent);
     }
 
@@ -43,12 +39,11 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
 
         // Assert
         var mergeMessage = entry.GetElementByTestId("merge-message");
-        Assert.NotNull(mergeMessage);
         Assert.Contains(retainedPerson.Trn!, mergeMessage!.TextContent);
         Assert.Contains("Record merged into TRN", mergeMessage.TextContent);
         Assert.Contains("and deactivated", mergeMessage.TextContent);
 
-        Assert.Null(entry.GetElementByTestId("name"));
+        Assert.Null(entry.FindElementByTestId("name"));
     }
 
     [Fact]
@@ -62,25 +57,21 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
 
         // Assert
         var mergeMessage = entry.GetElementByTestId("merge-message");
-        Assert.NotNull(mergeMessage);
         Assert.Contains(deactivatedPerson.Trn!, mergeMessage!.TextContent);
         Assert.Contains(retainedPerson.Trn!, mergeMessage.TextContent);
         Assert.Contains("merged with TRN", mergeMessage.TextContent);
         Assert.Contains("and deactivated", mergeMessage.TextContent);
 
         var deactivatedPersonLink = entry.GetElementByTestId("deactivated-person-link");
-        Assert.NotNull(deactivatedPersonLink);
         Assert.Contains(deactivatedPerson.Trn!, deactivatedPersonLink!.TextContent);
 
         var retainedPersonLink = entry.GetElementByTestId("retained-person-link");
-        Assert.NotNull(retainedPersonLink);
         Assert.Contains(retainedPerson.Trn!, retainedPersonLink!.TextContent);
 
-        Assert.NotNull(entry.GetElementByTestId("name"));
+        Assert.NotNull(entry.FindElementByTestId("name"));
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
-        Assert.Null(entry.GetElementByTestId("support-task-link"));
+        Assert.Null(entry.FindElementByTestId("support-task-link"));
     }
 
     [Fact]
@@ -93,7 +84,7 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
         var entry = await GetEntryHtmlAsync(process.ProcessId, retainedPerson.PersonId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("name"));
+        Assert.Null(entry.FindElementByTestId("name"));
     }
 
     [Fact]
@@ -106,7 +97,7 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
         var entry = await GetEntryHtmlAsync(process.ProcessId, retainedPerson.PersonId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -120,9 +111,8 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithMergeTests(HostFixt
 
         // Assert
         var createdMessage = entry.GetElementByTestId("support-task-created-message");
-        Assert.NotNull(createdMessage);
         Assert.Contains("TRN request manual checks needed support task", createdMessage!.TextContent);
-        Assert.NotNull(entry.GetElementByTestId("created-task-link"));
+        Assert.NotNull(entry.FindElementByTestId("created-task-link"));
     }
 
     private async Task<(Person RetainedPerson, Person DeactivatedPerson, SupportTask SupportTask, Process Process)> CreateProcessAsync(

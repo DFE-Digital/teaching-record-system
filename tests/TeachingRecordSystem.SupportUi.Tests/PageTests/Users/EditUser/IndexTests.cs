@@ -130,14 +130,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", user.Name },
-                { "Role", user.Role! }
-            }
-        };
+            { "Name", user.Name },
+            { "Role", user.Role! }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -153,14 +150,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var user = await TestData.CreateUserAsync(role: UserRoles.AccessManager);
         SetCurrentUser(user);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(Guid.NewGuid()))
+        var request = new FormSubmission(GetRequestPath(Guid.NewGuid()))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", "Some Name" },
-                { "Role", UserRoles.RecordManager }
-            }
-        };
+            { "Name", "Some Name" },
+            { "Role", UserRoles.RecordManager }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -179,20 +173,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var existingUser = await TestData.CreateUserAsync();
         const string role = UserRoles.AlertsManagerTra;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Role", role }
-            }
-        };
+            { "Role", role }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a name");
     }
 
     [Fact]
@@ -204,20 +195,18 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", "New Name" }
-            }
-        };
+            { "Name", "New Name" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Role", "Select a role");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        // The role options are radios in a table rather than a single radios component, so the error is checked in the summary
+        Assert.ErrorSummaryContains(doc, "Select a role");
     }
 
     [Fact]
@@ -229,13 +218,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", "New Name" }
-            }
-        };
+            { "Name", "New Name" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -257,14 +243,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", existingUser.Name },
-                { "Role", "XXXXXX" }
-            }
-        };
+            { "Name", existingUser.Name },
+            { "Role", "XXXXXX" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -282,14 +265,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", existingUser.Name },
-                { "Role", UserRoles.Administrator }
-            }
-        };
+            { "Name", existingUser.Name },
+            { "Role", UserRoles.Administrator }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -307,15 +287,12 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", existingUser.Name },
-                { "Role", existingUser.Role! },
-                { "TeamId", Guid.NewGuid() }
-            }
-        };
+            { "Name", existingUser.Name },
+            { "Role", existingUser.Role! },
+            { "TeamId", Guid.NewGuid() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -333,14 +310,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", existingUser.Name },
-                { "Role", UserRoles.Administrator }
-            }
-        };
+            { "Name", existingUser.Name },
+            { "Role", UserRoles.Administrator }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -373,15 +347,12 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var newRole = changeRole ? UserRoles.AlertsManagerTra : existingUser.Role;
         var newTeamId = changeTeam ? (await TestData.CreateTeamAsync()).TeamId : existingTeam.TeamId;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "Role", newRole! },
-                { "TeamId", newTeamId }
-            }
-        };
+            { "Name", newName },
+            { "Role", newRole! },
+            { "TeamId", newTeamId }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -424,8 +395,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         }
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, $"{newName} {expectedFlashMessage}");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{newName} {expectedFlashMessage}");
     }
 
     [Fact]
@@ -548,8 +519,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, $"{existingUser.Name}\u2019s account has been reactivated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{existingUser.Name}\u2019s account has been reactivated");
     }
 
     private static string GetRequestPath(Guid userId) => $"/users/{userId}";

@@ -48,8 +48,7 @@ public class NotFoundTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.QtsStatus(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.QtsStatus(coordinator.InstanceId));
             });
 
     private async Task SetupInstanceStateAsync(

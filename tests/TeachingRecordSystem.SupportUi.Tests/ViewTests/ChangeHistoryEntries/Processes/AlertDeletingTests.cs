@@ -37,7 +37,7 @@ public class AlertDeletingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
 
         // Assert
         AssertTitle(entry, "Alert deleted");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class AlertDeletingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
 
         // Assert
         AssertTitle(entry, "Alert deleted");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Theory]
@@ -85,12 +85,11 @@ public class AlertDeletingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
         AssertTitle(entry, "Alert deleted");
 
         var changeReasonDetails = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(changeReasonDetails);
 
         var changeReasonDetailsSummary = changeReasonDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for deleting alert", changeReasonDetailsSummary?.TrimmedText());
 
-        changeReasonDetails.AssertSummaryListRowValueContentMatches("Reason", expectedReasonDetails);
+        Assert.SummaryListHasRow(changeReasonDetails, "Reason", expectedReasonDetails);
     }
 
     private Task<IHtmlElement> PublishAlertDeletedEventAsync(AlertType alertType, IChangeReasonInfo? changeReason = null)

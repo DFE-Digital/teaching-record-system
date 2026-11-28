@@ -59,20 +59,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var user = await TestData.CreateUserAsync(role: UserRoles.AccessManager);
         SetCurrentUser(user);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/users/add")
+        var request = new FormSubmission("/users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Email", "" }
-            }
-        };
+            { "Email", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Email", "Enter an email address");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Email", "Enter an email address");
     }
 
 
@@ -87,20 +84,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         ConfigureUserServiceMock(email, null);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/users/add")
+        var request = new FormSubmission("/users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Email", email }
-            }
-        };
+            { "Email", email }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Email", "User does not exist");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Email", "User does not exist");
     }
 
     [Fact]
@@ -112,13 +106,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var email = "an.email";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/users/add")
+        var request = new FormSubmission("/users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Email", email }
-            }
-        };
+            { "Email", email }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -145,20 +136,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/users/add")
+        var request = new FormSubmission("/users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Email", email }
-            }
-        };
+            { "Email", email }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/users/add/confirm?userId={userId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/users/add/confirm?userId={userId}");
     }
 
     [Fact]
@@ -180,20 +167,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId.ToString()
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/users/add")
+        var request = new FormSubmission("/users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Email", email }
-            }
-        };
+            { "Email", email }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/users/{existingUser.UserId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/users/{existingUser.UserId}");
     }
 
     private void ConfigureUserServiceMock(string email, User? user) =>

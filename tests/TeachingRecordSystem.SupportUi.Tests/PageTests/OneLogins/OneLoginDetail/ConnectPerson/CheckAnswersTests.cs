@@ -43,14 +43,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
         var doc = await Assert.HtmlResponseAsync(response);
 
         var summaryList = doc.GetElementByTestId("summary");
-        Assert.NotNull(summaryList);
-        Assert.Equal("test@example.com", summaryList.GetSummaryListValueByKey("GOV.UK One Login email address"));
-        Assert.Equal(person.Trn, summaryList.GetSummaryListValueByKey("TRN"));
-        Assert.Equal("Data loss or incomplete information", summaryList.GetSummaryListValueByKey("Reason"));
+        Assert.SummaryListHasRow(summaryList, "GOV.UK One Login email address", "test@example.com");
+        Assert.SummaryListHasRow(summaryList, "TRN", person.Trn);
+        Assert.SummaryListHasRow(summaryList, "Reason", "Data loss or incomplete information");
 
         var checkAnswersUrl = $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
         var expectedChangeLink = $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}";
-        Assert.Equal(expectedChangeLink, doc.GetElementByTestId("change-reason-link")?.GetAttribute("href"));
+        Assert.Equal(expectedChangeLink, doc.FindElementByTestId("change-reason-link")?.GetAttribute("href"));
 
         var checkbox = doc.QuerySelector<IHtmlInputElement>("input[name='IdentityConfirmed'][type='checkbox']");
         if (isVerified)
@@ -92,8 +91,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
         var doc = await Assert.HtmlResponseAsync(response);
 
         var summaryList = doc.GetElementByTestId("summary");
-        Assert.NotNull(summaryList);
-        Assert.Equal("Another reason: Custom connection reason", summaryList.GetSummaryListValueByKey("Reason"));
+        Assert.SummaryListHasRow(summaryList, "Reason", "Another reason: Custom connection reason");
     }
 
     [Fact]
@@ -115,19 +113,17 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
                 ConnectReason = ConnectPersonReason.DataLossOrIncompleteInformation
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "IdentityConfirmed", "false" }
-            }
-        };
+            { "IdentityConfirmed", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "IdentityConfirmed", "Confirm you’ve completed the required identity checks");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "IdentityConfirmed", "Confirm you’ve completed the required identity checks");
     }
 
     [Fact]
@@ -149,20 +145,16 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
                 ConnectReason = ConnectPersonReason.DataLossOrIncompleteInformation
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "IdentityConfirmed", "true" }
-            }
-        };
+            { "IdentityConfirmed", "true" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -193,9 +185,9 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
         var expectedFlashMessage = $"Record connected to {string.JoinNonEmpty(' ', person.FirstName, person.MiddleName, person.LastName)}’s GOV.UK One Login";
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, expectedFlashMessage);
+        Assert.NotificationBannerContains(nextPageDoc, expectedFlashMessage);
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -219,17 +211,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
                 ConnectReason = ConnectPersonReason.DataLossOrIncompleteInformation
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -251,9 +239,9 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
         var expectedFlashMessage = $"Record connected to {string.JoinNonEmpty(' ', person.FirstName, person.MiddleName, person.LastName)}’s GOV.UK One Login";
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, expectedFlashMessage);
+        Assert.NotificationBannerContains(nextPageDoc, expectedFlashMessage);
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -278,17 +266,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : ConnectPersonTestBase(
                 ReasonDetail = "Custom connection reason details"
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         Events.AssertProcessesCreated(p =>
         {

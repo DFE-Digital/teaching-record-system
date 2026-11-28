@@ -119,19 +119,17 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
                 EndDate = newEndDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Evidence.UploadEvidence", "False" }
-            }
-        };
+            { "Evidence.UploadEvidence", "False" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, expectedErrorField, "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, expectedErrorField, "Select a reason");
     }
 
     [Fact]
@@ -152,20 +150,18 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
                 CurrentStatus = oldStatus
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "ChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
-                 { "Evidence.UploadEvidence", "" }
-            }
-        };
+             { "ChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
+             { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -186,20 +182,18 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
                 CurrentStatus = oldStatus
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "ChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
-                 { "Evidence.UploadEvidence", "True" }
-            }
-        };
+             { "ChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
+             { "Evidence.UploadEvidence", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -234,7 +228,8 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Theory]
@@ -312,8 +307,7 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         Assert.True(journeyInstance.State.ProvideAdditionalInformation);
         Assert.Equal("Some more details", journeyInstance.State.AdditionalInformation);
@@ -337,22 +331,20 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
                 EndDate = newEndDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "StatusChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
-                { "ProvideAdditionalInformation", "True" },
-                { "AdditionalInformation", "" },
-                { "Evidence.UploadEvidence", "False" }
-            }
-        };
+            { "StatusChangeReason", MqChangeStatusReasonOption.ChangeOfStatus.ToString() },
+            { "ProvideAdditionalInformation", "True" },
+            { "AdditionalInformation", "" },
+            { "Evidence.UploadEvidence", "False" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Enter additional detail");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalInformation", "Enter additional detail");
     }
 
     [Fact]
@@ -383,7 +375,7 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var provideAdditionalInformationRadioButtons = doc.GetElementByTestId("has-additional-reason_detail-options")!.GetElementsByTagName("input");
+        var provideAdditionalInformationRadioButtons = doc.GetElementByTestId("has-additional-reason_detail-options").GetElementsByTagName("input");
         var selectedOption = provideAdditionalInformationRadioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedOption);
         Assert.Equal("True", selectedOption.GetAttribute("value"));
@@ -408,10 +400,7 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFix
                 CurrentStatus = oldStatus
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

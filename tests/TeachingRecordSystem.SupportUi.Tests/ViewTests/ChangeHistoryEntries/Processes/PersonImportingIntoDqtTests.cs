@@ -55,8 +55,9 @@ public class PersonImportingIntoDqtTests(HostFixture hostFixture) : ChangeHistor
         var recordDetailsSummary = recordDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Record details", recordDetailsSummary?.TrimmedText());
 
-        entry.AssertSummaryListHasRows(
-            ("TRN", person.Trn!),
+        Assert.SummaryListHasRows(
+            entry,
+            ("TRN", person.Trn),
             ("Name", $"{person.FirstName} {person.MiddleName} {person.LastName}"),
             ("Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)),
             ("Email address", person.EmailAddress),
@@ -103,8 +104,7 @@ public class PersonImportingIntoDqtTests(HostFixture hostFixture) : ChangeHistor
         var recordDetails = entry.QuerySelector("details");
         Assert.NotNull(recordDetails);
 
-        entry.AssertSummaryListHasRows(
-            ("TRN", person.Trn!));
+        Assert.SummaryListHasRows(entry, ("TRN", person.Trn));
     }
 
     private async Task<IHtmlElement> PublishPersonImportedIntoDqtEventAsync(

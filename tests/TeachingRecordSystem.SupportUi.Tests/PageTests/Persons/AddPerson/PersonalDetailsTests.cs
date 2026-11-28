@@ -23,7 +23,7 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").OfType<IHtmlButtonElement>();
         Assert.Collection(buttons,
@@ -54,22 +54,18 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var firstName = doc.GetChildElementOfTestId<IHtmlInputElement>("edit-details-first-name", "input");
-        var middleName = doc.GetChildElementOfTestId<IHtmlInputElement>("edit-details-middle-name", "input");
-        var lastName = doc.GetChildElementOfTestId<IHtmlInputElement>("edit-details-last-name", "input");
-        var dateOfBirth = doc.GetChildElementsOfTestId<IHtmlInputElement>("edit-details-date-of-birth", "input");
-        var emailAddress = doc.GetChildElementOfTestId<IHtmlInputElement>("edit-details-email-address", "input");
-        var nationalInsuranceNumber = doc.GetChildElementOfTestId<IHtmlInputElement>("edit-details-national-insurance-number", "input");
-        var genderSelection = doc.GetChildElementsOfTestId<IHtmlInputElement>("edit-details-gender-options", "input[type='radio']")
-            .Single(i => i.IsChecked);
+        var firstName = doc.GetFieldByName<TextInput>("FirstName");
+        var middleName = doc.GetFieldByName<TextInput>("MiddleName");
+        var lastName = doc.GetFieldByName<TextInput>("LastName");
+        var dateOfBirth = doc.GetFieldByName<DateInput>("DateOfBirth");
+        var emailAddress = doc.GetFieldByName<TextInput>("EmailAddress");
+        var nationalInsuranceNumber = doc.GetFieldByName<TextInput>("NationalInsuranceNumber");
+        var genderSelection = doc.GetFieldByName<Radios>("Gender").CheckedItem!;
 
         Assert.Equal("Alfred", firstName.Value.Trim());
         Assert.Equal("The", middleName.Value.Trim());
         Assert.Equal("Great", lastName.Value.Trim());
-        Assert.Collection(dateOfBirth,
-            day => Assert.Equal("1", day.Value.Trim()),
-            month => Assert.Equal("2", month.Value.Trim()),
-            year => Assert.Equal("1980", year.Value.Trim()));
+        Assert.Equal(new DateOnly(1980, 2, 1), dateOfBirth.Value);
         Assert.Equal("test@test.com", emailAddress.Value.Trim());
         Assert.Equal("AB 12 34 56 C", nationalInsuranceNumber.Value.Trim());
         Assert.Equal("Female", genderSelection.Value.Trim());
@@ -91,8 +87,7 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var genderOptions = doc.GetChildElementsOfTestId<IHtmlInputElement>("edit-details-gender-options", "input[type='radio']")
-            .Select(radio => radio.NextElementSibling!.TrimmedText());
+        var genderOptions = doc.GetFieldByName<Radios>("Gender").Items.Select(i => i.Label);
 
         Assert.Equal(genderOptions, ["Male", "Female", "Other", "Not provided"]);
     }
@@ -106,21 +101,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName(null)
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName(null)
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.FirstName), "Enter the person\u2019s first name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.FirstName), "Enter the person\u2019s first name");
     }
 
     [Fact]
@@ -132,21 +125,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("   ")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("   ")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.FirstName), "Enter the person\u2019s first name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.FirstName), "Enter the person\u2019s first name");
     }
 
     [Fact]
@@ -158,21 +149,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName(string.Join("", Enumerable.Repeat('x', 101)))
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName(string.Join("", Enumerable.Repeat('x', 101)))
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.FirstName), "Person\u2019s first name must be 100 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.FirstName), "Person\u2019s first name must be 100 characters or less");
     }
 
     [Fact]
@@ -184,21 +173,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName(string.Join("", Enumerable.Repeat('x', 101)))
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName(string.Join("", Enumerable.Repeat('x', 101)))
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.MiddleName), "Person\u2019s middle name must be 100 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.MiddleName), "Person\u2019s middle name must be 100 characters or less");
     }
 
     [Fact]
@@ -210,21 +197,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName(null)
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName(null)
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.LastName), "Enter the person\u2019s last name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.LastName), "Enter the person\u2019s last name");
     }
 
     [Fact]
@@ -236,21 +221,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("    ")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("    ")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.LastName), "Enter the person\u2019s last name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.LastName), "Enter the person\u2019s last name");
     }
 
     [Fact]
@@ -262,21 +245,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName(string.Join("", Enumerable.Repeat('x', 101)))
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName(string.Join("", Enumerable.Repeat('x', 101)))
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.LastName), "Person\u2019s last name must be 100 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.LastName), "Person\u2019s last name must be 100 characters or less");
     }
 
     [Fact]
@@ -288,21 +269,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(null)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(null)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.DateOfBirth), "Enter the person\u2019s date of birth");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.DateOfBirth), "Enter the person\u2019s date of birth");
     }
 
     [Fact]
@@ -314,21 +293,19 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 2030"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 2030"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.DateOfBirth), "Person\u2019s date of birth must be in the past");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.DateOfBirth), "Person\u2019s date of birth must be in the past");
     }
 
     [Fact]
@@ -340,22 +317,20 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithEmailAddress($"test@{string.Join(".", Enumerable.Repeat("test", 20))}.com")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithEmailAddress($"test@{string.Join(".", Enumerable.Repeat("test", 20))}.com")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.EmailAddress), "Person\u2019s email address must be 100 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(PersonalDetailsModel.EmailAddress), "Person\u2019s email address must be 100 characters or less");
     }
 
     [Theory]
@@ -378,16 +353,13 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithEmailAddress(emailAddress)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithEmailAddress(emailAddress)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -399,7 +371,8 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.EmailAddress), "Enter a valid email address");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, nameof(PersonalDetailsModel.EmailAddress), "Enter a valid email address");
         }
     }
 
@@ -457,16 +430,13 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithNationalInsuranceNumber(niNumber)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithNationalInsuranceNumber(niNumber)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -478,7 +448,8 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.NationalInsuranceNumber), "Enter a National Insurance number that is 2 letters, 6 numbers, then A, B, C or D, like QQ 12 34 56 C");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, nameof(PersonalDetailsModel.NationalInsuranceNumber), "Enter a National Insurance number that is 2 letters, 6 numbers, then A, B, C or D, like QQ 12 34 56 C");
         }
     }
 
@@ -500,16 +471,13 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithNationalInsuranceNumber(niNumber)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithNationalInsuranceNumber(niNumber)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -521,7 +489,8 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(PersonalDetailsModel.NationalInsuranceNumber), "Enter a National Insurance number that is 2 letters, 6 numbers, then A, B, C or D, like QQ 12 34 56 C");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, nameof(PersonalDetailsModel.NationalInsuranceNumber), "Enter a National Insurance number that is 2 letters, 6 numbers, then A, B, C or D, like QQ 12 34 56 C");
         }
     }
 
@@ -534,16 +503,13 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithGender(Gender.NotAvailable)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithGender(Gender.NotAvailable)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -561,16 +527,13 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithGender(null)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithGender(null)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -590,18 +553,15 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             {
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content = new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Jimmy")
-                .WithMiddleName("A")
-                .WithLastName("Person")
-                .WithDateOfBirth(DateOnly.Parse("2 Mar 1981"))
-                .WithEmailAddress("new@email.com")
-                .WithNationalInsuranceNumber("AB 65 43 21 D")
-                .WithGender(Gender.Other)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Jimmy")
+            .WithMiddleName("A")
+            .WithLastName("Person")
+            .WithDateOfBirth(DateOnly.Parse("2 Mar 1981"))
+            .WithEmailAddress("new@email.com")
+            .WithNationalInsuranceNumber("AB 65 43 21 D")
+            .WithGender(Gender.Other)
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -676,30 +636,23 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
                 }
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(journeyInstance))
-        {
-            Content =
-            new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithEmailAddress("some@email-address.com")
-                .WithNationalInsuranceNumber("AB123456D")
-                .WithReason(PersonCreateReason.MandatoryQualification)
-                .WithUploadEvidence(false)
-                .WithAdditionalInformation(ProvideMoreInformationOption.Yes, "Some more information")
-                .BuildFormUrlEncoded()
-        };
+        var request = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithEmailAddress("some@email-address.com")
+            .WithNationalInsuranceNumber("AB123456D")
+            .WithReason(PersonCreateReason.MandatoryQualification)
+            .WithUploadEvidence(false)
+            .WithAdditionalInformation(ProvideMoreInformationOption.Yes, "Some more information")
+            .ToFormSubmission(GetRequestPath(journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/add/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/add/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
 
@@ -731,20 +684,16 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var cancelButton = doc.GetElementByTestId("cancel-button") as IHtmlButtonElement;
+        var cancelButton = doc.FindElementByTestId("cancel-button") as IHtmlButtonElement;
         Assert.NotNull(cancelButton);
         Assert.Equal("Cancel", cancelButton.Name);
 
         // Act
-        var cancelRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var cancelRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var cancelResponse = await HttpClient.SendAsync(cancelRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)cancelResponse.StatusCode);
-        Assert.Equal("/persons/add", cancelResponse.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(cancelResponse, "/persons/add");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -785,15 +734,12 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         // Act
-        var cancelRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var cancelRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var cancelResponse = await HttpClient.SendAsync(cancelRequest);
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)cancelResponse.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
 
@@ -826,9 +772,8 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         Assert.Contains("/persons/add/check-answers", backlink.Href);
     }
@@ -854,29 +799,22 @@ public class PersonalDetailsTests(HostFixture hostFixture) : AddPersonTestBase(h
             });
 
         var checkAnswersUrl = $"/persons/add/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/add/personal-details?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content =
-            new AddPersonPostRequestContentBuilder()
-                .WithFirstName("Alfred")
-                .WithMiddleName("The")
-                .WithLastName("Great")
-                .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
-                .WithEmailAddress("some@email-address.com")
-                .WithNationalInsuranceNumber("AB123456D")
-                .WithReason(PersonCreateReason.MandatoryQualification)
-                .WithUploadEvidence(false)
-                .WithAdditionalInformation(ProvideMoreInformationOption.Yes, "Some more information")
-                .BuildFormUrlEncoded()
-        };
+        var request = new AddPersonPostRequestSubmissionBuilder()
+            .WithFirstName("Alfred")
+            .WithMiddleName("The")
+            .WithLastName("Great")
+            .WithDateOfBirth(DateOnly.Parse("1 Feb 1980"))
+            .WithEmailAddress("some@email-address.com")
+            .WithNationalInsuranceNumber("AB123456D")
+            .WithReason(PersonCreateReason.MandatoryQualification)
+            .WithUploadEvidence(false)
+            .WithAdditionalInformation(ProvideMoreInformationOption.Yes, "Some more information")
+            .ToFormSubmission($"/persons/add/personal-details?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(checkAnswersUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, checkAnswersUrl);
     }
 }

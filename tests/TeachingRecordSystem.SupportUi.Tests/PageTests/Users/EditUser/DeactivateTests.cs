@@ -49,15 +49,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -73,15 +70,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         var user = await TestData.CreateUserAsync(role: UserRoles.AccessManager);
         SetCurrentUser(user);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(Guid.NewGuid()))
+        var request = new FormSubmission(GetRequestPath(Guid.NewGuid()))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -99,15 +93,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(active: false, role: UserRoles.RecordManager);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -125,15 +116,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.Administrator);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -151,15 +139,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.Administrator);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -177,21 +162,18 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "HasAdditionalReason", "Select a reason for deactivating this user");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "HasAdditionalReason", "Select a reason for deactivating this user");
     }
 
     [Fact]
@@ -203,23 +185,20 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", true },
-                { "AdditionalReasonDetail", "" },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", true },
+            { "AdditionalReasonDetail", "" },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalReasonDetail", "Enter a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalReasonDetail", "Enter a reason");
     }
 
     [Fact]
@@ -231,21 +210,18 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "HasMoreInformation", "Select yes if you want to provide more details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "HasMoreInformation", "Select yes if you want to provide more details");
     }
 
     [Fact]
@@ -257,23 +233,20 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", true },
-                { "MoreInformationDetail", "" },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", true },
+            { "MoreInformationDetail", "" },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "MoreInformationDetail", "Enter more details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "MoreInformationDetail", "Enter more details");
     }
 
     [Fact]
@@ -285,22 +258,19 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -312,22 +282,19 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -339,23 +306,19 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(), "invalidfile.cs") }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(), "invalidfile.cs").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -367,29 +330,24 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png") }
-            }
-        };
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
-        var evidenceFileId = await FileServiceMock.AssertFileWasUploadedAsync();
+        var evidenceFileId = await Assert.FileWasUploadedAsync(FileServiceMock);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/validfile.png?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("validfile.png (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -408,30 +366,26 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         var existingUser = await TestData.CreateUserAsync();
         var evidenceFileId = Guid.NewGuid();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
-                { "Evidence.UploadedEvidenceFile.FileName", "testfile.jpg" },
-                { "Evidence.UploadedEvidenceFile.FileSizeDescription", "3 KB" }
-            }
-        };
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true },
+            { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
+            { "Evidence.UploadedEvidenceFile.FileName", "testfile.jpg" },
+            { "Evidence.UploadedEvidenceFile.FileSizeDescription", "3 KB" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/testfile.jpg?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("testfile.jpg (3 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -450,18 +404,14 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         var existingUser = await TestData.CreateUserAsync();
         var evidenceFileId = Guid.NewGuid();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
-                { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
-                { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png") },
-            }
-        };
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true },
+            { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
+            { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
+            { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -469,7 +419,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -482,17 +432,14 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         var existingUser = await TestData.CreateUserAsync();
         var evidenceFileId = Guid.NewGuid();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false },
-                { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
-                { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
-                { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
-            }
-        };
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false },
+            { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
+            { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
+            { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -500,7 +447,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -533,15 +480,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         var existingUser = await TestData.CreateUserAsync();
         var evidenceFileId = Guid.NewGuid();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{GetRequestPath(existingUser.UserId)}/cancel")
+        var request = new FormSubmission($"{GetRequestPath(existingUser.UserId)}/cancel")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
-                { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
-                { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
-            }
-        };
+            { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
+            { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
+            { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -550,7 +494,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         Assert.StartsWith($"/users/{existingUser.UserId}", response.Headers.Location?.OriginalString);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -561,15 +505,12 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(user);
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -597,8 +538,8 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedHeading: $"{existingUser.Name}\u2019s account has been deactivated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{existingUser.Name}\u2019s account has been deactivated");
     }
 
     [Fact]
@@ -609,18 +550,14 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(user);
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", true },
-                { "AdditionalReasonDetail", "Some additional reason" },
-                { "HasMoreInformation", true },
-                { "MoreInformationDetail", "Some more information" },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png") }
-            }
-        };
+            { "HasAdditionalReason", true },
+            { "AdditionalReasonDetail", "Some additional reason" },
+            { "HasMoreInformation", true },
+            { "MoreInformationDetail", "Some more information" },
+            { "Evidence.UploadEvidence", true }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -633,7 +570,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.NotNull(updatedUser);
         Assert.False(updatedUser.Active);
 
-        var evidenceFileId = await FileServiceMock.AssertFileWasUploadedAsync();
+        var evidenceFileId = await Assert.FileWasUploadedAsync(FileServiceMock);
 
         Events.AssertProcessesCreated(p =>
         {
@@ -649,8 +586,8 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedHeading: $"{existingUser.Name}\u2019s account has been deactivated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{existingUser.Name}\u2019s account has been deactivated");
     }
 
     [Fact]
@@ -662,18 +599,15 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
         var evidenceFileId = Guid.NewGuid();
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "HasMoreInformation", false },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
-                { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
-                { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "HasMoreInformation", false },
+            { "Evidence.UploadEvidence", true },
+            { "Evidence.UploadedEvidenceFile.FileId", evidenceFileId },
+            { "Evidence.UploadedEvidenceFile.FileName", "validfile.png" },
+            { "Evidence.UploadedEvidenceFile.FileSizeDescription", "5MB" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -686,7 +620,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.NotNull(updatedUser);
         Assert.False(updatedUser.Active);
 
-        FileServiceMock.AssertFileWasNotUploaded();
+        Assert.FileWasNotUploaded(FileServiceMock);
 
         Events.AssertProcessesCreated(p =>
         {
@@ -702,8 +636,8 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedHeading: $"{existingUser.Name}\u2019s account has been deactivated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{existingUser.Name}\u2019s account has been deactivated");
     }
 
     [Fact]
@@ -715,18 +649,14 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var existingUser = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
         var evidenceFileId = Guid.NewGuid();
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(existingUser.UserId))
+        var request = new FormSubmission(GetRequestPath(existingUser.UserId))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "HasAdditionalReason", false },
-                { "AdditionalReasonDetail", "Some additional reason" },
-                { "HasMoreInformation", false },
-                { "MoreInformationDetail", "Some more information" },
-                { "Evidence.UploadEvidence", false },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png") }
-            }
-        };
+            { "HasAdditionalReason", false },
+            { "AdditionalReasonDetail", "Some additional reason" },
+            { "HasMoreInformation", false },
+            { "MoreInformationDetail", "Some more information" },
+            { "Evidence.UploadEvidence", false }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -739,7 +669,7 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.NotNull(updatedUser);
         Assert.False(updatedUser.Active);
 
-        FileServiceMock.AssertFileWasNotUploaded();
+        Assert.FileWasNotUploaded(FileServiceMock);
 
         Events.AssertProcessesCreated(p =>
         {
@@ -755,8 +685,8 @@ public class DeactivateTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedHeading: $"{existingUser.Name}\u2019s account has been deactivated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{existingUser.Name}\u2019s account has been deactivated");
     }
 
     private static string GetRequestPath(Guid userId) => $"/users/{userId}/deactivate";

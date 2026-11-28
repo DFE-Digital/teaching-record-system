@@ -121,19 +121,19 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddMqTestBase(hostFixt
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(provider.Name, doc.GetElementByTestId("provider")!.TrimmedText());
-        Assert.Equal(specialism.GetTitle(), doc.GetElementByTestId("specialism")!.TrimmedText());
-        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), doc.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal(status.GetTitle(), doc.GetElementByTestId("status")!.TrimmedText());
-        Assert.Equal(addReasonDetail, doc.GetElementByTestId("reason-details")!.TrimmedText());
-        Assert.Equal(additionalInformation, doc.GetElementByTestId("additional-information")!.TrimmedText());
+        Assert.Equal(provider.Name, doc.GetElementByTestId("provider").TrimmedText());
+        Assert.Equal(specialism.GetTitle(), doc.GetElementByTestId("specialism").TrimmedText());
+        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), doc.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal(status.GetTitle(), doc.GetElementByTestId("status").TrimmedText());
+        Assert.Equal(addReasonDetail, doc.GetElementByTestId("reason-details").TrimmedText());
+        Assert.Equal(additionalInformation, doc.GetElementByTestId("additional-information").TrimmedText());
         if (status == MandatoryQualificationStatus.Passed)
         {
-            Assert.Equal(endDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetElementByTestId("end-date")!.TrimmedText());
+            Assert.Equal(endDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetElementByTestId("end-date").TrimmedText());
         }
         else
         {
-            Assert.Equal("None", doc.GetElementByTestId("end-date")!.TrimmedText());
+            Assert.Equal("None", doc.GetElementByTestId("end-date").TrimmedText());
         }
     }
 
@@ -145,10 +145,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddMqTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(personId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/check-answers?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/add/check-answers?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -198,10 +195,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddMqTestBase(hostFixt
                 AdditionalInformation = null
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -209,8 +203,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddMqTestBase(hostFixt
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Mandatory qualification added");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Mandatory qualification added");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
 
@@ -290,10 +284,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddMqTestBase(hostFixt
                 Evidence = evidence
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

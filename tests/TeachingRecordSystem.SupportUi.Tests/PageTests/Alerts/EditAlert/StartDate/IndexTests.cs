@@ -109,10 +109,7 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var newStartDate = alert.StartDate!.Value.AddDays(-18);
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -128,10 +125,7 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var alertId = Guid.NewGuid();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alertId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: TestData.GenerateDate())
-        };
+        var request = CreatePostRequest($"/alerts/{alertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: TestData.GenerateDate());
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -147,10 +141,7 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var (person, alert) = await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: alert.StartDate!.Value.AddDays(1))
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: alert.StartDate!.Value.AddDays(1));
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -166,16 +157,14 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: null)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: null);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Enter a start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Enter a start date");
     }
 
     [Fact]
@@ -185,16 +174,14 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: TimeProvider.Today.AddDays(1))
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: TimeProvider.Today.AddDays(1));
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Start date cannot be in the future");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Start date cannot be in the future");
     }
 
     [Fact]
@@ -204,16 +191,14 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: alert.StartDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: alert.StartDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Enter a different start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Enter a different start date");
     }
 
     [Fact]
@@ -224,10 +209,7 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
         var newStartDate = alert.StartDate!.Value.AddDays(1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newStartDate: newStartDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}", newStartDate: newStartDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -246,10 +228,7 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -284,9 +263,9 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(DateOnly? newStartDate)
+    private static HttpRequestMessage CreatePostRequest(string url, DateOnly? newStartDate)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
 
         if (newStartDate is DateOnly date)
         {
@@ -295,6 +274,6 @@ public class IndexTests(HostFixture hostFixture) : StartDateTestBase(hostFixture
             builder.Add("StartDate.Year", date.Year);
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

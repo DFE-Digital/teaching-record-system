@@ -24,7 +24,6 @@ public class NotifyingProfessionalStatusRecipientTests(HostFixture hostFixture) 
         AssertTitle(entry, expectedTitle);
 
         var emailSentMessage = entry.GetElementByTestId("email-sent-message");
-        Assert.NotNull(emailSentMessage);
         Assert.Equal(expectedMessage, emailSentMessage!.TrimmedText());
     }
 

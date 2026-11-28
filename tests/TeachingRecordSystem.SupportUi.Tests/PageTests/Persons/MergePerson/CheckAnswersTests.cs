@@ -49,17 +49,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("TRN", v => Assert.Equal(personA.Trn, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Evidence", v =>
-        {
-            var urlEncoder = UrlEncoder.Default;
-            var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
-            var expectedFileUrl = $"http://localhost/files/evidence.jpg?fileUrl={expectedBlobStorageFileUrl}";
-            var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(v.QuerySelector("a"));
-            Assert.Equal($"{evidenceFileName} (opens in new tab)", link.TrimmedText());
-            Assert.Equal(expectedFileUrl, link.Href);
-        });
-        doc.AssertSummaryListRowValue("Comments", v => Assert.Equal(comments, v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "TRN", personA.Trn);
+        var urlEncoder = UrlEncoder.Default;
+        var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
+        var expectedFileUrl = $"http://localhost/files/evidence.jpg?fileUrl={expectedBlobStorageFileUrl}";
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetSummaryListRowByKey("Evidence").ValueElement?.QuerySelector("a"));
+        Assert.Equal($"{evidenceFileName} (opens in new tab)", link.TrimmedText());
+        Assert.Equal(expectedFileUrl, link.Href);
+        Assert.SummaryListHasRow(doc, "Comments", comments);
     }
 
     [Theory]
@@ -96,10 +93,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var allSummaryListRowValues = doc.GetElementsByClassName("govuk-summary-list__row")
-            .ToDictionary(
-                row => row.GetElementsByClassName("govuk-summary-list__key").Single().TrimmedText(),
-                row => row.GetElementsByClassName("govuk-summary-list__value").Single().TrimmedText());
+        var allSummaryListRowValues = doc.SummaryLists.SelectMany(l => l.Rows).ToDictionary(r => r.Key, r => r.Value);
 
         static object? FormatValue(object? value) => value switch
         {
@@ -177,7 +171,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.ResponseIsRedirectTo(response,
+        Assert.RedirectsTo(response,
             $"/persons/{personA.PersonId}");
 
         var primaryPerson = await WithDbContextAsync(dbContext => dbContext.Persons
@@ -267,10 +261,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            $"Records merged for {primaryPerson.FirstName} {primaryPerson.MiddleName} {primaryPerson.LastName}");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, $"Records merged for {primaryPerson.FirstName} {primaryPerson.MiddleName} {primaryPerson.LastName}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -379,9 +371,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         var expectedBackLink = $"/persons/{personA.PersonId}";
         if (expectedPage is not null)
@@ -418,7 +409,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").OfType<IHtmlButtonElement>();
         Assert.Collection(buttons,
@@ -454,19 +445,16 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var cancelButton = doc.GetElementByTestId("cancel-button") as IHtmlButtonElement;
+        var cancelButton = doc.FindElementByTestId("cancel-button") as IHtmlButtonElement;
         Assert.NotNull(cancelButton);
         Assert.Equal("Cancel", cancelButton.Name);
 
         // Act
-        var redirectRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var redirectRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var redirectResponse = await HttpClient.SendAsync(redirectRequest);
 
         // Assert
-        Assert.ResponseIsRedirectTo(redirectResponse, $"/persons/{personA.PersonId}");
+        Assert.RedirectsTo(redirectResponse, $"/persons/{personA.PersonId}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -498,14 +486,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -569,14 +554,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personA.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personA.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -612,14 +594,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -679,16 +658,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission(GetRequestPath(personA, journeyInstance)).Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.ResponseIsRedirectTo(response, $"/persons/{personA.PersonId}");
+        Assert.RedirectsTo(response, $"/persons/{personA.PersonId}");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -713,14 +689,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -750,14 +723,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -769,7 +739,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
             expectedRedirect = $"{expectedRedirect}/merge/{expectedPage}?{journeyInstance.GetUniqueIdQueryParameter()}";
         }
 
-        Assert.ResponseIsRedirectTo(response, expectedRedirect);
+        Assert.RedirectsTo(response, expectedRedirect);
     }
 
     [Theory]
@@ -794,14 +764,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
             }));
 
         var checkAnswersUrl = $"/persons/{personA.PersonId}/merge/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{GetRequestPath(personA, journeyInstance)}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}")
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"{GetRequestPath(personA, journeyInstance)}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -813,6 +780,6 @@ public class CheckAnswersTests(HostFixture hostFixture) : MergePersonTestBase(ho
             expectedRedirect = $"{expectedRedirect}/merge/{expectedPage}?{journeyInstance.GetUniqueIdQueryParameter()}";
         }
 
-        Assert.ResponseIsRedirectTo(response, expectedRedirect);
+        Assert.RedirectsTo(response, expectedRedirect);
     }
 }

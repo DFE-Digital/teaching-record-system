@@ -34,7 +34,6 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         var doc = await Assert.HtmlResponseAsync(response);
 
         var noMandatoryQualifications = doc.GetElementByTestId("no-mandatory-qualifications");
-        Assert.NotNull(noMandatoryQualifications);
     }
 
     [Fact]
@@ -52,7 +51,6 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         var doc = await Assert.HtmlResponseAsync(response);
 
         var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
-        Assert.NotNull(noProfessionalStatuses);
     }
 
     [Theory]
@@ -87,17 +85,16 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noMandatoryQualifications = doc.GetElementByTestId("no-mandatory-qualifications");
+        var noMandatoryQualifications = doc.FindElementByTestId("no-mandatory-qualifications");
         Assert.Null(noMandatoryQualifications);
 
         var mandatoryQualificationSummary = doc.GetElementByTestId($"mq-{qualificationId}");
-        Assert.NotNull(mandatoryQualificationSummary);
 
-        Assert.Equal(provider?.Name ?? "None", mandatoryQualificationSummary.GetElementByTestId($"mq-provider-{qualificationId}")!.TrimmedText());
-        Assert.Equal(specialism?.GetTitle() ?? "None", mandatoryQualificationSummary.GetElementByTestId($"mq-specialism-{qualificationId}")!.TrimmedText());
-        Assert.Equal(startDate is not null ? startDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-start-date-{qualificationId}")!.TrimmedText());
-        Assert.Equal(status is not null ? status.Value.ToString() : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-status-{qualificationId}")!.TrimmedText());
-        Assert.Equal(endDate is not null ? endDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-end-date-{qualificationId}")!.TrimmedText());
+        Assert.Equal(provider?.Name ?? "None", mandatoryQualificationSummary.GetElementByTestId($"mq-provider-{qualificationId}").TrimmedText());
+        Assert.Equal(specialism?.GetTitle() ?? "None", mandatoryQualificationSummary.GetElementByTestId($"mq-specialism-{qualificationId}").TrimmedText());
+        Assert.Equal(startDate is not null ? startDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-start-date-{qualificationId}").TrimmedText());
+        Assert.Equal(status is not null ? status.Value.ToString() : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-status-{qualificationId}").TrimmedText());
+        Assert.Equal(endDate is not null ? endDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", mandatoryQualificationSummary.GetElementByTestId($"mq-end-date-{qualificationId}").TrimmedText());
     }
 
     [Theory]
@@ -127,13 +124,11 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        var cardTitle = doc.GetElementByTestId($"professionalstatus-{qualificationid}")?
-            .QuerySelector(".govuk-summary-card__title");
-        Assert.NotNull(cardTitle);
-        Assert.Equal(statusType.GetDisplayName(), cardTitle.TrimmedText());
+        var card = Assert.Single(doc.GetElementByTestId($"professionalstatus-{qualificationid}").SummaryCards);
+        Assert.Equal(statusType.GetDisplayName(), card.Title);
     }
 
     [Fact]
@@ -172,20 +167,21 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Route", route.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Start date", startDate.Value.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "End date", endDate.Value.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Held since", holdsFrom.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Induction exemption");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Training provider", trainingProvider.Name);
-        doc.AssertSummaryListRowContentContains($"professionalstatus-{qualificationid}", "Degree type", degreeType.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Country of training", country.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Age range", ageRange.GetDisplayName());
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Subjects", subjects.Select(s => $"{s.Reference} - {s.Name}"));
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Source application reference", "TESTREFERENCE");
+        var professionalStatus = doc.GetElementByTestId($"professionalstatus-{qualificationid}");
+        Assert.SummaryListHasRow(professionalStatus, "Route", route.Name);
+        Assert.SummaryListHasRow(professionalStatus, "Start date", startDate.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(professionalStatus, "End date", endDate.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(professionalStatus, "Held since", holdsFrom.ToString(WebConstants.DateDisplayFormat));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Induction exemption"));
+        Assert.SummaryListHasRow(professionalStatus, "Training provider", trainingProvider.Name);
+        Assert.Contains(degreeType.Name, professionalStatus.GetSummaryListRowByKey("Degree type").Value);
+        Assert.SummaryListHasRow(professionalStatus, "Country of training", country.Name);
+        Assert.SummaryListHasRow(professionalStatus, "Age range", ageRange.GetDisplayName());
+        Assert.Equal(subjects.Select(s => $"{s.Reference} - {s.Name}"), professionalStatus.GetSummaryListRowByKey("Subjects").ValueLines);
+        Assert.SummaryListHasRow(professionalStatus, "Source application reference", "TESTREFERENCE");
     }
 
     [Fact]
@@ -213,20 +209,21 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Route", route.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Start date", startDate.Value.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "End date", endDate.Value.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Held since");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Induction exemption");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Training provider", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Degree type", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Country of training", country.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Age range", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Subjects", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Source application reference", "Not provided");
+        var professionalStatus = doc.GetElementByTestId($"professionalstatus-{qualificationid}");
+        Assert.SummaryListHasRow(professionalStatus, "Route", route.Name);
+        Assert.SummaryListHasRow(professionalStatus, "Start date", startDate.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(professionalStatus, "End date", endDate.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Held since"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Induction exemption"));
+        Assert.SummaryListHasRow(professionalStatus, "Training provider", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Degree type", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Country of training", country.Name);
+        Assert.SummaryListHasRow(professionalStatus, "Age range", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Subjects", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Source application reference", "Not provided");
     }
 
     [Fact]
@@ -250,20 +247,21 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Route", route.Name);
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Start date");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "End date");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Held since");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Induction exemption");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Training provider");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Degree type");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Country of training", country.Name);
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Age range");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Subjects");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Source application reference", "Not provided");
+        var professionalStatus = doc.GetElementByTestId($"professionalstatus-{qualificationid}");
+        Assert.SummaryListHasRow(professionalStatus, "Route", route.Name);
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Start date"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("End date"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Held since"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Induction exemption"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Training provider"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Degree type"));
+        Assert.SummaryListHasRow(professionalStatus, "Country of training", country.Name);
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Age range"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Subjects"));
+        Assert.SummaryListHasRow(professionalStatus, "Source application reference", "Not provided");
     }
 
     [Fact]
@@ -290,20 +288,21 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Route", route.Name);
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Start date");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "End date");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Held since", holdsFromDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Induction exemption", "Yes");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Training provider");
-        doc.AssertSummaryListRowDoesNotExist($"professionalstatus-{qualificationid}", "Degree type");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Country of training", country.Name);
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Age range", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Subjects", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Source application reference", "Not provided");
+        var professionalStatus = doc.GetElementByTestId($"professionalstatus-{qualificationid}");
+        Assert.SummaryListHasRow(professionalStatus, "Route", route.Name);
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Start date"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("End date"));
+        Assert.SummaryListHasRow(professionalStatus, "Held since", holdsFromDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(professionalStatus, "Induction exemption", "Yes");
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Training provider"));
+        Assert.Null(professionalStatus.FindSummaryListRowByKey("Degree type"));
+        Assert.SummaryListHasRow(professionalStatus, "Country of training", country.Name);
+        Assert.SummaryListHasRow(professionalStatus, "Age range", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Subjects", "Not provided");
+        Assert.SummaryListHasRow(professionalStatus, "Source application reference", "Not provided");
     }
 
     [Fact]
@@ -335,10 +334,10 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var noProfessionalStatuses = doc.GetElementByTestId("no-professional-statuses");
+        var noProfessionalStatuses = doc.FindElementByTestId("no-professional-statuses");
         Assert.Null(noProfessionalStatuses);
 
-        doc.AssertSummaryListRowValueContentMatches($"professionalstatus-{qualificationid}", "Age range", $"From {ageFrom} to {ageTo}");
+        Assert.SummaryListHasRow(doc.GetElementByTestId($"professionalstatus-{qualificationid}"), "Age range", $"From {ageFrom} to {ageTo}");
     }
 
     [Theory]
@@ -422,7 +421,7 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var editLinks = doc.GetAllElementsByTestId(
+        var editLinks = doc.GetElementsByTestId(
             "add-route",
             $"edit-route-link-{professionalStatusQualificationId}",
             $"delete-route-link-{professionalStatusQualificationId}",
@@ -504,7 +503,7 @@ public class QualificationsTests(HostFixture hostFixture) : TestBase(hostFixture
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var editLinks = doc.GetAllElementsByTestId(
+        var editLinks = doc.GetElementsByTestId(
             "add-route",
             $"edit-route-link-{professionalStatusQualificationId}",
             $"delete-route-link-{professionalStatusQualificationId}",

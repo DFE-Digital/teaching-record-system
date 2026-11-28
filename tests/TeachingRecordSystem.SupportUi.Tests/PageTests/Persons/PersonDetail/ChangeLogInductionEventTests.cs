@@ -74,7 +74,7 @@ public class ChangeLogInductionEventTests : TestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", processId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", processId.ToString());
         Assert.NotNull(item);
 
         var date = item.GetElementsByClassName("moj-timeline__date").SingleOrDefault();
@@ -82,34 +82,34 @@ public class ChangeLogInductionEventTests : TestBase
 
         if (populatedFields.HasFlag(DqtInductionFields.StartDate))
         {
-            Assert.Equal(startDate?.ToString(WebConstants.DateDisplayFormat), item.GetElementByTestId("start-date")?.TrimmedText());
+            Assert.Equal(startDate?.ToString(WebConstants.DateDisplayFormat), item.FindElementByTestId("start-date")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("start-date"));
+            Assert.Null(item.FindElementByTestId("start-date"));
         }
 
         if (populatedFields.HasFlag(DqtInductionFields.CompletionDate))
         {
-            Assert.Equal(completionDate?.ToString(WebConstants.DateDisplayFormat), item.GetElementByTestId("completed-date")?.TrimmedText());
+            Assert.Equal(completionDate?.ToString(WebConstants.DateDisplayFormat), item.FindElementByTestId("completed-date")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("completed-date"));
+            Assert.Null(item.FindElementByTestId("completed-date"));
         }
 
-        Assert.Equal(migratedInductionStatus.GetTitle(), item.GetElementByTestId("induction-status")?.TrimmedText());
-        Assert.Equal(dqtInductionStatus, item.GetElementByTestId("dqt-induction-status")?.TrimmedText());
+        Assert.Equal(migratedInductionStatus.GetTitle(), item.FindElementByTestId("induction-status")?.TrimmedText());
+        Assert.Equal(dqtInductionStatus, item.FindElementByTestId("dqt-induction-status")?.TrimmedText());
 
         if (populatedFields.HasFlag(DqtInductionFields.ExemptionReason))
         {
-            Assert.Equal(exemptionReason.Name, item.GetElementByTestId("exemption-reason")?.TrimmedText());
-            Assert.Equal(inductionExemptionReason.ToString(), item.GetElementByTestId("dqt-exemption-reason")?.TrimmedText());
+            Assert.Equal(exemptionReason.Name, item.FindElementByTestId("exemption-reason")?.TrimmedText());
+            Assert.Equal(inductionExemptionReason.ToString(), item.FindElementByTestId("dqt-exemption-reason")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("exemption-reason"));
-            Assert.Null(item.GetElementByTestId("dqt-exemption-reason"));
+            Assert.Null(item.FindElementByTestId("exemption-reason"));
+            Assert.Null(item.FindElementByTestId("dqt-exemption-reason"));
         }
     }
 
@@ -206,7 +206,7 @@ public class ChangeLogInductionEventTests : TestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", processId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", processId.ToString());
         Assert.NotNull(item);
 
         var date = item.GetElementsByClassName("moj-timeline__date").SingleOrDefault();
@@ -214,40 +214,40 @@ public class ChangeLogInductionEventTests : TestBase
 
         if (changes.HasFlag(PersonInductionUpdatedEventChanges.InductionStartDate))
         {
-            var startDateText = item.GetElementByTestId("start-date")?.TrimmedText();
+            var startDateText = item.FindElementByTestId("start-date")?.TrimmedText();
             Assert.Contains(previousValueIsDefault ? "None" : oldStartDate!.Value.ToString(WebConstants.DateDisplayFormat), startDateText);
             Assert.Contains(newValueIsDefault ? "None" : startDate!.Value.ToString(WebConstants.DateDisplayFormat), startDateText);
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("start-date"));
+            Assert.Null(item.FindElementByTestId("start-date"));
         }
 
         if (changes.HasFlag(PersonInductionUpdatedEventChanges.InductionCompletedDate))
         {
-            var completedDateText = item.GetElementByTestId("completed-date")?.TrimmedText();
+            var completedDateText = item.FindElementByTestId("completed-date")?.TrimmedText();
             Assert.Contains(previousValueIsDefault ? "None" : oldCompletedDate!.Value.ToString(WebConstants.DateDisplayFormat), completedDateText);
             Assert.Contains(newValueIsDefault ? "None" : completedDate!.Value.ToString(WebConstants.DateDisplayFormat), completedDateText);
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("completed-date"));
+            Assert.Null(item.FindElementByTestId("completed-date"));
         }
 
         if (changes.HasFlag(PersonInductionUpdatedEventChanges.InductionStatus))
         {
-            var inductionStatusText = item.GetElementByTestId("induction-status")?.TrimmedText();
+            var inductionStatusText = item.FindElementByTestId("induction-status")?.TrimmedText();
             Assert.Contains(previousValueIsDefault ? InductionStatus.None.GetTitle() : oldInductionStatus.GetTitle(), inductionStatusText);
             Assert.Contains(newValueIsDefault ? InductionStatus.None.GetTitle() : inductionStatus.GetTitle(), inductionStatusText);
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("induction-status"));
+            Assert.Null(item.FindElementByTestId("induction-status"));
         }
 
         if (changes.HasFlag(PersonInductionUpdatedEventChanges.InductionExemptionReasons))
         {
-            var exemptionReasonText = item.GetElementByTestId("exemption-reason")?.TrimmedText();
+            var exemptionReasonText = item.FindElementByTestId("exemption-reason")?.TrimmedText();
 
             if (newValueIsDefault)
             {
@@ -270,12 +270,12 @@ public class ChangeLogInductionEventTests : TestBase
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("exemption-reason"));
+            Assert.Null(item.FindElementByTestId("exemption-reason"));
         }
 
-        Assert.Equal(changeReasonDetail, item.GetElementByTestId("reason")?.TrimmedText());
-        Assert.Equal(additionalInformation, item.GetElementByTestId("additional-information")?.TrimmedText());
-        Assert.Equal($"{evidenceFile.Name} (opens in new tab)", item.GetElementByTestId("uploaded-evidence-link")?.TrimmedText());
+        Assert.Equal(changeReasonDetail, item.FindElementByTestId("reason")?.TrimmedText());
+        Assert.Equal(additionalInformation, item.FindElementByTestId("additional-information")?.TrimmedText());
+        Assert.Equal($"{evidenceFile.Name} (opens in new tab)", item.FindElementByTestId("uploaded-evidence-link")?.TrimmedText());
     }
 
     [Fact]
@@ -315,7 +315,7 @@ public class ChangeLogInductionEventTests : TestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByDataAttribute("data-process-id", processId.ToString()));
+        Assert.Null(doc.FindElementByDataAttribute("data-process-id", processId.ToString()));
     }
 
     [Fact]
@@ -365,12 +365,12 @@ public class ChangeLogInductionEventTests : TestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", processId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", processId.ToString());
         Assert.NotNull(item);
-        var inductionStatusText = item.GetElementByTestId("induction-status")?.TrimmedText();
+        var inductionStatusText = item.FindElementByTestId("induction-status")?.TrimmedText();
         Assert.Contains(InductionStatus.InProgress.GetTitle(), inductionStatusText);
         Assert.Contains(InductionStatus.Passed.GetTitle(), inductionStatusText);
-        var completedDateText = item.GetElementByTestId("completed-date")?.TrimmedText();
+        var completedDateText = item.FindElementByTestId("completed-date")?.TrimmedText();
         Assert.Contains(completedDate.ToString(WebConstants.DateDisplayFormat), completedDateText);
     }
 

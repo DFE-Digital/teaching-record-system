@@ -51,14 +51,13 @@ public class MandatoryQualificationDeletingTests(HostFixture hostFixture) : Chan
         Assert.Contains(startDate.ToString(WebConstants.DateDisplayFormat), bodyText);
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
 
         var reasonBlockSummary = reasonBlock.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for deletion", reasonBlockSummary?.TrimmedText());
 
-        reasonBlock.AssertSummaryListRowValueContentMatches("Reason", changeReason.Reason!);
-        reasonBlock.AssertSummaryListRowValueContentMatches("Additional information", changeReason.AdditionalInformation);
-        Assert.Equal($"{changeReason.EvidenceFile.Name} (opens in new tab)", reasonBlock.GetElementByTestId("evidence")?.TrimmedText());
+        Assert.SummaryListHasRow(reasonBlock, "Reason", changeReason.Reason);
+        Assert.SummaryListHasRow(reasonBlock, "Additional information", changeReason.AdditionalInformation);
+        Assert.Equal($"{changeReason.EvidenceFile.Name} (opens in new tab)", reasonBlock.FindElementByTestId("evidence")?.TrimmedText());
     }
 
     [Fact]
@@ -185,12 +184,11 @@ public class MandatoryQualificationDeletingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification deleted");
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
 
         var reasonBlockSummary = reasonBlock.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for deletion", reasonBlockSummary?.TrimmedText());
 
-        reasonBlock.AssertSummaryListRowValueContentMatches("Reason", expectedReasonDetails);
+        Assert.SummaryListHasRow(reasonBlock, "Reason", expectedReasonDetails);
     }
 
     [Fact]
@@ -217,7 +215,7 @@ public class MandatoryQualificationDeletingTests(HostFixture hostFixture) : Chan
         // Assert
         AssertTitle(entry, "Mandatory qualification deleted");
 
-        var reasonBlock = entry.GetElementByTestId("reason-for-change");
+        var reasonBlock = entry.FindElementByTestId("reason-for-change");
         Assert.Null(reasonBlock);
     }
 
@@ -254,7 +252,6 @@ public class MandatoryQualificationDeletingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification deleted");
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
-        Assert.Null(reasonBlock.GetElementByTestId("evidence"));
+        Assert.Null(reasonBlock.FindElementByTestId("evidence"));
     }
 }

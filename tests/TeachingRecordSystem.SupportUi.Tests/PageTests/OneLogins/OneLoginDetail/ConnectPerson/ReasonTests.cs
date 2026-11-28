@@ -33,13 +33,11 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var radioButtons = doc.GetElementByTestId("reason-options")!
+        var radioButtons = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']");
         Assert.Equal(3, radioButtons.Count());
 
-        var hintText = doc.QuerySelector(".govuk-inset-text");
-        Assert.NotNull(hintText);
-        Assert.Contains(person.Trn, hintText.TextContent);
+        Assert.Contains(person.Trn, Assert.Single(doc.InsetTexts).Text);
     }
 
     [Fact]
@@ -70,7 +68,7 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var selectedRadio = doc.GetElementByTestId("reason-options")!
+        var selectedRadio = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked);
         Assert.Equal(ConnectPersonReason.AnotherReason.ToString(), selectedRadio.Value);
@@ -98,16 +96,14 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
                 PersonTrn = person.Trn
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ConnectReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ConnectReason", "Select a reason");
     }
 
     [Fact]
@@ -128,19 +124,17 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
                 PersonTrn = person.Trn
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ConnectReason", ConnectPersonReason.AnotherReason.ToString() }
-            }
-        };
+            { "ConnectReason", ConnectPersonReason.AnotherReason.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ReasonDetail", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ReasonDetail", "Enter details");
     }
 
     [Fact]
@@ -161,20 +155,16 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
                 PersonTrn = person.Trn
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ConnectReason", ConnectPersonReason.DataLossOrIncompleteInformation.ToString() }
-            }
-        };
+            { "ConnectReason", ConnectPersonReason.DataLossOrIncompleteInformation.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(ConnectPersonReason.DataLossOrIncompleteInformation, journeyState!.ConnectReason);
@@ -198,21 +188,17 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
                 PersonTrn = person.Trn
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ConnectReason", ConnectPersonReason.AnotherReason.ToString() },
-                { "ReasonDetail", "Custom connection reason" }
-            }
-        };
+            { "ConnectReason", ConnectPersonReason.AnotherReason.ToString() },
+            { "ReasonDetail", "Custom connection reason" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(ConnectPersonReason.AnotherReason, journeyState!.ConnectReason);
@@ -238,19 +224,15 @@ public class ReasonTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFi
                 ConnectReason = ConnectPersonReason.DataLossOrIncompleteInformation
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/reason?fromCheckAnswers=True&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/reason?fromCheckAnswers=True&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ConnectReason", ConnectPersonReason.NewInformationReceived.ToString() }
-            }
-        };
+            { "ConnectReason", ConnectPersonReason.NewInformationReceived.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 }

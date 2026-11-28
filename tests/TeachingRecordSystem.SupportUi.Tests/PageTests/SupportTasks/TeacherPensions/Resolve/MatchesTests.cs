@@ -112,15 +112,14 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var requestDetails = doc.GetElementByTestId("request");
-        Assert.NotNull(requestDetails);
-        Assert.Equal(string.JoinNonEmpty(' ', supportTask.TrnRequestMetadata!.FirstName, supportTask.TrnRequestMetadata!.MiddleName, supportTask.TrnRequestMetadata!.LastName), requestDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(person.Trn, requestDetails.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(supportTask.TrnRequestMetadata!.DateOfBirth.ToString(WebConstants.DateDisplayFormat), requestDetails.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(supportTask.TrnRequestMetadata!.NationalInsuranceNumber, requestDetails.GetSummaryListValueByKey("NI number"));
-        Assert.Equal(supportTask.TrnRequestMetadata!.Gender?.GetDisplayName(), requestDetails.GetSummaryListValueByKey("Gender"));
-        Assert.Contains(oneLoginEmail, requestDetails.GetSummaryListValueByKey("Connected One Login details"));
+        Assert.SummaryListHasRow(requestDetails, "Name", string.JoinNonEmpty(' ', supportTask.TrnRequestMetadata!.FirstName, supportTask.TrnRequestMetadata!.MiddleName, supportTask.TrnRequestMetadata!.LastName));
+        Assert.SummaryListHasRow(requestDetails, "TRN", person.Trn);
+        Assert.SummaryListHasRow(requestDetails, "Date of birth", supportTask.TrnRequestMetadata!.DateOfBirth.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(requestDetails, "NI number", supportTask.TrnRequestMetadata!.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(requestDetails, "Gender", supportTask.TrnRequestMetadata!.Gender?.GetDisplayName());
+        Assert.Contains(oneLoginEmail, requestDetails.GetSummaryListRowByKey("Connected One Login details").Value);
     }
 
     [Fact]
@@ -170,15 +169,15 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        var firstMatchDetails = doc.GetAllElementsByTestId("match").First();
+        var doc = await Assert.HtmlResponseAsync(response);
+        var firstMatchDetails = doc.GetElementsByTestId("match").First();
         Assert.NotNull(firstMatchDetails);
-        Assert.Equal(string.JoinNonEmpty(' ', duplicatePerson1.FirstName, duplicatePerson1.MiddleName, duplicatePerson1.LastName), firstMatchDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(string.JoinNonEmpty(' ', duplicatePerson1.PreviousNames!.First().FirstName, duplicatePerson1.PreviousNames!.First().MiddleName, duplicatePerson1.PreviousNames!.First().LastName), firstMatchDetails.GetSummaryListValueByKey("Previous names"));
-        Assert.Equal(duplicatePerson1.Trn, firstMatchDetails.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), firstMatchDetails.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(duplicatePerson1.NationalInsuranceNumber, firstMatchDetails.GetSummaryListValueByKey("NI number"));
-        Assert.Equal(duplicatePerson1.Gender?.GetDisplayName(), firstMatchDetails.GetSummaryListValueByKey("Gender"));
+        Assert.SummaryListHasRow(firstMatchDetails, "Name", string.JoinNonEmpty(' ', duplicatePerson1.FirstName, duplicatePerson1.MiddleName, duplicatePerson1.LastName));
+        Assert.SummaryListHasRow(firstMatchDetails, "Previous names", string.JoinNonEmpty(' ', duplicatePerson1.PreviousNames!.First().FirstName, duplicatePerson1.PreviousNames!.First().MiddleName, duplicatePerson1.PreviousNames!.First().LastName));
+        Assert.SummaryListHasRow(firstMatchDetails, "TRN", duplicatePerson1.Trn);
+        Assert.SummaryListHasRow(firstMatchDetails, "Date of birth", duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(firstMatchDetails, "NI number", duplicatePerson1.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(firstMatchDetails, "Gender", duplicatePerson1.Gender?.GetDisplayName());
     }
 
     [Fact]
@@ -216,18 +215,14 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
                     PersonMatchedAttribute.NationalInsuranceNumber
                 ])]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "PersonId", "Select a record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "PersonId", "Select a record");
     }
 
     public static TheoryData<PersonMatchedAttribute[], bool> GetHighlightedDifferencesData()
@@ -306,8 +301,8 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        var firstMatchDetails = doc.GetAllElementsByTestId("match").First();
+        var doc = await Assert.HtmlResponseAsync(response);
+        var firstMatchDetails = doc.GetElementsByTestId("match").First();
         Assert.NotNull(firstMatchDetails);
         AssertMatchRowHasExpectedHighlight(firstMatchDetails, "Name", nameIsHighlighted);
         AssertMatchRowHasExpectedHighlight(firstMatchDetails, "Date of birth", !matchedAttributes.Contains(PersonMatchedAttribute.DateOfBirth));
@@ -383,8 +378,8 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        var firstMatchDetails = doc.GetAllElementsByTestId("match").First();
+        var doc = await Assert.HtmlResponseAsync(response);
+        var firstMatchDetails = doc.GetElementsByTestId("match").First();
         Assert.NotNull(firstMatchDetails);
         AssertMatchRowHasExpectedHighlight(firstMatchDetails, "Name", expectHighlight: false);
     }
@@ -424,12 +419,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
                     PersonMatchedAttribute.NationalInsuranceNumber
                 ])]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "PersonId", person.PersonId } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "PersonId", person.PersonId } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -475,12 +465,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         var unmatchedPerson = await TestData.CreatePersonAsync();
         var personId = unmatchedPerson.PersonId;
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "PersonId", personId } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "PersonId", personId } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -523,21 +508,13 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
                     PersonMatchedAttribute.NationalInsuranceNumber
                 ])]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "PersonId", duplicatePerson1.PersonId } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "PersonId", duplicatePerson1.PersonId } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(duplicatePerson1.PersonId, journeyState!.PersonId);
@@ -577,21 +554,13 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
                     PersonMatchedAttribute.NationalInsuranceNumber
                 ])]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "PersonId", Guid.Empty } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "PersonId", Guid.Empty } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(Guid.Empty, journeyState!.PersonId);
@@ -634,16 +603,11 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
 
         var chosenPersonId = duplicatePerson1.PersonId;
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "action", "SaveAndComeBackLater" },
-                { "PersonId", chosenPersonId.ToString() }
-            }
-        };
+            { "action", "SaveAndComeBackLater" },
+            { "PersonId", chosenPersonId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -714,26 +678,20 @@ public class MatchesTests(HostFixture hostFixture) : ResolveTeacherPensionsPoten
             supportTask,
             [new MatchPersonsResultPerson(duplicatePerson1.PersonId, [PersonMatchedAttribute.FirstName, PersonMatchedAttribute.LastName])]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "action", "Cancel" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/teacher-pensions", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/teacher-pensions");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
     private void AssertMatchRowHasExpectedHighlight(IElement matchDetails, string summaryListKey, bool expectHighlight)
     {
-        var valueElement = matchDetails.GetSummaryListValueElementByKey(summaryListKey);
+        var valueElement = matchDetails.FindSummaryListValueElementByKey(summaryListKey);
         Assert.NotNull(valueElement);
         var highlightElement = valueElement.GetElementsByClassName("hods-highlight").SingleOrDefault();
 

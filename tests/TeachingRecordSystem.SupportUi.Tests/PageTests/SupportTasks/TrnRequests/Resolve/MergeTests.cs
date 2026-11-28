@@ -32,7 +32,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radios = doc.GetElementsByName(fieldName);
 
         foreach (var radio in radios)
@@ -63,7 +63,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radios = doc.GetElementsByName(fieldName);
 
         Assert.Collection(
@@ -116,7 +116,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radios = doc.GetElementsByName(fieldName);
         Assert.True(radios[0].IsChecked());
     }
@@ -157,7 +157,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radios = doc.GetElementsByName(fieldName);
         Assert.True(radios[1].IsChecked());
     }
@@ -201,7 +201,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(comments, doc.GetElementsByName("Comments").Single().TrimmedText());
     }
 
@@ -225,18 +225,14 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
 
         var journeyInstance = await CreateJourneyInstance(supportTask, personId: matchedPerson.PersonId);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, fieldName, expectedErrorMessage);
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, fieldName, expectedErrorMessage);
     }
 
     [Fact]
@@ -251,12 +247,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
             supportTask,
             personId: matchedPersonIds[0]);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -291,30 +282,22 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var nationalInsuranceNumberSelection = Enum.GetValues<PersonAttributeSource>().SingleRandom();
         var genderSelection = Enum.GetValues<PersonAttributeSource>().SingleRandom();
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "FirstNameSource", firstNameSelection },
-                { "MiddleNameSource", middleNameSelection },
-                { "LastNameSource", lastNameSelection },
-                { "DateOfBirthSource", dateOfBirthSelection },
-                { "EmailAddressSource", emailAddressSelection },
-                { "NationalInsuranceNumberSource", nationalInsuranceNumberSelection },
-                { "GenderSource", genderSelection }
-            }
-        };
+            { "FirstNameSource", firstNameSelection },
+            { "MiddleNameSource", middleNameSelection },
+            { "LastNameSource", lastNameSelection },
+            { "DateOfBirthSource", dateOfBirthSelection },
+            { "EmailAddressSource", emailAddressSelection },
+            { "NationalInsuranceNumberSource", nationalInsuranceNumberSelection },
+            { "GenderSource", genderSelection }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(firstNameSelection, journeyState!.FirstNameSource);
@@ -372,17 +355,12 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
                 PersonAttributeSourcesSet = false
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "action", "SaveAndComeBackLater" },
-                { "FirstNameSource", PersonAttributeSource.TrnRequest },
-                { "LastNameSource", PersonAttributeSource.TrnRequest }
-            }
-        };
+            { "action", "SaveAndComeBackLater" },
+            { "FirstNameSource", PersonAttributeSource.TrnRequest },
+            { "LastNameSource", PersonAttributeSource.TrnRequest }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -441,19 +419,13 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
                 PersonAttributeSourcesSet = true
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}") { { "action", "Cancel" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/trn-requests", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/trn-requests");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -479,23 +451,18 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
                 PersonAttributeSourcesSet = false
             });
 
-        var saveRequest = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var saveRequest = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "action", "SaveAndComeBackLater" },
-                { "FirstNameSource", PersonAttributeSource.TrnRequest },
-                { "MiddleNameSource", PersonAttributeSource.ExistingRecord },
-                { "LastNameSource", PersonAttributeSource.TrnRequest },
-                { "DateOfBirthSource", PersonAttributeSource.ExistingRecord },
-                { "EmailAddressSource", PersonAttributeSource.TrnRequest },
-                { "NationalInsuranceNumberSource", PersonAttributeSource.ExistingRecord },
-                { "GenderSource", PersonAttributeSource.TrnRequest },
-                { "Comments", "Test comment" }
-            }
-        };
+            { "action", "SaveAndComeBackLater" },
+            { "FirstNameSource", PersonAttributeSource.TrnRequest },
+            { "MiddleNameSource", PersonAttributeSource.ExistingRecord },
+            { "LastNameSource", PersonAttributeSource.TrnRequest },
+            { "DateOfBirthSource", PersonAttributeSource.ExistingRecord },
+            { "EmailAddressSource", PersonAttributeSource.TrnRequest },
+            { "NationalInsuranceNumberSource", PersonAttributeSource.ExistingRecord },
+            { "GenderSource", PersonAttributeSource.TrnRequest },
+            { "Comments", "Test comment" }
+        }.ToRequest();
 
         var saveResponse = await HttpClient.SendAsync(saveRequest);
         Assert.Equal(StatusCodes.Status302Found, (int)saveResponse.StatusCode);
@@ -525,7 +492,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var response = await HttpClient.SendAsync(getRequest);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radios = doc.GetElementsByName(fieldName);
 
         // Determine which radio should be checked based on the field name

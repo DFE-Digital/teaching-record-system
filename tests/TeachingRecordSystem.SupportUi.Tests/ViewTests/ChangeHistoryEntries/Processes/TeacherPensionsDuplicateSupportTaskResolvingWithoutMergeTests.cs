@@ -17,16 +17,13 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
         AssertTitle(entry, "Teachers’ Pensions potential duplicate task resolved");
 
         var keptSeparateMessage = entry.GetElementByTestId("kept-separate-message");
-        Assert.NotNull(keptSeparateMessage);
         Assert.Contains("kept as a separate record", keptSeparateMessage!.TextContent);
-        Assert.Null(entry.GetElementByTestId("person-link"));
+        Assert.Null(entry.FindElementByTestId("person-link"));
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
-        Assert.NotNull(entry.GetElementByTestId("support-task-link"));
+        Assert.NotNull(entry.FindElementByTestId("support-task-link"));
 
         var reason = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(reason);
         Assert.Contains("Some comments", reason!.TextContent);
     }
 
@@ -41,14 +38,11 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
 
         // Assert
         var keptSeparateMessage = entry.GetElementByTestId("kept-separate-message");
-        Assert.NotNull(keptSeparateMessage);
         var personLink = entry.GetElementByTestId("person-link");
-        Assert.NotNull(personLink);
         Assert.Contains(person.Trn!, personLink!.TextContent);
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
-        Assert.Null(entry.GetElementByTestId("support-task-link"));
+        Assert.Null(entry.FindElementByTestId("support-task-link"));
     }
 
     [Fact]
@@ -61,7 +55,7 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
         var entry = await GetEntryHtmlAsync(process.ProcessId, person.PersonId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -75,9 +69,8 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
 
         // Assert
         var createdMessage = entry.GetElementByTestId("support-task-created-message");
-        Assert.NotNull(createdMessage);
         Assert.Contains("TRN request manual checks needed support task", createdMessage!.TextContent);
-        Assert.NotNull(entry.GetElementByTestId("created-task-link"));
+        Assert.NotNull(entry.FindElementByTestId("created-task-link"));
     }
 
     [Fact]
@@ -91,11 +84,9 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
 
         // Assert
         var message = entry.GetElementByTestId("one-login-matched-message");
-        Assert.NotNull(message);
         var oneLoginLink = entry.GetElementByTestId("one-login-link");
-        Assert.NotNull(oneLoginLink);
         Assert.Contains(oneLoginUser.EmailAddress!, oneLoginLink!.TextContent);
-        Assert.Null(entry.GetElementByTestId("matched-person-link"));
+        Assert.Null(entry.FindElementByTestId("matched-person-link"));
         Assert.Contains("matched to record", message!.TextContent);
     }
 
@@ -110,10 +101,8 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
 
         // Assert
         var message = entry.GetElementByTestId("one-login-matched-message");
-        Assert.NotNull(message);
-        Assert.Null(entry.GetElementByTestId("one-login-link"));
+        Assert.Null(entry.FindElementByTestId("one-login-link"));
         var matchedPersonLink = entry.GetElementByTestId("matched-person-link");
-        Assert.NotNull(matchedPersonLink);
         Assert.Contains(person.Trn!, matchedPersonLink!.TextContent);
     }
 
@@ -128,11 +117,8 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
 
         // Assert
         var message = entry.GetElementByTestId("one-login-matched-message");
-        Assert.NotNull(message);
         var oneLoginLink = entry.GetElementByTestId("one-login-link");
-        Assert.NotNull(oneLoginLink);
         var matchedPersonLink = entry.GetElementByTestId("matched-person-link");
-        Assert.NotNull(matchedPersonLink);
         Assert.Contains(person.Trn!, matchedPersonLink!.TextContent);
     }
 
@@ -146,7 +132,7 @@ public class TeacherPensionsDuplicateSupportTaskResolvingWithoutMergeTests(HostF
         var entry = await GetEntryHtmlAsync(process.ProcessId, person.PersonId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("one-login-matched-message"));
+        Assert.Null(entry.FindElementByTestId("one-login-matched-message"));
     }
 
     private async Task<(Person Person, SupportTask SupportTask, Process Process)> CreateProcessAsync(

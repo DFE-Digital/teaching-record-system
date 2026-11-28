@@ -52,22 +52,22 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusCreating);
         AssertRaisedBy(timelineItem, createdByUser.Name);
-        Assert.Null(timelineItem.GetElementByTestId("eyts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("pqts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("qts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("has-eyps"));
-        Assert.Equal("Not provided", timelineItem.GetElementByTestId("award-date")?.TrimmedText());
-        Assert.Equal(status.GetTitle(), timelineItem.GetElementByTestId("status")?.TrimmedText());
-        Assert.Equal(route.Name, timelineItem.GetElementByTestId("route-name")?.TrimmedText());
-        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal(endDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("end-date")!.TrimmedText());
-        Assert.Equal("Not provided", timelineItem.GetElementByTestId("exemption")?.TrimmedText());
-        Assert.Equal(trainingProvider.Name, timelineItem.GetElementByTestId("training-provider")?.TrimmedText());
-        Assert.Equal(degreeType.Name, timelineItem.GetElementByTestId("degree-type")?.TrimmedText());
-        Assert.Equal(country.Name, timelineItem.GetElementByTestId("country")?.TrimmedText());
-        Assert.Equal(ageRange.GetDisplayName(), timelineItem.GetElementByTestId("age-range-type")?.TrimmedText());
-        Assert.Equal($"{subjects.Single().Reference} - {subjects.Single().Name}", timelineItem.GetElementByTestId("subjects")?.TrimmedText());
-        Assert.Equal(sourceApplicationReference, timelineItem.GetElementByTestId("source-application-reference")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("eyts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("pqts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("qts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("has-eyps"));
+        Assert.Equal("Not provided", timelineItem.FindElementByTestId("award-date")?.TrimmedText());
+        Assert.Equal(status.GetTitle(), timelineItem.FindElementByTestId("status")?.TrimmedText());
+        Assert.Equal(route.Name, timelineItem.FindElementByTestId("route-name")?.TrimmedText());
+        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal(endDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("end-date").TrimmedText());
+        Assert.Equal("Not provided", timelineItem.FindElementByTestId("exemption")?.TrimmedText());
+        Assert.Equal(trainingProvider.Name, timelineItem.FindElementByTestId("training-provider")?.TrimmedText());
+        Assert.Equal(degreeType.Name, timelineItem.FindElementByTestId("degree-type")?.TrimmedText());
+        Assert.Equal(country.Name, timelineItem.FindElementByTestId("country")?.TrimmedText());
+        Assert.Equal(ageRange.GetDisplayName(), timelineItem.FindElementByTestId("age-range-type")?.TrimmedText());
+        Assert.Equal($"{subjects.Single().Reference} - {subjects.Single().Name}", timelineItem.FindElementByTestId("subjects")?.TrimmedText());
+        Assert.Equal(sourceApplicationReference, timelineItem.FindElementByTestId("source-application-reference")?.TrimmedText());
     }
 
     [Fact]
@@ -98,11 +98,11 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusCreating);
-        Assert.Equal($"EYTS date changed from None to {awardDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("eyts-date")?.TrimmedText());
-        Assert.Null(timelineItem.GetElementByTestId("pqts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("qts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("has-eyps"));
-        Assert.Null(timelineItem.GetElementByTestId("old-eyts-date"));
+        Assert.Equal($"EYTS date changed from None to {awardDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.FindElementByTestId("eyts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("pqts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("qts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("has-eyps"));
+        Assert.Null(timelineItem.FindElementByTestId("old-eyts-date"));
     }
 
     [Fact]
@@ -140,9 +140,9 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusCreating);
-        var reasonText = timelineItem.GetElementByTestId("reason")?.TrimmedText();
+        var reasonText = timelineItem.FindElementByTestId("reason")?.TrimmedText();
         Assert.Equal(changeReasonDetail, reasonText);
-        Assert.Equal($"{filename} (opens in new tab)", timelineItem.GetElementByTestId("uploaded-evidence-link")?.TrimmedText());
+        Assert.Equal($"{filename} (opens in new tab)", timelineItem.FindElementByTestId("uploaded-evidence-link")?.TrimmedText());
     }
 
     [Fact]
@@ -225,18 +225,18 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusUpdating);
         AssertRaisedBy(timelineItem, updatedByUser.Name);
-        Assert.Equal(route.Name, timelineItem.GetElementByTestId("route-name")?.TrimmedText());
-        Assert.Null(timelineItem.GetElementByTestId("status"));
-        Assert.Equal($"Held since changed from {oldAwardDate.ToString(WebConstants.DateDisplayFormat)} to {holdsFrom.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("award-date")?.TrimmedText());
-        Assert.Equal($"Start date changed from {oldStartDate.ToString(WebConstants.DateDisplayFormat)} to {startDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal($"End date changed from {oldEndDate.ToString(WebConstants.DateDisplayFormat)} to {endDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("end-date")!.TrimmedText());
-        Assert.Equal($"Induction exemption changed from No to Yes", timelineItem.GetElementByTestId("exemption")?.TrimmedText());
-        Assert.Equal($"Training provider changed from {oldTrainingProvider.Name} to {trainingProvider.Name}", timelineItem.GetElementByTestId("training-provider")?.TrimmedText());
-        Assert.Equal($"Degree type changed from {oldDegreeType.Name} to {degreeType.Name}", timelineItem.GetElementByTestId("degree-type")?.TrimmedText());
-        Assert.Equal($"Country changed from {oldCountry.Name} to {country.Name}", timelineItem.GetElementByTestId("country")?.TrimmedText());
-        Assert.Equal($"Age range changed from {oldAgeRange.GetDisplayName()} to {ageRange.GetDisplayName()}", timelineItem.GetElementByTestId("age-range-type")?.TrimmedText());
-        Assert.Equal($"Subjects changed from {oldSubject.Reference} - {oldSubject.Name} to {subject.Reference} - {subject.Name}", timelineItem.GetElementByTestId("subjects")?.TrimmedText());
-        Assert.Equal($"Source application reference: {oldSourceApplicationReference}", timelineItem.GetElementByTestId("source-application-reference")?.TrimmedText());
+        Assert.Equal(route.Name, timelineItem.FindElementByTestId("route-name")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("status"));
+        Assert.Equal($"Held since changed from {oldAwardDate.ToString(WebConstants.DateDisplayFormat)} to {holdsFrom.ToString(WebConstants.DateDisplayFormat)}", timelineItem.FindElementByTestId("award-date")?.TrimmedText());
+        Assert.Equal($"Start date changed from {oldStartDate.ToString(WebConstants.DateDisplayFormat)} to {startDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal($"End date changed from {oldEndDate.ToString(WebConstants.DateDisplayFormat)} to {endDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("end-date").TrimmedText());
+        Assert.Equal($"Induction exemption changed from No to Yes", timelineItem.FindElementByTestId("exemption")?.TrimmedText());
+        Assert.Equal($"Training provider changed from {oldTrainingProvider.Name} to {trainingProvider.Name}", timelineItem.FindElementByTestId("training-provider")?.TrimmedText());
+        Assert.Equal($"Degree type changed from {oldDegreeType.Name} to {degreeType.Name}", timelineItem.FindElementByTestId("degree-type")?.TrimmedText());
+        Assert.Equal($"Country changed from {oldCountry.Name} to {country.Name}", timelineItem.FindElementByTestId("country")?.TrimmedText());
+        Assert.Equal($"Age range changed from {oldAgeRange.GetDisplayName()} to {ageRange.GetDisplayName()}", timelineItem.FindElementByTestId("age-range-type")?.TrimmedText());
+        Assert.Equal($"Subjects changed from {oldSubject.Reference} - {oldSubject.Name} to {subject.Reference} - {subject.Name}", timelineItem.FindElementByTestId("subjects")?.TrimmedText());
+        Assert.Equal($"Source application reference: {oldSourceApplicationReference}", timelineItem.FindElementByTestId("source-application-reference")?.TrimmedText());
     }
 
     [Fact]
@@ -300,31 +300,31 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusUpdating);
         AssertRaisedBy(timelineItem, updatedByUser.Name);
-        Assert.Equal($"Status changed from {oldStatus.GetTitle()} to {status.GetTitle()}", timelineItem.GetElementByTestId("status")?.TrimmedText());
-        Assert.Equal($"QTS date changed from None to {awardDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.GetElementByTestId("qts-date")?.TrimmedText());
-        Assert.Null(timelineItem.GetElementByTestId("pqts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("eyts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("has-eyps"));
-        Assert.Null(timelineItem.GetElementByTestId("award-date"));
-        Assert.Null(timelineItem.GetElementByTestId("start-date"));
-        Assert.Null(timelineItem.GetElementByTestId("end-date"));
-        Assert.Null(timelineItem.GetElementByTestId("exemption"));
-        Assert.Null(timelineItem.GetElementByTestId("training-provider"));
-        Assert.Null(timelineItem.GetElementByTestId("degree-type"));
-        Assert.Null(timelineItem.GetElementByTestId("country"));
-        Assert.Null(timelineItem.GetElementByTestId("age-range-type"));
-        Assert.Null(timelineItem.GetElementByTestId("subjects"));
+        Assert.Equal($"Status changed from {oldStatus.GetTitle()} to {status.GetTitle()}", timelineItem.FindElementByTestId("status")?.TrimmedText());
+        Assert.Equal($"QTS date changed from None to {awardDate.ToString(WebConstants.DateDisplayFormat)}", timelineItem.FindElementByTestId("qts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("pqts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("eyts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("has-eyps"));
+        Assert.Null(timelineItem.FindElementByTestId("award-date"));
+        Assert.Null(timelineItem.FindElementByTestId("start-date"));
+        Assert.Null(timelineItem.FindElementByTestId("end-date"));
+        Assert.Null(timelineItem.FindElementByTestId("exemption"));
+        Assert.Null(timelineItem.FindElementByTestId("training-provider"));
+        Assert.Null(timelineItem.FindElementByTestId("degree-type"));
+        Assert.Null(timelineItem.FindElementByTestId("country"));
+        Assert.Null(timelineItem.FindElementByTestId("age-range-type"));
+        Assert.Null(timelineItem.FindElementByTestId("subjects"));
 
-        Assert.Null(timelineItem.GetElementByTestId("old-status"));
-        Assert.Null(timelineItem.GetElementByTestId("old-qts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("old-start-date"));
-        Assert.Null(timelineItem.GetElementByTestId("old-end-date"));
-        Assert.Null(timelineItem.GetElementByTestId("old-exemption"));
-        Assert.Null(timelineItem.GetElementByTestId("old-training-provider"));
-        Assert.Null(timelineItem.GetElementByTestId("old-degree-type"));
-        Assert.Null(timelineItem.GetElementByTestId("old-country"));
-        Assert.Null(timelineItem.GetElementByTestId("old-age-range-type"));
-        Assert.Null(timelineItem.GetElementByTestId("old-subjects"));
+        Assert.Null(timelineItem.FindElementByTestId("old-status"));
+        Assert.Null(timelineItem.FindElementByTestId("old-qts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("old-start-date"));
+        Assert.Null(timelineItem.FindElementByTestId("old-end-date"));
+        Assert.Null(timelineItem.FindElementByTestId("old-exemption"));
+        Assert.Null(timelineItem.FindElementByTestId("old-training-provider"));
+        Assert.Null(timelineItem.FindElementByTestId("old-degree-type"));
+        Assert.Null(timelineItem.FindElementByTestId("old-country"));
+        Assert.Null(timelineItem.FindElementByTestId("old-age-range-type"));
+        Assert.Null(timelineItem.FindElementByTestId("old-subjects"));
     }
 
     [Fact]
@@ -381,7 +381,7 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusUpdating);
-        var reasonText = timelineItem.GetElementByTestId("reason")?.TrimmedText();
+        var reasonText = timelineItem.FindElementByTestId("reason")?.TrimmedText();
         Assert.Equal(changeReasonDetail, reasonText);
     }
 
@@ -443,22 +443,22 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusDeleting);
         AssertRaisedBy(timelineItem, deletedByUser.Name);
-        Assert.Null(timelineItem.GetElementByTestId("eyts-date"));
-        Assert.Null(timelineItem.GetElementByTestId("pqts-date"));
-        Assert.Equal($"QTS date changed from {holdsFrom.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.GetElementByTestId("qts-date")?.TrimmedText());
-        Assert.Null(timelineItem.GetElementByTestId("has-eyps"));
-        Assert.Equal(holdsFrom.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("award-date")?.TrimmedText());
-        Assert.Equal(status.GetTitle(), timelineItem.GetElementByTestId("status")?.TrimmedText());
-        Assert.Equal($"{route.Name} deleted", timelineItem.GetElementByTestId("route-name")?.TrimmedText());
-        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal(endDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("end-date")!.TrimmedText());
-        Assert.Equal("Yes", timelineItem.GetElementByTestId("exemption")?.TrimmedText());
-        Assert.Equal(trainingProvider.Name, timelineItem.GetElementByTestId("training-provider")?.TrimmedText());
-        Assert.Equal(degreeType.Name, timelineItem.GetElementByTestId("degree-type")?.TrimmedText());
-        Assert.Equal(country.Name, timelineItem.GetElementByTestId("country")?.TrimmedText());
-        Assert.Equal(ageRange.GetDisplayName(), timelineItem.GetElementByTestId("age-range-type")?.TrimmedText());
-        Assert.Equal($"{subjects.Single().Reference} - {subjects.Single().Name}", timelineItem.GetElementByTestId("subjects")?.TrimmedText());
-        Assert.Equal(sourceApplicationReference, timelineItem.GetElementByTestId("source-application-reference")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("eyts-date"));
+        Assert.Null(timelineItem.FindElementByTestId("pqts-date"));
+        Assert.Equal($"QTS date changed from {holdsFrom.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.FindElementByTestId("qts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("has-eyps"));
+        Assert.Equal(holdsFrom.ToString(WebConstants.DateDisplayFormat), timelineItem.FindElementByTestId("award-date")?.TrimmedText());
+        Assert.Equal(status.GetTitle(), timelineItem.FindElementByTestId("status")?.TrimmedText());
+        Assert.Equal($"{route.Name} deleted", timelineItem.FindElementByTestId("route-name")?.TrimmedText());
+        Assert.Equal(startDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal(endDate.ToString(WebConstants.DateDisplayFormat), timelineItem.GetElementByTestId("end-date").TrimmedText());
+        Assert.Equal("Yes", timelineItem.FindElementByTestId("exemption")?.TrimmedText());
+        Assert.Equal(trainingProvider.Name, timelineItem.FindElementByTestId("training-provider")?.TrimmedText());
+        Assert.Equal(degreeType.Name, timelineItem.FindElementByTestId("degree-type")?.TrimmedText());
+        Assert.Equal(country.Name, timelineItem.FindElementByTestId("country")?.TrimmedText());
+        Assert.Equal(ageRange.GetDisplayName(), timelineItem.FindElementByTestId("age-range-type")?.TrimmedText());
+        Assert.Equal($"{subjects.Single().Reference} - {subjects.Single().Name}", timelineItem.FindElementByTestId("subjects")?.TrimmedText());
+        Assert.Equal(sourceApplicationReference, timelineItem.FindElementByTestId("source-application-reference")?.TrimmedText());
     }
 
     [Fact]
@@ -489,8 +489,8 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusDeleting);
-        Assert.Null(timelineItem.GetElementByTestId("old-qts-date"));
-        Assert.Equal($"QTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.GetElementByTestId("qts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("old-qts-date"));
+        Assert.Equal($"QTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.FindElementByTestId("qts-date")?.TrimmedText());
     }
 
     [Fact]
@@ -521,8 +521,8 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusDeleting);
-        Assert.Null(timelineItem.GetElementByTestId("old-eyts-date"));
-        Assert.Equal($"EYTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.GetElementByTestId("eyts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("old-eyts-date"));
+        Assert.Equal($"EYTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.FindElementByTestId("eyts-date")?.TrimmedText());
     }
 
     [Fact]
@@ -553,8 +553,8 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusDeleting);
-        Assert.Null(timelineItem.GetElementByTestId("old-pqts-date"));
-        Assert.Equal($"PQTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.GetElementByTestId("pqts-date")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("old-pqts-date"));
+        Assert.Equal($"PQTS date changed from {professionalStatus.HoldsFrom?.ToString(WebConstants.DateDisplayFormat)} to None", timelineItem.FindElementByTestId("pqts-date")?.TrimmedText());
     }
 
     [Fact]
@@ -585,8 +585,8 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
         var doc = await Assert.HtmlResponseAsync(response);
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusDeleting);
-        Assert.Equal("Person has EYPS changed from Yes to No", timelineItem.GetElementByTestId("has-eyps")?.TrimmedText());
-        Assert.Null(timelineItem.GetElementByTestId("old-has-eyps"));
+        Assert.Equal("Person has EYPS changed from Yes to No", timelineItem.FindElementByTestId("has-eyps")?.TrimmedText());
+        Assert.Null(timelineItem.FindElementByTestId("old-has-eyps"));
     }
 
     [Theory]
@@ -745,43 +745,43 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
 
         var timelineItem = await GetChangeHistoryEntryAsync(doc, person.PersonId, ProcessType.RouteToProfessionalStatusMigratingFromDqt);
         AssertRaisedBy(timelineItem, createdByUser.Name);
-        Assert.Equal(populateOptional ? awardDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("award-date")?.TrimmedText());
-        Assert.Equal(status.GetTitle(), timelineItem.GetElementByTestId("status")?.TrimmedText());
-        Assert.Equal($"{route.Name} migrated", timelineItem.GetElementByTestId("route-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? startDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal(populateOptional ? endDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("end-date")!.TrimmedText());
-        Assert.Equal(populateOptional ? "Yes" : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("exemption")?.TrimmedText());
-        Assert.Equal(populateOptional ? trainingProvider.Name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("training-provider")?.TrimmedText());
-        Assert.Equal(populateOptional ? degreeType.Name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("degree-type")?.TrimmedText());
-        Assert.Equal(populateOptional ? country.Name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("country")?.TrimmedText());
-        Assert.Equal(populateOptional ? $"From {ageRangeFrom} to {ageRangeTo}" : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("age-range")?.TrimmedText());
-        Assert.Equal(populateOptional ? $"{subjects.Single().Reference} - {subjects.Single().Name}" : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("subjects")?.TrimmedText());
-        Assert.Equal(populateOptional ? sourceApplicationReference : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("source-application-reference")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtQtsRegistration!.QtsRegistrationId.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("qts-registration-id")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtQtsRegistration!.TeacherStatusName : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("teacher-status-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtQtsRegistration!.TeacherStatusValue : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("teacher-status-value")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtQtsRegistration!.EarlyYearsStatusName : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("early-years-status-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtQtsRegistration!.EarlyYearsStatusValue : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("early-years-status-value")?.TrimmedText());
-        Assert.Equal(populateOptional ? qtsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("qts-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? eytsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("eyts-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? pqtsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("pqts-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? qtlsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("qtls-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtInitialTeacherTraining!.InitialTeacherTrainingId.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("itt-id")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtInitialTeacherTraining?.SlugId : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("slug-id")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtInitialTeacherTraining?.ProgrammeType : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("programme-type")?.TrimmedText());
-        Assert.Equal(populateOptional ? startDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("programme-start-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? endDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("programme-end-date")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittResult.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("itt-result")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittQualification.dfeta_name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("qualification-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittQualification.dfeta_Value : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("qualification-value")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittProvider!.Id.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("provider-id")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittProvider!.Name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("provider-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? ittProvider!.dfeta_UKPRN : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("provider-ukprn")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtCountry!.dfeta_name : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("country-name")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtCountry!.dfeta_Value : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("country-value")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtAgeRangeFrom.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("dqt-age-range-from")?.TrimmedText());
-        Assert.Equal(populateOptional ? dqtAgeRangeTo.ToString() : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("dqt-age-range-to")?.TrimmedText());
-        Assert.Equal(populateOptional ? $"{ittSubject1!.dfeta_Value} - {ittSubject1!.dfeta_name}{ittSubject2!.dfeta_Value} - {ittSubject2!.dfeta_name}{ittSubject3!.dfeta_Value} - {ittSubject3!.dfeta_name}" : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("dqt-subjects")?.TrimmedText());
+        Assert.Equal(populateOptional ? awardDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("award-date")?.TrimmedText());
+        Assert.Equal(status.GetTitle(), timelineItem.FindElementByTestId("status")?.TrimmedText());
+        Assert.Equal($"{route.Name} migrated", timelineItem.FindElementByTestId("route-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? startDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal(populateOptional ? endDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.GetElementByTestId("end-date").TrimmedText());
+        Assert.Equal(populateOptional ? "Yes" : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("exemption")?.TrimmedText());
+        Assert.Equal(populateOptional ? trainingProvider.Name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("training-provider")?.TrimmedText());
+        Assert.Equal(populateOptional ? degreeType.Name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("degree-type")?.TrimmedText());
+        Assert.Equal(populateOptional ? country.Name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("country")?.TrimmedText());
+        Assert.Equal(populateOptional ? $"From {ageRangeFrom} to {ageRangeTo}" : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("age-range")?.TrimmedText());
+        Assert.Equal(populateOptional ? $"{subjects.Single().Reference} - {subjects.Single().Name}" : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("subjects")?.TrimmedText());
+        Assert.Equal(populateOptional ? sourceApplicationReference : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("source-application-reference")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtQtsRegistration!.QtsRegistrationId.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("qts-registration-id")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtQtsRegistration!.TeacherStatusName : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("teacher-status-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtQtsRegistration!.TeacherStatusValue : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("teacher-status-value")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtQtsRegistration!.EarlyYearsStatusName : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("early-years-status-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtQtsRegistration!.EarlyYearsStatusValue : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("early-years-status-value")?.TrimmedText());
+        Assert.Equal(populateOptional ? qtsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("qts-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? eytsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("eyts-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? pqtsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("pqts-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? qtlsDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("qtls-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtInitialTeacherTraining!.InitialTeacherTrainingId.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("itt-id")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtInitialTeacherTraining?.SlugId : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("slug-id")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtInitialTeacherTraining?.ProgrammeType : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("programme-type")?.TrimmedText());
+        Assert.Equal(populateOptional ? startDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("programme-start-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? endDate.ToString(WebConstants.DateDisplayFormat) : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("programme-end-date")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittResult.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("itt-result")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittQualification.dfeta_name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("qualification-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittQualification.dfeta_Value : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("qualification-value")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittProvider!.Id.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("provider-id")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittProvider!.Name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("provider-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? ittProvider!.dfeta_UKPRN : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("provider-ukprn")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtCountry!.dfeta_name : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("country-name")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtCountry!.dfeta_Value : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("country-value")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtAgeRangeFrom.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("dqt-age-range-from")?.TrimmedText());
+        Assert.Equal(populateOptional ? dqtAgeRangeTo.ToString() : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("dqt-age-range-to")?.TrimmedText());
+        Assert.Equal(populateOptional ? $"{ittSubject1!.dfeta_Value} - {ittSubject1!.dfeta_name}{ittSubject2!.dfeta_Value} - {ittSubject2!.dfeta_name}{ittSubject3!.dfeta_Value} - {ittSubject3!.dfeta_name}" : WebConstants.EmptyFallbackContent, timelineItem.FindElementByTestId("dqt-subjects")?.TrimmedText());
     }
 
     private async Task<IElement> GetChangeHistoryEntryAsync(IHtmlDocument doc, Guid personId, ProcessType processType)
@@ -791,7 +791,7 @@ public class ChangeLogRouteToProfessionalStatusProcessTests(HostFixture hostFixt
             .Select(p => p.ProcessId)
             .SingleAsync());
 
-        var entry = doc.GetElementByDataAttribute("data-process-id", processId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", processId.ToString());
         Assert.NotNull(entry);
         return entry;
     }

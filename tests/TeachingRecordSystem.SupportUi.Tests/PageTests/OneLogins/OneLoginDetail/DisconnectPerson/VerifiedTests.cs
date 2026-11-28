@@ -31,7 +31,8 @@ public class VerifiedTests(HostFixture hostFixture) : DisconnectPersonTestBase(h
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StayVerified", "Select yes if you want to keep the GOV.UK One Login verified");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StayVerified", "Select yes if you want to keep the GOV.UK One Login verified");
     }
 
     [Theory]
@@ -84,8 +85,7 @@ public class VerifiedTests(HostFixture hostFixture) : DisconnectPersonTestBase(h
         var response = await PostCancelAsync(pageUrl);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLogin.Subject}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLogin.Subject}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

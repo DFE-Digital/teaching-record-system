@@ -204,14 +204,13 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("team-workload"));
+        Assert.NotNull(doc.FindElementByTestId("team-workload"));
         Assert.Contains("1 Change name request", doc.DocumentElement!.TextContent);
         Assert.Contains("1 Change date of birth request", doc.DocumentElement!.TextContent);
         Assert.Contains("0 tasks assigned", doc.DocumentElement.TextContent);
 
         var teammateWithoutTasksRow = doc.GetElementByTestId($"team-workload-member:{teammateWithoutTasks.UserId}");
-        Assert.NotNull(teammateWithoutTasksRow);
-        Assert.Null(teammateWithoutTasksRow.QuerySelector(".govuk-details"));
+        Assert.Empty(teammateWithoutTasksRow.AllDetails);
     }
 
     [Fact]
@@ -231,7 +230,7 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var sortLinks = doc.GetElementByTestId("team-workload")!
+        var sortLinks = doc.GetElementByTestId("team-workload")
             .QuerySelectorAll("[hx-get]")
             .ToArray();
 
@@ -277,8 +276,7 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/active", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/active");
     }
 
     [Fact]
@@ -287,19 +285,17 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(supportTask.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(supportTask.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", "" }
-            }
-        };
+            { "AssignToUserId", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AssignToUserId", "Select who to assign the tasks to");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AssignToUserId", "Select who to assign the tasks to");
         Events.AssertNoEventsPublished();
     }
 
@@ -309,13 +305,10 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(supportTask.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(supportTask.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", Guid.NewGuid().ToString() }
-            }
-        };
+            { "AssignToUserId", Guid.NewGuid().ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -333,20 +326,16 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask1 = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 20)));
         var supportTask2 = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 21)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(supportTask1.SupportTaskReference, supportTask2.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(supportTask1.SupportTaskReference, supportTask2.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", user.UserId.ToString() }
-            }
-        };
+            { "AssignToUserId", user.UserId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/active", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/active");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -378,8 +367,8 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, "2 tasks assigned to Reviewer One");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "2 tasks assigned to Reviewer One");
     }
 
     [Fact]
@@ -389,13 +378,10 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var currentUser = await CreateAndSetCurrentUserAsync();
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(supportTask.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(supportTask.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", currentUser.UserId.ToString() }
-            }
-        };
+            { "AssignToUserId", currentUser.UserId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -410,8 +396,8 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, "1 task assigned to you");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "1 task assigned to you");
     }
 
     [Fact]
@@ -422,13 +408,10 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
         await AssignToUserAsync(supportTask.SupportTaskReference, user.UserId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(supportTask.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(supportTask.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", SupportTaskSearchService.UnassignedUserId.ToString() }
-            }
-        };
+            { "AssignToUserId", SupportTaskSearchService.UnassignedUserId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -457,8 +440,8 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, "1 task unassigned");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "1 task unassigned");
     }
 
     [Theory]
@@ -532,8 +515,8 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
             $"&SupportTaskReference={firstTask.SupportTaskReference}" +
             $"&SupportTaskReference={secondTask.SupportTaskReference}";
 
-        Assert.Equal(expectedLink, doc.QuerySelector(".govuk-back-link")?.GetAttribute("href"));
-        Assert.Equal(expectedLink, doc.QuerySelector("a.govuk-button--secondary")?.GetAttribute("href"));
+        Assert.Equal(expectedLink, doc.BackLink?.Href);
+        Assert.Equal(expectedLink, doc.GetButtonByText("Cancel").Href);
     }
 
     [Fact]
@@ -556,7 +539,7 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         Assert.Equal(
             $"{returnUrl}?SupportTaskReference={outstandingTask.SupportTaskReference}",
-            doc.QuerySelector(".govuk-back-link")?.GetAttribute("href"));
+            doc.BackLink?.Href);
     }
 
     [Fact]
@@ -567,22 +550,16 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
         var returnUrl = "/support-tasks/active?status=InProgress";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"{GetAssignUrl(supportTask.SupportTaskReference)}&returnUrl={Uri.EscapeDataString(returnUrl)}")
+        var request = new FormSubmission($"{GetAssignUrl(supportTask.SupportTaskReference)}&returnUrl={Uri.EscapeDataString(returnUrl)}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", user.UserId.ToString() }
-            }
-        };
+            { "AssignToUserId", user.UserId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, returnUrl);
     }
 
     [Fact]
@@ -594,13 +571,10 @@ public class AssignTests(HostFixture hostFixture) : TestBase(hostFixture)
         var unassignedTask = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 21)));
         await AssignToUserAsync(alreadyAssignedTask.SupportTaskReference, user.UserId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetAssignUrl(alreadyAssignedTask.SupportTaskReference, unassignedTask.SupportTaskReference))
+        var request = new FormSubmission(GetAssignUrl(alreadyAssignedTask.SupportTaskReference, unassignedTask.SupportTaskReference))
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignToUserId", user.UserId.ToString() }
-            }
-        };
+            { "AssignToUserId", user.UserId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

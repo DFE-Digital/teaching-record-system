@@ -15,8 +15,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/#one-logins", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/#one-logins");
     }
 
     [Fact]
@@ -38,7 +37,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(search, searchInput.GetAttribute("value"));
 
         var noMatches = doc.GetElementByTestId("no-matches");
-        Assert.NotNull(noMatches);
     }
 
     [Fact]
@@ -63,21 +61,21 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-matches"));
+        Assert.Null(doc.FindElementByTestId("no-matches"));
 
-        var emailResults = doc.GetAllElementsByTestId("email");
+        var emailResults = doc.GetElementsByTestId("email");
         Assert.Single(emailResults);
         Assert.Equal(emailAddress, emailResults.Single().TrimmedText());
 
-        var nameResults = doc.GetAllElementsByTestId("name");
+        var nameResults = doc.GetElementsByTestId("name");
         Assert.Single(nameResults);
         Assert.Equal("Test User", nameResults.Single().TrimmedText());
 
-        var dobResults = doc.GetAllElementsByTestId("date-of-birth");
+        var dobResults = doc.GetElementsByTestId("date-of-birth");
         Assert.Single(dobResults);
         Assert.Equal("15 May 1990", dobResults.Single().TrimmedText());
 
-        var trnResults = doc.GetAllElementsByTestId("trn");
+        var trnResults = doc.GetElementsByTestId("trn");
         Assert.Single(trnResults);
         Assert.Equal(person.Trn, trnResults.Single().TrimmedText());
     }
@@ -103,7 +101,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var trnResults = doc.GetAllElementsByTestId("trn");
+        var trnResults = doc.GetElementsByTestId("trn");
         Assert.Single(trnResults);
         Assert.Equal(WebConstants.EmptyFallbackContent, trnResults.Single().TrimmedText());
     }
@@ -128,7 +126,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var emailResults = doc.GetAllElementsByTestId("email");
+        var emailResults = doc.GetElementsByTestId("email");
         Assert.Single(emailResults);
     }
 
@@ -160,10 +158,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var pagination = doc.QuerySelector(".govuk-pagination");
-        Assert.NotNull(pagination);
+        Assert.NotNull(doc.Pagination);
 
-        var emailResults = doc.GetAllElementsByTestId("email");
+        var emailResults = doc.GetElementsByTestId("email");
         Assert.Equal(pageSize, emailResults.Count);
     }
 }

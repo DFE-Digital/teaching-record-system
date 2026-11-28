@@ -39,24 +39,24 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal($"{requestData.StatedFirstName} {requestData.StatedLastName}", doc.GetSummaryListValueByKey("Name"));
-        Assert.Equal(requestData.StatedDateOfBirth.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(oneLoginUser.EmailAddress, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(TrnHelper.NormalizeTrn(requestData.StatedTrn), doc.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(CoreNationalInsuranceNumber.Normalize(requestData.StatedNationalInsuranceNumber), doc.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(requestData.YearQtsReceived, doc.GetSummaryListValueByKey("Year received"));
-        Assert.Equal(trainingProvider.Name, doc.GetSummaryListValueByKey("Provider"));
-        Assert.Equal(subject.Name, doc.GetSummaryListValueByKey("Subject"));
+        Assert.SummaryListHasRow(doc, "Name", $"{requestData.StatedFirstName} {requestData.StatedLastName}");
+        Assert.SummaryListHasRow(doc, "Date of birth", requestData.StatedDateOfBirth.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Email address", oneLoginUser.EmailAddress);
+        Assert.SummaryListHasRow(doc, "TRN", TrnHelper.NormalizeTrn(requestData.StatedTrn));
+        Assert.SummaryListHasRow(doc, "National Insurance number", CoreNationalInsuranceNumber.Normalize(requestData.StatedNationalInsuranceNumber));
+        Assert.SummaryListHasRow(doc, "Year received", requestData.YearQtsReceived);
+        Assert.SummaryListHasRow(doc, "Provider", trainingProvider.Name);
+        Assert.SummaryListHasRow(doc, "Subject", subject.Name);
         Assert.Contains("Yes, verify and find a matching record (if applicable)", doc.Body!.TextContent);
         if (evidenceIsPdf)
         {
-            Assert.NotNull(doc.GetElementByTestId($"pdf-{requestData.EvidenceFileId}"));
-            Assert.Null(doc.GetElementByTestId($"image-{requestData.EvidenceFileId}"));
+            Assert.NotNull(doc.FindElementByTestId($"pdf-{requestData.EvidenceFileId}"));
+            Assert.Null(doc.FindElementByTestId($"image-{requestData.EvidenceFileId}"));
         }
         else
         {
-            Assert.NotNull(doc.GetElementByTestId($"image-{requestData.EvidenceFileId}"));
-            Assert.Null(doc.GetElementByTestId($"pdf-{requestData.EvidenceFileId}"));
+            Assert.NotNull(doc.FindElementByTestId($"image-{requestData.EvidenceFileId}"));
+            Assert.Null(doc.FindElementByTestId($"pdf-{requestData.EvidenceFileId}"));
         }
     }
 
@@ -81,9 +81,9 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
 
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Null(doc.GetElementsByTagName("h2").SingleOrDefault(h => h.TextContent.Trim() == "QTS details"));
-        Assert.Null(doc.GetSummaryListValueByKey("Year received"));
-        Assert.Null(doc.GetSummaryListValueByKey("Provider"));
-        Assert.Null(doc.GetSummaryListValueByKey("Subject"));
+        Assert.Null(doc.FindSummaryListRowByKey("Year received"));
+        Assert.Null(doc.FindSummaryListRowByKey("Provider"));
+        Assert.Null(doc.FindSummaryListRowByKey("Subject"));
     }
 
     [Fact]
@@ -108,9 +108,9 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(TimeProvider.UtcNow.Year.ToString(), doc.GetSummaryListValueByKey("Year received"));
-        Assert.Null(doc.GetSummaryListValueByKey("Provider"));
-        Assert.Null(doc.GetSummaryListValueByKey("Subject"));
+        Assert.SummaryListHasRow(doc, "Year received", TimeProvider.UtcNow.Year.ToString());
+        Assert.Null(doc.FindSummaryListRowByKey("Provider"));
+        Assert.Null(doc.FindSummaryListRowByKey("Subject"));
         Assert.NotNull(doc.GetElementsByTagName("h2").SingleOrDefault(h => h.TextContent.Trim() == "QTS details"));
     }
 
@@ -142,8 +142,8 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(normalizedTrn, doc.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(normalizedNino, doc.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(doc, "TRN", normalizedTrn);
+        Assert.SummaryListHasRow(doc, "National Insurance number", normalizedNino);
     }
 
     [Theory]
@@ -194,7 +194,8 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Verified", "Select yes if you can verify this person’s identity");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Verified", "Select yes if you can verify this person’s identity");
     }
 
     [Fact]
@@ -206,22 +207,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
 
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "False" }
-            }
-        };
+            { "Verified", "False" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.False(journeyState!.Verified);
@@ -236,20 +231,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
 
         var journeyInstance = await CreateJourneyInstanceWithMatchedPersonsAsync(supportTask);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "True" }
-            }
-        };
+            { "Verified", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/no-matches?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/no-matches?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.True(journeyState!.Verified);
@@ -266,22 +257,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
 
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "True" }
-            }
-        };
+            { "Verified", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/no-matches?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/no-matches?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.True(journeyState!.Verified);
@@ -314,22 +299,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
                     KeyValuePair.Create(PersonMatchedAttribute.Trn, matchedPerson.Trn)
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "True" }
-            }
-        };
+            { "Verified", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.True(journeyState!.Verified);
@@ -362,22 +341,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
                     KeyValuePair.Create(PersonMatchedAttribute.DateOfBirth, matchedPerson.DateOfBirth!.Value.ToString("yyyy-MM-dd"))
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "True" }
-            }
-        };
+            { "Verified", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.True(journeyState!.Verified);
@@ -421,22 +394,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
                     KeyValuePair.Create(PersonMatchedAttribute.Trn, matchedPerson2.Trn)
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Verified", "True" }
-            }
-        };
+            { "Verified", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.True(journeyState!.Verified);
@@ -468,16 +435,11 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         var verified = true;
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Action", "SaveAndComeBackLater" },
-                { "Verified", verified.ToString() }
-            }
-        };
+            { "Action", "SaveAndComeBackLater" },
+            { "Verified", verified.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -529,20 +491,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
 
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Action", "Cancel" }
-            }
-        };
+            { "Action", "Cancel" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/one-login-user-matching/id-verification", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/id-verification");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -563,7 +521,7 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(returnUrl, doc.GetElementsByClassName("govuk-back-link").Single().GetAttribute("href"));
+        Assert.Equal(returnUrl, doc.BackLink?.Href);
     }
 
     [Fact]
@@ -573,20 +531,16 @@ public class VerifyTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         var returnUrl = "/support-tasks/active?keyword=test";
         var verifyUrl = await StartJourneyAsync(returnUrl);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, verifyUrl)
+        var request = new FormSubmission(verifyUrl)
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "action", "Cancel" }
-            }
-        };
+            { "action", "Cancel" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, returnUrl);
     }
 
     /// <summary>

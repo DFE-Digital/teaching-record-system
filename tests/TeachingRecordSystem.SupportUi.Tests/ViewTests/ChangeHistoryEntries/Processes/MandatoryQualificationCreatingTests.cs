@@ -42,7 +42,7 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
         Assert.Contains(specialism.GetTitle(), bodyText);
         Assert.Contains(startDate.ToString(WebConstants.DateDisplayFormat), bodyText);
 
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -166,14 +166,13 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification added");
 
         var reasonBlock = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(reasonBlock);
 
         var reasonBlockSummary = reasonBlock.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for adding mandatory qualification", reasonBlockSummary?.TrimmedText());
 
-        reasonBlock.AssertSummaryListRowValueContentMatches("Reason", changeReason.Reason!);
-        reasonBlock.AssertSummaryListRowValueContentMatches("Additional information", changeReason.AdditionalInformation);
-        Assert.Equal($"{changeReason.EvidenceFile.Name} (opens in new tab)", reasonBlock.GetElementByTestId("evidence")?.TrimmedText());
+        Assert.SummaryListHasRow(reasonBlock, "Reason", changeReason.Reason);
+        Assert.SummaryListHasRow(reasonBlock, "Additional information", changeReason.AdditionalInformation);
+        Assert.Equal($"{changeReason.EvidenceFile.Name} (opens in new tab)", reasonBlock.FindElementByTestId("evidence")?.TrimmedText());
     }
 
     [Fact]
@@ -209,8 +208,7 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification added");
 
         var reasonBlock = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(reasonBlock);
-        Assert.Null(reasonBlock.GetElementByTestId("evidence"));
+        Assert.Null(reasonBlock.FindElementByTestId("evidence"));
     }
 
     [Theory]
@@ -249,12 +247,11 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification added");
 
         var reasonBlock = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(reasonBlock);
 
         var reasonBlockSummary = reasonBlock.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for adding mandatory qualification", reasonBlockSummary?.TrimmedText());
 
-        reasonBlock.AssertSummaryListRowValueContentMatches("Reason", expectedReasonDetails);
+        Assert.SummaryListHasRow(reasonBlock, "Reason", expectedReasonDetails);
     }
 
     [Fact]
@@ -280,7 +277,7 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
 
         // Assert
         AssertTitle(entry, "Mandatory qualification added");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -314,6 +311,6 @@ public class MandatoryQualificationCreatingTests(HostFixture hostFixture) : Chan
 
         // Assert
         AssertTitle(entry, "Mandatory qualification added");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 }

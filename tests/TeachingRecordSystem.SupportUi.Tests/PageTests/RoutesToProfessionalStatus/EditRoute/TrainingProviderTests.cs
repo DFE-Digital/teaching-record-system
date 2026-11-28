@@ -62,15 +62,14 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var heading = doc.QuerySelector("label.govuk-label--l");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("TrainingProviderId").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -133,7 +132,8 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "TrainingProviderId", "Select a training provider");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "TrainingProviderId", "Select a training provider");
         }
     }
 
@@ -167,10 +167,7 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -208,19 +205,17 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId", "" }
-            }
-        };
+            { "TrainingProviderId", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "TrainingProviderId", "Select a training provider");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "TrainingProviderId", "Select a training provider");
     }
 
     [Fact]
@@ -249,13 +244,10 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString()}
-            }
-        };
+            { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -290,20 +282,16 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/training-provider?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId" , trainingProvider.TrainingProviderId.ToString()}
-            }
-        };
+            { "TrainingProviderId" , trainingProvider.TrainingProviderId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -337,8 +325,7 @@ public class TrainingProviderTests(HostFixture hostFixture) : EditRouteTestBase(
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]

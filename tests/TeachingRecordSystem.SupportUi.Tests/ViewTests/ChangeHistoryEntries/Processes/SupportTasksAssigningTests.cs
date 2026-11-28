@@ -20,7 +20,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser.Name, message!.TextContent);
         Assert.Contains($"{person.FirstName} {person.LastName}", message.TextContent);
         Assert.Null(message.QuerySelector("[data-testid='person-link']"));
@@ -41,7 +40,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Null(message!.QuerySelector("[data-testid='support-task-link']"));
         Assert.Contains(assignedToUser.Name, message.TextContent);
 
@@ -65,7 +63,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser.Name, message!.TextContent);
         Assert.Contains(oneLoginUser.EmailAddress!, message.TextContent);
         Assert.Null(message.QuerySelector("[data-testid='one-login-link']"));
@@ -85,7 +82,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains("unassigned", message!.TextContent);
     }
 
@@ -107,7 +103,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser1.Name, message!.TextContent);
         Assert.Contains($"{person1.FirstName} {person1.LastName}", message.TextContent);
         Assert.DoesNotContain(assignedToUser2.Name, message.TextContent);
@@ -131,7 +126,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser2.Name, message!.TextContent);
         Assert.Contains($"{person2.FirstName} {person2.LastName}", message.TextContent);
         Assert.DoesNotContain(assignedToUser1.Name, message.TextContent);
@@ -154,7 +148,7 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         AssertTitle(entry, "Support task assigned");
-        var messages = entry.GetAllElementsByTestId("task-assigned-message");
+        var messages = entry.GetElementsByTestId("task-assigned-message");
         Assert.Equal(2, messages.Count);
         Assert.Contains(messages, m => m.TextContent.Contains(assignedToUser1.Name));
         Assert.Contains(messages, m => m.TextContent.Contains(assignedToUser2.Name));
@@ -177,7 +171,7 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         AssertTitle(entry, "Support task assigned");
-        var messages = entry.GetAllElementsByTestId("task-assigned-message");
+        var messages = entry.GetElementsByTestId("task-assigned-message");
         Assert.Equal(2, messages.Count);
         Assert.Contains(messages, m => m.TextContent.Contains(assignedToUser1.Name));
         Assert.Contains(messages, m => m.TextContent.Contains(assignedToUser2.Name));
@@ -199,7 +193,6 @@ public class SupportTasksAssigningTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
 
         var personLink = message!.QuerySelector("[data-testid='person-link']") as IHtmlAnchorElement;
         Assert.NotNull(personLink);

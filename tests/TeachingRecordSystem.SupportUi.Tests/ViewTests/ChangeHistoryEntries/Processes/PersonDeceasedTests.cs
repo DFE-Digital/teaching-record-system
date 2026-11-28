@@ -42,15 +42,12 @@ public class PersonDeceasedTests(HostFixture hostFixture) : ChangeHistoryEntryTe
         AssertTitle(entry, "Record deactivated");
 
         var name = entry.GetElementByTestId("name");
-        Assert.NotNull(name);
         Assert.Equal($"{person.FirstName} {person.LastName} marked as deceased", name!.TrimmedText());
 
-        entry.AssertSummaryListRowValue("change-reason", "Reason", v =>
-            Assert.Equal(changeReason.Details, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("change-reason", "Additional information", v =>
-            Assert.Equal(changeReason.AdditionalInformation, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("change-reason", "Evidence", v =>
-            Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var changeReasonSection = entry.GetElementByTestId("change-reason");
+        Assert.SummaryListHasRow(changeReasonSection, "Reason", changeReason.Details);
+        Assert.SummaryListHasRow(changeReasonSection, "Additional information", changeReason.AdditionalInformation);
+        Assert.SummaryListHasRow(changeReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
     }
 
     [Fact]
@@ -79,6 +76,6 @@ public class PersonDeceasedTests(HostFixture hostFixture) : ChangeHistoryEntryTe
         // Assert
         AssertTitle(entry, "Record deactivated");
 
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 }

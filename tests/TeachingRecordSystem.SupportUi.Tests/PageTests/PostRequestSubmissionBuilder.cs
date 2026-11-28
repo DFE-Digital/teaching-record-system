@@ -2,25 +2,21 @@ using System.Reflection;
 
 namespace TeachingRecordSystem.SupportUi.Tests.PageTests;
 
-public abstract class PostRequestContentBuilder
+public abstract class PostRequestSubmissionBuilder
 {
-    public FormUrlEncodedContent BuildFormUrlEncoded()
+    /// <summary>
+    /// Creates a submission of these values to <paramref name="url"/>; it's multipart if it includes a file.
+    /// </summary>
+    public FormSubmission ToFormSubmission(string url)
     {
-        var entries = BuildContentEntries().Select(e => e.AsKeyValuePair());
-
-        return new FormUrlEncodedContent(entries);
-    }
-
-    public MultipartFormDataContent BuildMultipartFormData()
-    {
-        var builder = new MultipartFormDataContentBuilder();
+        var submission = new FormSubmission(url);
 
         foreach (var entry in BuildContentEntries())
         {
-            entry.Write(builder);
+            entry.AddTo(submission);
         }
 
-        return builder.Build();
+        return submission;
     }
 
     private IEnumerable<PostRequestEntry> BuildContentEntries(string? prefix = null, object? parent = null)
@@ -89,19 +85,11 @@ public abstract class PostRequestContentBuilder
 
     private record PostRequestEntry(string Key, string? Value)
     {
-        public KeyValuePair<string, string?> AsKeyValuePair() => new(Key, Value);
-
-        public virtual void Write(MultipartFormDataContentBuilder builder)
-        {
-            builder.Add(Key, Value ?? "");
-        }
+        public virtual void AddTo(FormSubmission submission) => submission.Add(Key, Value ?? "");
     }
 
     private record PostRequestFileEntry(string Key, (HttpContent Content, string Filename) File) : PostRequestEntry(Key, File.Filename)
     {
-        public override void Write(MultipartFormDataContentBuilder builder)
-        {
-            builder.Add(Key, File);
-        }
+        public override void AddTo(FormSubmission submission) => submission.AddFile(Key, File.Content, File.Filename);
     }
 }

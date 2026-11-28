@@ -104,10 +104,7 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newDetails = "New details";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newDetails)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}", newDetails);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -156,16 +153,14 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newDetails = alert.Details;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newDetails)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}", newDetails);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Details", "Enter changed details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Details", "Enter changed details");
     }
 
     [Fact]
@@ -176,16 +171,14 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newDetails = string.Empty;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newDetails)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}", newDetails);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Details", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Details", "Enter details");
     }
 
     [Fact]
@@ -196,10 +189,7 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newDetails = "New details";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newDetails)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}", newDetails);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -218,10 +208,7 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/details?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -256,14 +243,14 @@ public class IndexTests(HostFixture hostFixture) : DetailsTestBase(hostFixture),
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(string? newDetails)
+    private static HttpRequestMessage CreatePostRequest(string url, string? newDetails)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
         if (newDetails is not null)
         {
             builder.Add("Details", newDetails);
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

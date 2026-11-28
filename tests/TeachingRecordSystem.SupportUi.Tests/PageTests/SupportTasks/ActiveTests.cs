@@ -21,8 +21,8 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -69,13 +69,12 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var row = doc.GetElementByTestId($"task:{supportTask.SupportTaskReference}");
-        Assert.NotNull(row);
-        Assert.Equal("Alice The Apple", row.GetElementByTestId("task-name")!.TrimmedText());
-        Assert.Equal(supportTask.SupportTaskReference, row.GetElementByTestId("task-reference")!.TrimmedText());
-        Assert.Equal(new DateTime(2025, 1, 20).ToString(WebConstants.DateShortDisplayFormat), row.GetElementByTestId("requested-on")!.TrimmedText());
-        Assert.Equal("In progress", row.GetElementByTestId("status")!.TrimmedText());
-        Assert.Equal("Reviewer One", row.GetElementByTestId("assigned-to")!.TrimmedText());
-        Assert.Equal("Source App", row.GetElementByTestId("source")!.TrimmedText());
+        Assert.Equal("Alice The Apple", row.GetElementByTestId("task-name").TrimmedText());
+        Assert.Equal(supportTask.SupportTaskReference, row.GetElementByTestId("task-reference").TrimmedText());
+        Assert.Equal(new DateTime(2025, 1, 20).ToString(WebConstants.DateShortDisplayFormat), row.GetElementByTestId("requested-on").TrimmedText());
+        Assert.Equal("In progress", row.GetElementByTestId("status").TrimmedText());
+        Assert.Equal("Reviewer One", row.GetElementByTestId("assigned-to").TrimmedText());
+        Assert.Equal("Source App", row.GetElementByTestId("source").TrimmedText());
     }
 
     [Fact]
@@ -93,8 +92,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var row = doc.GetElementByTestId($"task:{supportTask.SupportTaskReference}");
-        Assert.NotNull(row);
-        Assert.Equal("Unassigned", row.GetElementByTestId("assigned-to")!.TrimmedText());
+        Assert.Equal("Unassigned", row.GetElementByTestId("assigned-to").TrimmedText());
     }
 
     [Fact]
@@ -114,8 +112,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var row = doc.GetElementByTestId($"task:{supportTask.SupportTaskReference}");
-        Assert.NotNull(row);
-        Assert.Equal("Myself", row.GetElementByTestId("assigned-to")!.TrimmedText());
+        Assert.Equal("Myself", row.GetElementByTestId("assigned-to").TrimmedText());
     }
 
     [Fact]
@@ -574,7 +571,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal("2", doc.GetElementByTestId("selected-task-count")?.TrimmedText());
+        Assert.Equal("2", doc.FindElementByTestId("selected-task-count")?.TrimmedText());
     }
 
     [Fact]
@@ -591,7 +588,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("selected-task-count"));
+        Assert.Null(doc.FindElementByTestId("selected-task-count"));
     }
 
     [Fact]
@@ -610,7 +607,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal("1", doc.GetElementByTestId("selected-task-count")?.TrimmedText());
+        Assert.Equal("1", doc.FindElementByTestId("selected-task-count")?.TrimmedText());
         Assert.Equal([selectedReference], GetSelectionCarriedOverFromOtherPages(doc));
     }
 
@@ -628,7 +625,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var paginationLinks = doc.QuerySelectorAll(".govuk-pagination a").ToArray();
+        var paginationLinks = doc.Pagination!.Element.QuerySelectorAll("a").ToArray();
         Assert.NotEmpty(paginationLinks);
 
         foreach (var link in paginationLinks)
@@ -659,7 +656,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var paginationLinks = doc.QuerySelectorAll(".govuk-pagination a").ToArray();
+        var paginationLinks = doc.Pagination!.Element.QuerySelectorAll("a").ToArray();
         Assert.NotEmpty(paginationLinks);
         Assert.All(paginationLinks, link => Assert.DoesNotContain("SupportTaskReference", link.GetAttribute("href")));
     }
@@ -698,7 +695,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal("2", doc.GetElementByTestId("selected-task-count")?.TrimmedText());
+        Assert.Equal("2", doc.FindElementByTestId("selected-task-count")?.TrimmedText());
     }
 
     [Theory]
@@ -739,7 +736,6 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var clearSelectionLink = doc.GetElementByTestId("clear-selection");
-        Assert.NotNull(clearSelectionLink);
         Assert.Equal("/support-tasks/active?sortBy=Subject&pageNumber=2", clearSelectionLink.GetAttribute("href"));
         Assert.Equal(clearSelectionLink.GetAttribute("href"), clearSelectionLink.GetAttribute("hx-get"));
 
@@ -761,7 +757,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal("/support-tasks/active?sortBy=Subject&pageNumber=2", doc.GetElementByTestId("clear-selection")?.GetAttribute("href"));
+        Assert.Equal("/support-tasks/active?sortBy=Subject&pageNumber=2", doc.FindElementByTestId("clear-selection")?.GetAttribute("href"));
     }
 
     [Fact]
@@ -874,9 +870,9 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var backLink = doc.QuerySelector(".govuk-back-link");
-        Assert.Equal("/", backLink?.GetAttribute("href"));
-        Assert.Equal("false", backLink?.GetAttribute("hx-boost"));
+        var backLink = doc.BackLink;
+        Assert.Equal("/", backLink?.Href);
+        Assert.Equal("false", backLink?.Element.GetAttribute("hx-boost"));
     }
 
     [Fact]
@@ -895,13 +891,13 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var backLink = doc.QuerySelector(".govuk-back-link");
+        var backLink = doc.BackLink;
         var expectedHref = "/support-tasks/active?sortBy=Subject&sortDirection=Ascending&pageNumber=1";
 
-        Assert.Equal(expectedHref, backLink?.GetAttribute("href"));
-        Assert.Equal("true", backLink?.GetAttribute("hx-boost"));
-        Assert.Equal("[name=SupportTaskReference]", backLink?.GetAttribute("hx-include"));
-        Assert.Equal("main", backLink?.GetAttribute("hx-target"));
+        Assert.Equal(expectedHref, backLink?.Href);
+        Assert.Equal("true", backLink?.Element.GetAttribute("hx-boost"));
+        Assert.Equal("[name=SupportTaskReference]", backLink?.Element.GetAttribute("hx-include"));
+        Assert.Equal("main", backLink?.Element.GetAttribute("hx-target"));
 
         // It sits outside main, so it has to be swapped out of band to stay in step with the page
         Assert.Equal("true", doc.QuerySelector("#back-link")?.GetAttribute("hx-swap-oob"));
@@ -925,7 +921,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         // A history restore replaces the whole body, and htmx lifts out of band elements out of the
         // response before swapping it in - which would leave the restored page with no back link
         Assert.Null(doc.QuerySelector("#back-link")?.GetAttribute("hx-swap-oob"));
-        Assert.NotNull(doc.QuerySelector(".govuk-back-link"));
+        Assert.NotNull(doc.BackLink);
     }
 
     [Fact]
@@ -946,7 +942,6 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var selectAll = doc.GetElementByTestId("select-all-tasks");
-        Assert.NotNull(selectAll);
         Assert.False(selectAll.HasAttribute("checked"));
 
         var url = selectAll.GetAttribute("hx-get")!;
@@ -976,7 +971,6 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var selectAll = doc.GetElementByTestId("select-all-tasks");
-        Assert.NotNull(selectAll);
         Assert.True(selectAll.HasAttribute("checked"));
 
         // Back to this page with nothing on it selected, sending up only the tasks selected on other
@@ -1002,10 +996,10 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         // It only does anything through htmx, unlike the checkbox on each row
-        Assert.Contains("trs-requires-js", doc.GetElementByTestId("select-all-tasks")!.ParentElement!.ClassName!);
+        Assert.Contains("trs-requires-js", doc.GetElementByTestId("select-all-tasks").ParentElement!.ClassName!);
 
         // Rendered in place, not out of band - otherwise a swap of main would lift it out of the table
-        Assert.Null(doc.GetElementByTestId("select-all-tasks")!.GetAttribute("hx-swap-oob"));
+        Assert.Null(doc.GetElementByTestId("select-all-tasks").GetAttribute("hx-swap-oob"));
     }
 
     [Theory]
@@ -1032,7 +1026,6 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var selectAll = doc.GetElementByTestId("select-all-tasks");
-        Assert.NotNull(selectAll);
         Assert.Equal(expectTicked, selectAll.HasAttribute("checked"));
 
         // It lives in the table, not the banner being swapped in, so it has to come back out of band
@@ -1098,7 +1091,7 @@ public class ActiveTests(HostFixture hostFixture) : TestBase(hostFixture)
 
     private static IElement[] GetResultRows(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")?
+            .FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr")
             .ToArray() ?? [];
 

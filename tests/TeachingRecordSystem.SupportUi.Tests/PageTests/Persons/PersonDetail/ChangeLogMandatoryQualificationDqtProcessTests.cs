@@ -78,9 +78,9 @@ public class ChangeLogMandatoryQualificationDqtProcessTests(HostFixture hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var entry = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(entry);
-        Assert.Equal(legacyProvider.Name, entry.GetElementByTestId("provider")?.TrimmedText());
+        Assert.Equal(legacyProvider.Name, entry.FindElementByTestId("provider")?.TrimmedText());
     }
 
     [Fact]
@@ -107,9 +107,9 @@ public class ChangeLogMandatoryQualificationDqtProcessTests(HostFixture hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var entry = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(entry);
-        Assert.Equal("None", entry.GetElementByTestId("provider")?.TrimmedText());
+        Assert.Equal("None", entry.FindElementByTestId("provider")?.TrimmedText());
     }
 
     [Fact]
@@ -188,9 +188,9 @@ public class ChangeLogMandatoryQualificationDqtProcessTests(HostFixture hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var entry = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(entry);
-        Assert.Null(entry.GetElementByTestId("previous-data"));
+        Assert.Null(entry.FindElementByTestId("previous-data"));
     }
 
     [Fact]

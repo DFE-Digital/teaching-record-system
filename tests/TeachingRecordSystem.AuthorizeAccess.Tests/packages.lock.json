@@ -220,6 +220,14 @@
           "Google.Apis.Bigquery.v2": "[1.57.0.2704, 2.0.0)"
         }
       },
+      "GovUk.Frontend.AspNetCore.Testing": {
+        "type": "Transitive",
+        "resolved": "0.1.0",
+        "contentHash": "IPVDlJRGKFIhgurlF3gf4iik8KrxwuiYnExk0KPSVlDNBQ23wmHWXdExMdp1TzDYBl1omY+ecykyzcR8Hq04Tg==",
+        "dependencies": {
+          "AngleSharp": "1.10.5"
+        }
+      },
       "JWT": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -1036,6 +1044,7 @@
       "teachingrecordsystem.uitestcommon": {
         "type": "Project",
         "dependencies": {
+          "GovUk.Frontend.AspNetCore.Testing.Xunit.v3": "[0.1.0, )",
           "JetBrains.Annotations": "[2026.2.0, )",
           "TeachingRecordSystem.TestCommon": "[1.0.0, )",
           "TeachingRecordSystem.WebCommon": "[1.0.0, )"
@@ -1233,6 +1242,16 @@
         "requested": "[5.1.0, )",
         "resolved": "5.1.0",
         "contentHash": "qnTl5NKMJFziTehnsm3Khw1imn5yfNeKWB7m4wD+KOZc32JeyQw31Da7A1hJvfLkvxTi28ppi4muWGzAupZd4A=="
+      },
+      "GovUk.Frontend.AspNetCore.Testing.Xunit.v3": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "WshiHG2IiRNcsF6AWTTQJx6EjwsjIcZHtPqO3zg7SBGklLjK8WlucxJi1teuQosCMMbhhVKiYNeP+FyHueHPag==",
+        "dependencies": {
+          "GovUk.Frontend.AspNetCore.Testing": "[0.1.0]",
+          "xunit.v3.assert": "3.2.2"
+        }
       },
       "GovUk.OneLogin.AspNetCore": {
         "type": "CentralTransitive",

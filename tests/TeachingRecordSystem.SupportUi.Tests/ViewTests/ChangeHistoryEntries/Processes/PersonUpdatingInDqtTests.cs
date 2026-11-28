@@ -67,7 +67,8 @@ public class PersonUpdatingInDqtTests(HostFixture hostFixture) : ChangeHistoryEn
         var recordDetailsSummary = recordDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Record details", recordDetailsSummary?.TrimmedText());
 
-        entry.AssertSummaryListHasRows(
+        Assert.SummaryListHasRows(
+            entry,
             ("Previous TRN", oldDetails.Trn),
             ("Previous name", $"{oldDetails.FirstName} {oldDetails.MiddleName} {oldDetails.LastName}"),
             ("Previous date of birth", oldDetails.DateOfBirth?.ToString(WebConstants.DateDisplayFormat)),
@@ -113,7 +114,8 @@ public class PersonUpdatingInDqtTests(HostFixture hostFixture) : ChangeHistoryEn
         Assert.Contains("Record updated for", bodyText);
         Assert.Contains($"{details.FirstName} {details.MiddleName} {details.LastName}", bodyText);
 
-        entry.AssertSummaryListHasRows(
+        Assert.SummaryListHasRows(
+            entry,
             ("Previous name", $"{oldDetails.FirstName} {oldDetails.MiddleName} {oldDetails.LastName}"),
             ("Name", $"{details.FirstName} {details.MiddleName} {details.LastName}"));
     }
@@ -131,7 +133,8 @@ public class PersonUpdatingInDqtTests(HostFixture hostFixture) : ChangeHistoryEn
         // Assert
         AssertTitle(entry, "Record updated in DQT");
 
-        entry.AssertSummaryListHasRows(
+        Assert.SummaryListHasRows(
+            entry,
             ("Previous email address", oldDetails.EmailAddress),
             ("Email address", details.EmailAddress));
     }

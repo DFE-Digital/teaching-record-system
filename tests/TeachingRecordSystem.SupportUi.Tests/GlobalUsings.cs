@@ -1,3 +1,4 @@
+global using GovUk.Frontend.AspNetCore.Testing;
 global using TeachingRecordSystem.TestCommon;
 global using TeachingRecordSystem.UiTestCommon;
 global using Assert = Xunit.Assert;

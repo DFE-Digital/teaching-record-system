@@ -39,23 +39,21 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal(email, doc.GetElementByTestId("page-title")!.TrimmedText());
+        Assert.Equal(email, doc.GetElementByTestId("page-title").TrimmedText());
 
         var oneLoginDetailsCard = doc.GetElementByTestId("one-login-details");
-        Assert.NotNull(oneLoginDetailsCard);
-        oneLoginDetailsCard.AssertSummaryListRowValue("Email address", v => Assert.Equal(email, v.TrimmedText()));
-        oneLoginDetailsCard.AssertSummaryListRowValue("Name", v => Assert.Equal("John Doe", v.TrimmedText()));
-        oneLoginDetailsCard.AssertSummaryListRowValue("Date of birth", v => Assert.Equal(verifiedDateOfBirth.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+        Assert.SummaryListHasRow(oneLoginDetailsCard, "Email address", email);
+        Assert.SummaryListHasRow(oneLoginDetailsCard, "Name", "John Doe");
+        Assert.SummaryListHasRow(oneLoginDetailsCard, "Date of birth", verifiedDateOfBirth.ToString(WebConstants.DateDisplayFormat));
 
-        var verifiedDetailsCard = doc.GetElementByTestId("verified-details");
+        var verifiedDetailsCard = doc.FindElementByTestId("verified-details");
         Assert.Null(verifiedDetailsCard);
 
-        var connectedRecordCard = doc.GetElementByTestId("connected-record-details");
+        var connectedRecordCard = doc.FindElementByTestId("connected-record-details");
         Assert.Null(connectedRecordCard);
 
         var connectButton = doc.GetElementByTestId("connect-to-record-button");
-        Assert.NotNull(connectButton);
-        var disconnectButton = doc.GetElementByTestId("disconnect-record-button");
+        var disconnectButton = doc.FindElementByTestId("disconnect-record-button");
         Assert.Null(disconnectButton);
     }
 
@@ -103,13 +101,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginDetailsCard = doc.GetElementByTestId("one-login-details");
-        Assert.NotNull(oneLoginDetailsCard);
-        oneLoginDetailsCard.AssertSummaryListRowValue("Email address", v => Assert.Equal(email, v.TrimmedText()));
+        Assert.SummaryListHasRow(oneLoginDetailsCard, "Email address", email);
 
         var verifiedDetailsCard = doc.GetElementByTestId("verified-details");
-        Assert.NotNull(verifiedDetailsCard);
-        verifiedDetailsCard.AssertSummaryListRowValue("Name", v => Assert.Equal("Jane Smith", v.TrimmedText()));
-        verifiedDetailsCard.AssertSummaryListRowValue("Date of birth", v => Assert.Equal(verifiedDateOfBirth.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+        Assert.SummaryListHasRow(verifiedDetailsCard, "Name", "Jane Smith");
+        Assert.SummaryListHasRow(verifiedDetailsCard, "Date of birth", verifiedDateOfBirth.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Fact]
@@ -136,33 +132,29 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginDetailsCard = doc.GetElementByTestId("one-login-details");
-        Assert.NotNull(oneLoginDetailsCard);
-        oneLoginDetailsCard.AssertSummaryListRowValue("Email address", v => Assert.Equal(email, v.TrimmedText()));
+        Assert.SummaryListHasRow(oneLoginDetailsCard, "Email address", email);
 
-        var verifiedDetailsCard = doc.GetElementByTestId("verified-details");
+        var verifiedDetailsCard = doc.FindElementByTestId("verified-details");
         Assert.Null(verifiedDetailsCard);
-        var verifiedDetailsOneLoginCard = doc.GetElementByTestId("verified-details-one-login");
+        var verifiedDetailsOneLoginCard = doc.FindElementByTestId("verified-details-one-login");
         Assert.Null(verifiedDetailsOneLoginCard);
 
         var connectedRecordCard = doc.GetElementByTestId("connected-record-details");
-        Assert.NotNull(connectedRecordCard);
 
         var expectedName = string.JoinNonEmpty(' ', person.FirstName, person.MiddleName, person.LastName);
-        connectedRecordCard.AssertSummaryListRowValue("Name", v => Assert.Equal(expectedName, v.TrimmedText()));
-        connectedRecordCard.AssertSummaryListRowValue("Email address", v => Assert.Equal(person.EmailAddress, v.TrimmedText()));
-        connectedRecordCard.AssertSummaryListRowValue("Date of birth", v => Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
-        connectedRecordCard.AssertSummaryListRowValue("TRN", v => Assert.Equal(person.Trn, v.TrimmedText()));
-        connectedRecordCard.AssertSummaryListRowValue("National Insurance number", v => Assert.Equal(person.NationalInsuranceNumber, v.TrimmedText()));
-        connectedRecordCard.AssertSummaryListRowValue("Gender", v => Assert.Equal(person.Gender?.GetDisplayName(), v.TrimmedText()));
+        Assert.SummaryListHasRow(connectedRecordCard, "Name", expectedName);
+        Assert.SummaryListHasRow(connectedRecordCard, "Email address", person.EmailAddress);
+        Assert.SummaryListHasRow(connectedRecordCard, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(connectedRecordCard, "TRN", person.Trn);
+        Assert.SummaryListHasRow(connectedRecordCard, "National Insurance number", person.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(connectedRecordCard, "Gender", person.Gender?.GetDisplayName());
 
         var viewRecordLink = connectedRecordCard.GetElementByTestId("view-record-link");
-        Assert.NotNull(viewRecordLink);
         Assert.Contains($"/persons/{person.PersonId}", viewRecordLink.GetAttribute("href"));
 
         var disconnectButton = doc.GetElementByTestId("disconnect-record-button");
-        Assert.NotNull(disconnectButton);
         Assert.Equal($"/one-logins/{user.Subject}/disconnect-person/{person.PersonId}", disconnectButton.GetAttribute("href"));
-        var connectButton = doc.GetElementByTestId("connect-to-record-button");
+        var connectButton = doc.FindElementByTestId("connect-to-record-button");
         Assert.Null(connectButton);
     }
 
@@ -200,12 +192,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var expectedVerifiedName = $"{person.FirstName} {person.LastName}";
-        Assert.Equal(expectedVerifiedName, doc.GetElementByTestId("page-title")!.TrimmedText());
+        Assert.Equal(expectedVerifiedName, doc.GetElementByTestId("page-title").TrimmedText());
 
         var connectedRecordCard = doc.GetElementByTestId("connected-record-details");
-        Assert.NotNull(connectedRecordCard);
 
-        var statusRow = connectedRecordCard.GetSummaryListValueElementByKey("Status");
+        var statusRow = connectedRecordCard.FindSummaryListValueElementByKey("Status");
         Assert.NotNull(statusRow);
 
         if (personStatus == PersonStatus.Deactivated)

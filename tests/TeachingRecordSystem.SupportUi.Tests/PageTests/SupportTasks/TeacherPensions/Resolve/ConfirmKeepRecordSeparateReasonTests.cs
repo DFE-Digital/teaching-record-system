@@ -65,7 +65,7 @@ public class ConfirmKeepRecordSeparateReasonTests(HostFixture hostFixture) : Res
         // Act
         var response = await HttpClient.SendAsync(request);
         var doc = await Assert.HtmlResponseAsync(response);
-        var reason = doc.GetSummaryListValueElementByKey("Reason");
+        var reason = doc.FindSummaryListValueElementByKey("Reason");
         Assert.NotNull(reason);
         Assert.Contains(state.Reason, reason.TextContent);
     }
@@ -111,7 +111,7 @@ public class ConfirmKeepRecordSeparateReasonTests(HostFixture hostFixture) : Res
         // Act
         var response = await HttpClient.SendAsync(request);
         var doc = await Assert.HtmlResponseAsync(response);
-        var reason = doc.GetSummaryListValueElementByKey("Reason");
+        var reason = doc.FindSummaryListValueElementByKey("Reason");
         Assert.NotNull(reason);
         Assert.Contains(state.KeepSeparateReason.GetDisplayName()!, reason.TextContent);
     }
@@ -184,12 +184,10 @@ public class ConfirmKeepRecordSeparateReasonTests(HostFixture hostFixture) : Res
         // redirect
         Assert.Equal("/support-tasks/teacher-pensions", response.Headers.Location?.OriginalString);
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
 
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "Teachers’ Pensions duplicate task completed",
-            $"The records were not merged.");
+        Assert.NotificationBannerContains(nextPageDoc, "Teachers’ Pensions duplicate task completed");
+        Assert.NotificationBannerContains(nextPageDoc, $"The records were not merged.");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -264,12 +262,10 @@ public class ConfirmKeepRecordSeparateReasonTests(HostFixture hostFixture) : Res
         // redirect
         Assert.Equal("/support-tasks/teacher-pensions", response.Headers.Location?.OriginalString);
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
 
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "Teachers’ Pensions duplicate task completed",
-            $"The records were not merged.");
+        Assert.NotificationBannerContains(nextPageDoc, "Teachers’ Pensions duplicate task completed");
+        Assert.NotificationBannerContains(nextPageDoc, $"The records were not merged.");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

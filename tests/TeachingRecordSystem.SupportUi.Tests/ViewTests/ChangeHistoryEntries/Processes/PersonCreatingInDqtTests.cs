@@ -37,7 +37,8 @@ public class PersonCreatingInDqtTests(HostFixture hostFixture) : ChangeHistoryEn
         var recordDetailsSummary = recordDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Record details", recordDetailsSummary?.TrimmedText());
 
-        entry.AssertSummaryListHasRows(
+        Assert.SummaryListHasRows(
+            entry,
             ("Name", $"{person.FirstName} {person.MiddleName} {person.LastName}"),
             ("Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)),
             ("Email address", person.EmailAddress),

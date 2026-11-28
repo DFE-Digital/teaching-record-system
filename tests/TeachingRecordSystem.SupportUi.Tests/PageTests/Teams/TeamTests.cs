@@ -51,10 +51,7 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
     {
         // Arrange
         SetCurrentUser(await TestData.CreateUserAsync(role: role));
-        var request = new HttpRequestMessage(HttpMethod.Post, "/teams/add")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Name", $"Team {Guid.NewGuid()}" } }
-        };
+        var request = new FormSubmission("/teams/add") { { "Name", $"Team {Guid.NewGuid()}" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -88,17 +85,13 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         SetCurrentUser(await TestData.CreateUserAsync(role: role));
         var name = $"Team {Guid.NewGuid()}";
-        var request = new HttpRequestMessage(HttpMethod.Post, "/teams/add")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Name", name } }
-        };
+        var request = new FormSubmission("/teams/add") { { "Name", name } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/teams", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/teams");
 
         var team = await WithDbContextAsync(dbContext => dbContext.Teams.SingleAsync(t => t.Name == name));
         Assert.NotEqual(Guid.Empty, team.TeamId);
@@ -125,16 +118,14 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
     {
         // Arrange
         SetCurrentUser(await TestData.CreateUserAsync(role: UserRoles.Administrator));
-        var request = new HttpRequestMessage(HttpMethod.Post, "/teams/add")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Name", "" } }
-        };
+        var request = new FormSubmission("/teams/add") { { "Name", "" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a team name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a team name");
     }
 
     [Fact]
@@ -143,16 +134,14 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         await TestData.CreateTeamAsync("Existing team");
         SetCurrentUser(await TestData.CreateUserAsync(role: UserRoles.Administrator));
-        var request = new HttpRequestMessage(HttpMethod.Post, "/teams/add")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Name", "Existing team" } }
-        };
+        var request = new FormSubmission("/teams/add") { { "Name", "Existing team" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Team name must be unique");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Team name must be unique");
         Assert.Equal(1, await WithDbContextAsync(dbContext => dbContext.Teams.CountAsync(t => t.Name == "Existing team")));
     }
 
@@ -179,9 +168,9 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Contains("Members on this team", doc.QuerySelector("details summary")?.TextContent);
         Assert.Equal(new[] { "Anna Zebra", "Zoe Adams" }, doc.QuerySelectorAll("details li").Select(li => li.TextContent.Trim()).ToArray());
         Assert.Contains("Confirm and update team", doc.QuerySelector("button[type='submit']")?.TextContent);
-        Assert.Equal("/teams", doc.QuerySelector("a.govuk-button--secondary")?.GetAttribute("href"));
+        Assert.Equal("/teams", doc.GetButtonByText("Cancel and return to teams").Href);
 
-        var cancelResponse = await HttpClient.GetAsync(doc.QuerySelector("a.govuk-button--secondary")!.GetAttribute("href"));
+        var cancelResponse = await HttpClient.GetAsync(doc.GetButtonByText("Cancel and return to teams").Href);
         var teamList = await Assert.HtmlResponseAsync(cancelResponse);
         Assert.Contains("Original team", teamList.Body!.TextContent);
         Assert.Equal("Original team", await WithDbContextAsync(dbContext => dbContext.Teams.Where(t => t.TeamId == team.TeamId).Select(t => t.Name).SingleAsync()));
@@ -195,17 +184,13 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var team = await TestData.CreateTeamAsync("Original team");
         SetCurrentUser(await TestData.CreateUserAsync(role: role));
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/teams/{team.TeamId}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Name", " Updated team " } }
-        };
+        var request = new FormSubmission($"/teams/{team.TeamId}") { { "Name", " Updated team " } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/teams", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/teams");
         var savedTeam = await WithDbContextAsync(dbContext => dbContext.Teams.SingleAsync(t => t.TeamId == team.TeamId));
         Assert.Equal("Updated team", savedTeam.Name);
         Assert.Equal(TimeProvider.UtcNow, savedTeam.UpdatedOn);
@@ -233,10 +218,11 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(await TestData.CreateUserAsync(role: UserRoles.Administrator));
 
         // Act
-        var response = await HttpClient.PostAsync($"/teams/{team.TeamId}", new FormUrlEncodedContentBuilder { { "Name", "Existing team" } });
+        var response = await HttpClient.SubmitAsync(new FormSubmission($"/teams/{team.TeamId}") { { "Name", "Existing team" } });
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Team name must be unique");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Team name must be unique");
         Assert.Equal("Original team", await WithDbContextAsync(dbContext => dbContext.Teams.Where(t => t.TeamId == team.TeamId).Select(t => t.Name).SingleAsync()));
     }
 
@@ -248,10 +234,11 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(await TestData.CreateUserAsync(role: UserRoles.Administrator));
 
         // Act
-        var response = await HttpClient.PostAsync($"/teams/{team.TeamId}", new FormUrlEncodedContentBuilder { { "Name", "" } });
+        var response = await HttpClient.SubmitAsync(new FormSubmission($"/teams/{team.TeamId}") { { "Name", "" } });
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a team name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a team name");
     }
 
     [Fact]
@@ -261,7 +248,7 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(await TestData.CreateUserAsync(role: UserRoles.Administrator));
 
         // Act
-        var response = await HttpClient.PostAsync($"/teams/{Guid.NewGuid()}", new FormUrlEncodedContentBuilder { { "Name", "New name" } });
+        var response = await HttpClient.SubmitAsync(new FormSubmission($"/teams/{Guid.NewGuid()}") { { "Name", "New name" } });
 
         // Assert
         Assert.Equal(StatusCodes.Status404NotFound, (int)response.StatusCode);
@@ -290,10 +277,10 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Contains("Members on this team", doc.QuerySelector("details summary")?.TextContent);
         Assert.Equal(new[] { "Anna Zebra", "Zoe Adams" }, doc.QuerySelectorAll("details li").Select(li => li.TextContent.Trim()).ToArray());
         Assert.DoesNotContain(users.Single(u => u.TeamId == otherTeam.TeamId).Name, doc.Body.TextContent);
-        Assert.Contains("Yes, delete this team", doc.QuerySelector("button.govuk-button--warning")?.TextContent);
-        Assert.Equal("/teams", doc.QuerySelector("a.govuk-button--secondary")?.GetAttribute("href"));
+        Assert.Equal("warning", doc.GetButtonByText("Yes, delete this team").Variant);
+        Assert.Equal("/teams", doc.GetButtonByText("Cancel and return to teams").Href);
 
-        var cancelResponse = await HttpClient.GetAsync(doc.QuerySelector("a.govuk-button--secondary")!.GetAttribute("href"));
+        var cancelResponse = await HttpClient.GetAsync(doc.GetButtonByText("Cancel and return to teams").Href);
         var teamList = await Assert.HtmlResponseAsync(cancelResponse);
         Assert.Contains(team.Name, teamList.Body!.TextContent);
         Assert.Null(await WithDbContextAsync(dbContext => dbContext.Teams.Where(t => t.TeamId == team.TeamId).Select(t => t.DeletedOn).SingleAsync()));
@@ -319,8 +306,7 @@ public class TeamTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.PostAsync($"/teams/{team.TeamId}/delete", new FormUrlEncodedContent([]));
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/teams", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/teams");
         var deletedTeam = await WithDbContextAsync(dbContext => dbContext.Teams.IgnoreQueryFilters().SingleAsync(t => t.TeamId == team.TeamId));
         Assert.Equal(TimeProvider.UtcNow, deletedTeam.DeletedOn);
         var savedMembers = await WithDbContextAsync(dbContext => dbContext.Users.Where(u => memberIds.Contains(u.UserId)).ToArrayAsync());

@@ -71,9 +71,10 @@ public class ChangeLogSetStatusProcessTests : TestBase
             user.Name,
             process.CreatedOn);
 
-        doc.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(reasonDetail, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("change-reason", "Additional information", v => Assert.Equal(additionalInformation, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("change-reason", "Evidence", v => Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var changeReasonSection = doc.GetElementByTestId("change-reason");
+        Assert.SummaryListHasRow(changeReasonSection, "Reason", reasonDetail);
+        Assert.SummaryListHasRow(changeReasonSection, "Additional information", additionalInformation);
+        Assert.SummaryListHasRow(changeReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
     }
 
     [Fact]
@@ -122,8 +123,9 @@ public class ChangeLogSetStatusProcessTests : TestBase
             user.Name,
             process.CreatedOn);
 
-        doc.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(reasonDetail, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("change-reason", "Additional information", v => Assert.Equal(additionalInformation, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("change-reason", "Evidence", v => Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var changeReasonSection = doc.GetElementByTestId("change-reason");
+        Assert.SummaryListHasRow(changeReasonSection, "Reason", reasonDetail);
+        Assert.SummaryListHasRow(changeReasonSection, "Additional information", additionalInformation);
+        Assert.SummaryListHasRow(changeReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
     }
 }

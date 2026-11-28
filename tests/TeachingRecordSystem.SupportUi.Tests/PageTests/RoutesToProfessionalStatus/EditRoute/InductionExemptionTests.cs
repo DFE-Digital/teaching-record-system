@@ -87,7 +87,7 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : EditRout
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionExemptionChoice = doc.GetElementByTestId("induction-exemption")!
+        var inductionExemptionChoice = doc.GetElementByTestId("induction-exemption")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(true.ToString(), inductionExemptionChoice);
@@ -131,20 +131,16 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : EditRout
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/induction-exemption?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/induction-exemption?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "IsExemptFromInduction", true.ToString()}
-            }
-        };
+            { "IsExemptFromInduction", true.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(true, GetJourneyInstanceState(journeyInstance)!.IsExemptFromInduction);
         Assert.Equal(endDate, GetJourneyInstanceState(journeyInstance)!.TrainingEndDate);
         Assert.Equal(holdsFrom, GetJourneyInstanceState(journeyInstance)!.HoldsFrom);
@@ -190,7 +186,8 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : EditRout
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "IsExemptFromInduction", "Select yes if this route provides an induction exemption");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "IsExemptFromInduction", "Select yes if this route provides an induction exemption");
     }
 
     [Fact]
@@ -224,10 +221,7 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : EditRout
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/induction-exemption?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/induction-exemption?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -34,7 +34,7 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var radioButtons = doc.GetElementByTestId("reason-options")!
+        var radioButtons = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']");
         Assert.Equal(3, radioButtons.Count());
     }
@@ -68,7 +68,7 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var selectedRadio = doc.GetElementByTestId("reason-options")!
+        var selectedRadio = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked);
         Assert.Equal(ConnectOneLoginReason.AnotherReason.ToString(), selectedRadio.Value);
@@ -106,7 +106,8 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ConnectReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ConnectReason", "Select a reason");
     }
 
     [Fact]
@@ -140,7 +141,8 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ReasonDetail", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ReasonDetail", "Enter details");
     }
 
     [Fact]
@@ -175,7 +177,8 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ReasonDetail", "Details must be 4000 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ReasonDetail", "Details must be 4000 characters or less");
     }
 
     [Fact]
@@ -315,17 +318,13 @@ public class ReasonTests(HostFixture hostFixture) : ConnectOneLoginTestBase(host
                 MatchedAttributes = []
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/connect-one-login/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/persons/{person.PersonId}/connect-one-login/reason?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

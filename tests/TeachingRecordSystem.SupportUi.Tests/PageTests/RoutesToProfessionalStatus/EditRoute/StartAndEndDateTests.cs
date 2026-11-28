@@ -139,8 +139,9 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "TrainingStartDate", "Enter a start date");
-            await Assert.HtmlResponseHasErrorAsync(response, "TrainingEndDate", "Enter an end date");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "TrainingStartDate", "Enter a start date");
+            Assert.FieldHasError(doc, "TrainingEndDate", "Enter an end date");
         }
     }
 
@@ -220,25 +221,21 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingStartDate.Day", $"{startDate:%d}" },
-                { "TrainingStartDate.Month", $"{startDate:%M}" },
-                { "TrainingStartDate.Year", $"{startDate:yyyy}" },
-                { "TrainingEndDate.Day", $"{endDate:%d}" },
-                { "TrainingEndDate.Month", $"{endDate:%M}" },
-                { "TrainingEndDate.Year", $"{endDate:yyyy}" }
-            }
-        };
+            { "TrainingStartDate.Day", $"{startDate:%d}" },
+            { "TrainingStartDate.Month", $"{startDate:%M}" },
+            { "TrainingStartDate.Year", $"{startDate:yyyy}" },
+            { "TrainingEndDate.Day", $"{endDate:%d}" },
+            { "TrainingEndDate.Month", $"{endDate:%M}" },
+            { "TrainingEndDate.Year", $"{endDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(startDate, GetJourneyInstanceState(journeyInstance)!.TrainingStartDate);
         Assert.Equal(endDate, GetJourneyInstanceState(journeyInstance)!.TrainingEndDate);
     }
@@ -277,24 +274,22 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationId}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingStartDate.Day", $"{startDate:%d}" },
-                { "TrainingStartDate.Month", $"{startDate:%M}" },
-                { "TrainingStartDate.Year", $"{startDate:yyyy}" },
-                { "TrainingEndDate.Day", $"{endDate:%d}" },
-                { "TrainingEndDate.Month", $"{endDate:%M}" },
-                { "TrainingEndDate.Year", $"{endDate:yyyy}" }
-            }
-        };
+            { "TrainingStartDate.Day", $"{startDate:%d}" },
+            { "TrainingStartDate.Month", $"{startDate:%M}" },
+            { "TrainingStartDate.Year", $"{startDate:yyyy}" },
+            { "TrainingEndDate.Day", $"{endDate:%d}" },
+            { "TrainingEndDate.Month", $"{endDate:%M}" },
+            { "TrainingEndDate.Year", $"{endDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "TrainingEndDate", "End date must be after start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "TrainingEndDate", "End date must be after start date");
     }
 
     [Fact]
@@ -329,25 +324,21 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingStartDate.Day", $"{startDate:%d}" },
-                { "TrainingStartDate.Month", $"{startDate:%M}" },
-                { "TrainingStartDate.Year", $"{startDate:yyyy}" },
-                { "TrainingEndDate.Day", $"{endDate:%d}" },
-                { "TrainingEndDate.Month", $"{endDate:%M}" },
-                { "TrainingEndDate.Year", $"{endDate:yyyy}" }
-            }
-        };
+            { "TrainingStartDate.Day", $"{startDate:%d}" },
+            { "TrainingStartDate.Month", $"{startDate:%M}" },
+            { "TrainingStartDate.Year", $"{startDate:yyyy}" },
+            { "TrainingEndDate.Day", $"{endDate:%d}" },
+            { "TrainingEndDate.Month", $"{endDate:%M}" },
+            { "TrainingEndDate.Year", $"{endDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(startDate, GetJourneyInstanceState(journeyInstance)!.TrainingStartDate);
         Assert.Equal(endDate, GetJourneyInstanceState(journeyInstance)!.TrainingEndDate);
     }
@@ -381,25 +372,21 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingStartDate.Day", $"{startDate:%d}" },
-                { "TrainingStartDate.Month", $"{startDate:%M}" },
-                { "TrainingStartDate.Year", $"{startDate:yyyy}" },
-                { "TrainingEndDate.Day", $"{endDate:%d}" },
-                { "TrainingEndDate.Month", $"{endDate:%M}" },
-                { "TrainingEndDate.Year", $"{endDate:yyyy}" }
-            }
-        };
+            { "TrainingStartDate.Day", $"{startDate:%d}" },
+            { "TrainingStartDate.Month", $"{startDate:%M}" },
+            { "TrainingStartDate.Year", $"{startDate:yyyy}" },
+            { "TrainingEndDate.Day", $"{endDate:%d}" },
+            { "TrainingEndDate.Month", $"{endDate:%M}" },
+            { "TrainingEndDate.Year", $"{endDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/holds-from?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/holds-from?{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(startDate, GetJourneyInstanceState(journeyInstance)!.TrainingStartDate);
         Assert.Equal(endDate, GetJourneyInstanceState(journeyInstance)!.TrainingEndDate);
     }
@@ -435,10 +422,7 @@ public class StartAndEndDateTests(HostFixture hostFixture) : EditRouteTestBase(h
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/start-and-end-date?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

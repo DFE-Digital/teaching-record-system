@@ -66,14 +66,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddAlertTestBase(hostF
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(journeyInstance.State.AlertTypeName, doc.GetSummaryListValueByKey("Alert type"));
-        Assert.Equal(journeyInstance.State.Details, doc.GetSummaryListValueByKey("Details"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Link} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Link"));
-        Assert.Equal(journeyInstance.State.StartDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Start date"));
-        Assert.Equal(journeyInstance.State.AddReason!.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        Assert.Equal(addReasonOption == AddAlertReasonOption.AnotherReason ? journeyInstance.State.AddReasonDetail : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Reason details"));
-        Assert.Equal(provideAdditionalInformation == true ? journeyInstance.State.AdditionalInformation : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Additional information"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Evidence"));
+        Assert.SummaryListHasRow(doc, "Alert type", journeyInstance.State.AlertTypeName);
+        Assert.SummaryListHasRow(doc, "Details", journeyInstance.State.Details);
+        Assert.SummaryListHasRow(doc, "Link", populateOptional ? $"{journeyInstance.State.Link} (opens in new tab)" : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Start date", journeyInstance.State.StartDate!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Reason", journeyInstance.State.AddReason!.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Reason details", addReasonOption == AddAlertReasonOption.AnotherReason ? journeyInstance.State.AddReasonDetail : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Additional information", provideAdditionalInformation == true ? journeyInstance.State.AdditionalInformation : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Evidence", populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent);
     }
 
     [Theory]
@@ -136,8 +136,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddAlertTestBase(hostF
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Alert added");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Alert added");
 
         Events.AssertProcessesCreated(p =>
         {
@@ -161,10 +161,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddAlertTestBase(hostF
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForAllStepsCompletedAsync(person.PersonId, populateOptional: true);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -21,16 +21,16 @@ public class NpqTrnRequestRejectingTests(HostFixture hostFixture) : ChangeHistor
         // Assert
         AssertTitle(entry, "NPQ TRN request rejected");
 
-        Assert.Equal("TRN request rejected.", entry.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        Assert.Contains("closed.", entry.GetElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Equal("TRN request rejected.", entry.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Contains("closed.", entry.FindElementByTestId("task-closed-message")?.TrimmedText());
 
-        entry.AssertSummaryListRowValue("rejection-reason", "Reason", v => Assert.Equal("Insufficient evidence", v.TrimmedText()));
-        entry.AssertSummaryListRowValue("request-data", "Source", v => Assert.Equal(applicationUser.Name, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("request-data", "Request ID", v => Assert.Equal("TEST-TRN-1", v.TrimmedText()));
-        entry.AssertSummaryListRowValue("request-data", "Name", v => Assert.Equal("Megan Thee Stallion", v.TrimmedText()));
+        Assert.SummaryListHasRow(entry.GetElementByTestId("rejection-reason"), "Reason", "Insufficient evidence");
+        var requestDataSection = entry.GetElementByTestId("request-data");
+        Assert.SummaryListHasRow(requestDataSection, "Source", applicationUser.Name);
+        Assert.SummaryListHasRow(requestDataSection, "Request ID", "TEST-TRN-1");
+        Assert.SummaryListHasRow(requestDataSection, "Name", "Megan Thee Stallion");
 
         var evidenceLink = entry.GetElementByTestId("uploaded-evidence-link");
-        Assert.NotNull(evidenceLink);
         Assert.Equal($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}", evidenceLink.GetAttribute("href"));
     }
 
@@ -49,13 +49,13 @@ public class NpqTrnRequestRejectingTests(HostFixture hostFixture) : ChangeHistor
         // Assert
         AssertTitle(entry, "NPQ TRN request rejected");
 
-        Assert.Equal("TRN request rejected.", entry.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        Assert.Contains("closed.", entry.GetElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Equal("TRN request rejected.", entry.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Contains("closed.", entry.FindElementByTestId("task-closed-message")?.TrimmedText());
 
-        Assert.Null(entry.GetElementByTestId("rejection-reason"));
-        entry.AssertSummaryListRowValue("request-data", "Source", v => Assert.Equal(WebConstants.EmptyFallbackContent, v.TrimmedText()));
+        Assert.Null(entry.FindElementByTestId("rejection-reason"));
+        Assert.SummaryListHasRow(entry.GetElementByTestId("request-data"), "Source", WebConstants.EmptyFallbackContent);
 
-        var evidenceLink = entry.GetElementByTestId("uploaded-evidence-link");
+        var evidenceLink = entry.FindElementByTestId("uploaded-evidence-link");
         Assert.Null(evidenceLink);
     }
 

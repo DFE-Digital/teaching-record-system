@@ -121,36 +121,36 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture), IAsync
         Assert.Equal("Change name request", doc.QuerySelector(".govuk-caption-m")!.TrimmedText());
         Assert.Equal(supportTask.SupportTaskReference, doc.QuerySelector(".govuk-caption-l")!.TrimmedText());
 
-        var firstNameRow = doc.GetElementByTestId("first-name");
+        var firstNameRow = doc.FindElementByTestId("first-name");
         if (hasNewFirstName)
         {
             Assert.NotNull(firstNameRow);
-            Assert.Equal(person.FirstName, firstNameRow.GetElementByTestId("first-name-current")!.TrimmedText());
-            Assert.Equal(changeNameRequestData.FirstName, firstNameRow.GetElementByTestId("first-name-new")!.TrimmedText());
+            Assert.Equal(person.FirstName, firstNameRow.GetElementByTestId("first-name-current").TrimmedText());
+            Assert.Equal(changeNameRequestData.FirstName, firstNameRow.GetElementByTestId("first-name-new").TrimmedText());
         }
         else
         {
             Assert.Null(firstNameRow);
         }
 
-        var middleNameRow = doc.GetElementByTestId("middle-name");
+        var middleNameRow = doc.FindElementByTestId("middle-name");
         if (hasNewMiddleName)
         {
             Assert.NotNull(middleNameRow);
-            Assert.Equal(person.MiddleName, middleNameRow.GetElementByTestId("middle-name-current")!.TrimmedText());
-            Assert.Equal(changeNameRequestData.MiddleName, middleNameRow.GetElementByTestId("middle-name-new")!.TrimmedText());
+            Assert.Equal(person.MiddleName, middleNameRow.GetElementByTestId("middle-name-current").TrimmedText());
+            Assert.Equal(changeNameRequestData.MiddleName, middleNameRow.GetElementByTestId("middle-name-new").TrimmedText());
         }
         else
         {
             Assert.Null(middleNameRow);
         }
 
-        var lastNameRow = doc.GetElementByTestId("last-name");
+        var lastNameRow = doc.FindElementByTestId("last-name");
         if (hasNewLastName)
         {
             Assert.NotNull(lastNameRow);
-            Assert.Equal(person.LastName, lastNameRow.GetElementByTestId("last-name-current")!.TrimmedText());
-            Assert.Equal(changeNameRequestData.LastName, lastNameRow.GetElementByTestId("last-name-new")!.TrimmedText());
+            Assert.Equal(person.LastName, lastNameRow.GetElementByTestId("last-name-current").TrimmedText());
+            Assert.Equal(changeNameRequestData.LastName, lastNameRow.GetElementByTestId("last-name-new").TrimmedText());
         }
         else
         {
@@ -159,25 +159,25 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture), IAsync
 
         if (evidenceIsPdf)
         {
-            Assert.NotNull(doc.GetElementByTestId($"pdf-{changeNameRequestData.EvidenceFileId}"));
-            Assert.Null(doc.GetElementByTestId($"image-{changeNameRequestData.EvidenceFileId}"));
+            Assert.NotNull(doc.FindElementByTestId($"pdf-{changeNameRequestData.EvidenceFileId}"));
+            Assert.Null(doc.FindElementByTestId($"image-{changeNameRequestData.EvidenceFileId}"));
         }
         else
         {
-            Assert.NotNull(doc.GetElementByTestId($"image-{changeNameRequestData.EvidenceFileId}"));
-            Assert.Null(doc.GetElementByTestId($"pdf-{changeNameRequestData.EvidenceFileId}"));
+            Assert.NotNull(doc.FindElementByTestId($"image-{changeNameRequestData.EvidenceFileId}"));
+            Assert.Null(doc.FindElementByTestId($"pdf-{changeNameRequestData.EvidenceFileId}"));
         }
 
         if (hasRequestEmail)
         {
-            Assert.Equal(changeNameRequestData.EmailAddress, doc.GetElementByTestId("email-value")?.InnerHtml);
+            Assert.Equal(changeNameRequestData.EmailAddress, doc.FindElementByTestId("email-value")?.InnerHtml);
         }
         else
         {
-            Assert.Equal(person.EmailAddress, doc.GetElementByTestId("email-value")?.InnerHtml);
+            Assert.Equal(person.EmailAddress, doc.FindElementByTestId("email-value")?.InnerHtml);
         }
 
-        Assert.NotNull(doc.GetElementByTestId("linked-record"));
+        Assert.NotNull(doc.FindElementByTestId("linked-record"));
     }
 
     [Theory]
@@ -214,22 +214,20 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture), IAsync
         Assert.Equal(supportTask.SupportTaskReference, doc.QuerySelector(".govuk-caption-l")!.TrimmedText());
 
         var dateOfBirthRow = doc.GetElementByTestId("date-of-birth");
-        Assert.NotNull(dateOfBirthRow);
-        Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), dateOfBirthRow.GetElementByTestId("date-of-birth-current")!.TrimmedText());
-        Assert.Equal(changeDateOfBirthRequestData.DateOfBirth.ToString(WebConstants.DateDisplayFormat), dateOfBirthRow.GetElementByTestId("date-of-birth-new")!.TrimmedText());
+        Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), dateOfBirthRow.GetElementByTestId("date-of-birth-current").TrimmedText());
+        Assert.Equal(changeDateOfBirthRequestData.DateOfBirth.ToString(WebConstants.DateDisplayFormat), dateOfBirthRow.GetElementByTestId("date-of-birth-new").TrimmedText());
 
         var imageDocument = doc.GetElementByTestId($"image-{changeDateOfBirthRequestData.EvidenceFileId}");
-        Assert.NotNull(imageDocument);
 
         if (requestHasEmail)
         {
-            Assert.Equal(changeDateOfBirthRequestData.EmailAddress, doc.GetElementByTestId("email-value")?.InnerHtml);
+            Assert.Equal(changeDateOfBirthRequestData.EmailAddress, doc.FindElementByTestId("email-value")?.InnerHtml);
         }
         else
         {
-            Assert.Equal(person.EmailAddress, doc.GetElementByTestId("email-value")?.InnerHtml);
+            Assert.Equal(person.EmailAddress, doc.FindElementByTestId("email-value")?.InnerHtml);
         }
 
-        Assert.NotNull(doc.GetElementByTestId("linked-record"));
+        Assert.NotNull(doc.FindElementByTestId("linked-record"));
     }
 }

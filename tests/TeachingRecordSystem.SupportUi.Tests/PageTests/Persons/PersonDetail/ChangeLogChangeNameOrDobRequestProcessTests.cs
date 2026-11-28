@@ -44,16 +44,14 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal($"Change of name request (opens in new tab) submitted to change to {requestedName}.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal($"Change of name request (opens in new tab) submitted to change to {requestedName}.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{dbSupportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
 
         var evidenceLink = item.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(evidenceLink);
         Assert.Contains("evidence-file.jpg", evidenceLink.TextContent);
     }
 
@@ -138,12 +136,11 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal($"Name changed from {oldName} to {newName}.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal($"Name changed from {oldName} to {newName}.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 
@@ -199,12 +196,11 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("Request to change name cancelled as no longer required.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal("Request to change name cancelled as no longer required.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 
@@ -260,12 +256,11 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("Request to change name rejected.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal("Request to change name rejected.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 
@@ -304,18 +299,16 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
         Assert.Equal(
             $"Change of date of birth request (opens in new tab) submitted to change to {newDateOfBirth.ToString(WebConstants.DateDisplayFormat)}.",
-            item.GetElementByTestId("change-request-context")?.TrimmedText());
+            item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{dbSupportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
 
         var evidenceLink = item.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(evidenceLink);
         Assert.Contains("evidence-file.jpg", evidenceLink.TextContent);
     }
 
@@ -392,14 +385,13 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
         Assert.Equal(
             $"Date of birth changed from {person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)} to {newDateOfBirth.ToString(WebConstants.DateDisplayFormat)}.",
-            item.GetElementByTestId("change-request-context")?.TrimmedText());
+            item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 
@@ -450,12 +442,11 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("Request to change date of birth cancelled as no longer required.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal("Request to change date of birth cancelled as no longer required.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 
@@ -506,12 +497,11 @@ public class ChangeLogChangeNameOrDobRequestProcessTests(HostFixture hostFixture
             user.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("Request to change date of birth rejected.", item.GetElementByTestId("change-request-context")?.TrimmedText());
+        Assert.Equal("Request to change date of birth rejected.", item.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = item.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink.GetAttribute("href"));
     }
 }

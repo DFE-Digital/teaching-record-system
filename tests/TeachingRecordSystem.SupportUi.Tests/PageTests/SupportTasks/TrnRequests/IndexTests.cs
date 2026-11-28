@@ -22,9 +22,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -41,9 +41,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -61,14 +61,13 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
 
         var resultRow = GetResultRows(doc).FirstOrDefault();
         Assert.NotNull(resultRow);
 
         var nameColumn = resultRow.GetElementByTestId("name");
-        Assert.NotNull(nameColumn);
         Assert.Contains($"{supportTask.TrnRequestMetadata!.FirstName} {supportTask.TrnRequestMetadata!.MiddleName} {supportTask.TrnRequestMetadata!.LastName}", nameColumn.TrimmedText());
         Assert.Contains(supportTask.SupportTaskReference, nameColumn.TrimmedText());
 
@@ -79,7 +78,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         void AssertRowHasContent(string testId, string expectedText)
         {
             var column = resultRow.GetElementByTestId(testId);
-            Assert.NotNull(column);
             Assert.Equal(expectedText, column.TrimmedText());
         }
     }
@@ -303,7 +301,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
     private static IElement[] GetResultRows(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")?
+            .FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr")
             .ToArray() ?? [];
 
@@ -318,10 +316,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
             .ToArray();
 
     private static string[] GetSourceFilterLabels(IHtmlDocument document) =>
-        document
-            .GetElementsByClassName("govuk-checkboxes__item")
-            .Select(item => item.GetElementsByClassName("govuk-checkboxes__label").Single().TrimmedText())
-            .ToArray();
+        document.Fields.OfType<Checkboxes>().SelectMany(c => c.Items).Select(i => i.Label).ToArray();
 
     private static string[] GetCheckedSourceFilterValues(IHtmlDocument document) =>
         document
@@ -335,5 +330,5 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 file static class Extensions
 {
     public static void AssertResultsContainsTask(this IHtmlDocument document, string supportTaskReference) =>
-        Assert.NotNull(document.GetElementByTestId($"task:{supportTaskReference}"));
+        Assert.NotNull(document.FindElementByTestId($"task:{supportTaskReference}"));
 }

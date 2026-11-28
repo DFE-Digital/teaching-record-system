@@ -26,17 +26,13 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : DeleteRouteTestBas
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId, deleteRouteState);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
 
         await WithDbContextAsync(async dbContext =>
@@ -72,7 +68,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : DeleteRouteTestBas
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(
             $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
-            doc.GetElementByTestId("back-link")!.GetAttribute("href"));
+            doc.GetElementByTestId("back-link").GetAttribute("href"));
     }
 
     [Fact]
@@ -152,16 +148,16 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : DeleteRouteTestBas
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Route", route.Name);
-        doc.AssertSummaryListRowValueContentMatches("Status", status.GetTitle());
-        doc.AssertSummaryListRowValueContentMatches("Start date", startDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("End date", endDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("Held since", holdsFrom.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("Training provider", trainingProvider.Name);
-        doc.AssertSummaryListRowValueContentMatches("Degree type", degreeType.Name);
-        doc.AssertSummaryListRowValueContentMatches("Country of training", country.Name);
-        doc.AssertSummaryListRowValueContentMatches("Age range", "Foundation stage");
-        doc.AssertSummaryListRowValueContentMatches("Subjects", subjects.Select(s => $"{s.Reference} - {s.Name}"));
+        Assert.SummaryListHasRow(doc, "Route", route.Name);
+        Assert.SummaryListHasRow(doc, "Status", status.GetTitle());
+        Assert.SummaryListHasRow(doc, "Start date", startDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "End date", endDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Held since", holdsFrom.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Training provider", trainingProvider.Name);
+        Assert.SummaryListHasRow(doc, "Degree type", degreeType.Name);
+        Assert.SummaryListHasRow(doc, "Country of training", country.Name);
+        Assert.SummaryListHasRow(doc, "Age range", "Foundation stage");
+        Assert.Equal(subjects.Select(s => $"{s.Reference} - {s.Name}"), doc.GetSummaryListRowByKey("Subjects").ValueLines);
     }
 
     [Fact]
@@ -192,10 +188,10 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : DeleteRouteTestBas
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Reason", deleteRouteState.ChangeReason!.GetDisplayName()!);
-        doc.AssertSummaryListRowValueContentMatches("Reason details", deleteRouteState.ChangeReasonDetail!.ChangeReasonDetail!);
-        doc.AssertSummaryListRowValueContentMatches("Additional information", deleteRouteState.ChangeReasonDetail!.AdditionalInformation!);
-        doc.AssertSummaryListRowValueContentMatches("Evidence", "Not provided");
+        Assert.SummaryListHasRow(doc, "Reason", deleteRouteState.ChangeReason!.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Reason details", deleteRouteState.ChangeReasonDetail!.ChangeReasonDetail);
+        Assert.SummaryListHasRow(doc, "Additional information", deleteRouteState.ChangeReasonDetail!.AdditionalInformation);
+        Assert.SummaryListHasRow(doc, "Evidence", "Not provided");
     }
 
     [Fact]
@@ -230,8 +226,8 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : DeleteRouteTestBas
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Route to professional status deleted");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Route to professional status deleted");
 
         await WithDbContextAsync(async dbContext => Assert.Null(await dbContext.RouteToProfessionalStatuses.FirstOrDefaultAsync(p => p.QualificationId == qualificationId)));
 

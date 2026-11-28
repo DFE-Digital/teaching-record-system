@@ -2,7 +2,7 @@ using TeachingRecordSystem.SupportUi.Pages.Persons.MergePerson;
 
 namespace TeachingRecordSystem.SupportUi.Tests.PageTests.Persons.MergePerson;
 
-public class MergePersonPostRequestContentBuilder : PostRequestContentBuilder
+public class MergePersonPostRequestSubmissionBuilder : PostRequestSubmissionBuilder
 {
     public string? OtherTrn { get; set; }
     public Guid? PrimaryPersonId { get; set; }
@@ -16,68 +16,68 @@ public class MergePersonPostRequestContentBuilder : PostRequestContentBuilder
     public TestEvidenceUploadModel Evidence { get; set; } = new();
     public string? Comments { get; set; }
 
-    public MergePersonPostRequestContentBuilder WithOtherTrn(string? otherTrn)
+    public MergePersonPostRequestSubmissionBuilder WithOtherTrn(string? otherTrn)
     {
         OtherTrn = otherTrn;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithPrimaryPersonId(Guid? primaryPersonId)
+    public MergePersonPostRequestSubmissionBuilder WithPrimaryPersonId(Guid? primaryPersonId)
     {
         PrimaryPersonId = primaryPersonId;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithFirstNameSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithFirstNameSource(PersonAttributeSource attributeSource)
     {
         FirstNameSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithMiddleNameSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithMiddleNameSource(PersonAttributeSource attributeSource)
     {
         MiddleNameSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithLastNameSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithLastNameSource(PersonAttributeSource attributeSource)
     {
         LastNameSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithDateOfBirthSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithDateOfBirthSource(PersonAttributeSource attributeSource)
     {
         DateOfBirthSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithEmailAddressSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithEmailAddressSource(PersonAttributeSource attributeSource)
     {
         EmailAddressSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithNationalInsuranceNumberSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithNationalInsuranceNumberSource(PersonAttributeSource attributeSource)
     {
         NationalInsuranceNumberSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithGenderSource(PersonAttributeSource attributeSource)
+    public MergePersonPostRequestSubmissionBuilder WithGenderSource(PersonAttributeSource attributeSource)
     {
         GenderSource = attributeSource;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithUploadEvidence(bool uploadEvidence, (HttpContent content, string filename)? evidenceFile = null)
+    public MergePersonPostRequestSubmissionBuilder WithUploadEvidence(bool uploadEvidence, (HttpContent content, string filename)? evidenceFile = null)
     {
         Evidence.UploadEvidence = uploadEvidence;
         Evidence.EvidenceFile = evidenceFile;
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithUploadEvidence(bool uploadEvidence, Guid? evidenceFileId, string? evidenceFileName, string? evidenceFileSizeDescription)
+    public MergePersonPostRequestSubmissionBuilder WithUploadEvidence(bool uploadEvidence, Guid? evidenceFileId, string? evidenceFileName, string? evidenceFileSizeDescription)
     {
         Evidence.UploadEvidence = uploadEvidence;
         Evidence.UploadedEvidenceFile = evidenceFileId is not Guid id ? null : new()
@@ -89,7 +89,7 @@ public class MergePersonPostRequestContentBuilder : PostRequestContentBuilder
         return this;
     }
 
-    public MergePersonPostRequestContentBuilder WithComments(string? comments)
+    public MergePersonPostRequestSubmissionBuilder WithComments(string? comments)
     {
         Comments = comments;
         return this;

@@ -53,14 +53,13 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var requestDetails = doc.GetElementByTestId("request");
-        Assert.NotNull(requestDetails);
-        Assert.Equal($"{firstVerifiedOrStatedName.First()} {firstVerifiedOrStatedName.Last()}", requestDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(supportTaskData.VerifiedOrStatedDatesOfBirth!.First().ToString(WebConstants.DateDisplayFormat), requestDetails.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(oneLoginUser.EmailAddress, requestDetails.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(CoreNationalInsuranceNumber.Normalize(supportTaskData.StatedNationalInsuranceNumber), requestDetails.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(TrnHelper.NormalizeTrn(supportTaskData.StatedTrn), requestDetails.GetSummaryListValueByKey("TRN"));
+        Assert.SummaryListHasRow(requestDetails, "Name", $"{firstVerifiedOrStatedName.First()} {firstVerifiedOrStatedName.Last()}");
+        Assert.SummaryListHasRow(requestDetails, "Date of birth", supportTaskData.VerifiedOrStatedDatesOfBirth!.First().ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(requestDetails, "Email address", oneLoginUser.EmailAddress);
+        Assert.SummaryListHasRow(requestDetails, "National Insurance number", CoreNationalInsuranceNumber.Normalize(supportTaskData.StatedNationalInsuranceNumber));
+        Assert.SummaryListHasRow(requestDetails, "TRN", TrnHelper.NormalizeTrn(supportTaskData.StatedTrn));
     }
 
     [Theory]
@@ -114,12 +113,11 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var requestDetails = doc.GetElementByTestId("request");
-        Assert.NotNull(requestDetails);
-        Assert.Equal(yearQtsReceived, requestDetails.GetSummaryListValueByKey("Year received"));
-        Assert.Equal(trainingProvider.Name, requestDetails.GetSummaryListValueByKey("Provider"));
-        Assert.Equal(subject.Name, requestDetails.GetSummaryListValueByKey("Subject"));
+        Assert.SummaryListHasRow(requestDetails, "Year received", yearQtsReceived);
+        Assert.SummaryListHasRow(requestDetails, "Provider", trainingProvider.Name);
+        Assert.SummaryListHasRow(requestDetails, "Subject", subject.Name);
     }
 
     [Theory]
@@ -159,10 +157,10 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        var matchDetails = doc.GetAllElementsByTestId("match").Single();
+        var doc = await Assert.HtmlResponseAsync(response);
+        var matchDetails = doc.GetElementsByTestId("match").Single();
         AssertMatchRowNotHighlighted(matchDetails, "Provider");
-        var subjectValue = matchDetails.GetSummaryListValueElementByKey("Subject");
+        var subjectValue = matchDetails.FindSummaryListValueElementByKey("Subject");
         Assert.NotNull(subjectValue);
         var firstSubject = multipleSubjects ? subjectValue.QuerySelector("li") : subjectValue;
         Assert.NotNull(firstSubject);
@@ -224,11 +222,10 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var requestDetails = doc.GetElementByTestId("request");
-        Assert.NotNull(requestDetails);
-        Assert.Equal(normalizedNino, requestDetails.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(normalizedTrn, requestDetails.GetSummaryListValueByKey("TRN"));
+        Assert.SummaryListHasRow(requestDetails, "National Insurance number", normalizedNino);
+        Assert.SummaryListHasRow(requestDetails, "TRN", normalizedTrn);
     }
 
     [Theory]
@@ -296,31 +293,31 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
 
         // match on National Insurance number appears first
-        var matchDetails = doc.GetAllElementsByTestId("match")[0];
+        var matchDetails = doc.GetElementsByTestId("match")[0];
         Assert.NotNull(matchDetails);
-        Assert.Equal($"{matchedPerson1.FirstName} {matchedPerson1.MiddleName} {matchedPerson1.LastName}", matchDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(matchedPerson1.NationalInsuranceNumber, matchDetails.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(matchedPerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), matchDetails.GetSummaryListValueByKey("Date of birth"));
+        Assert.SummaryListHasRow(matchDetails, "Name", $"{matchedPerson1.FirstName} {matchedPerson1.MiddleName} {matchedPerson1.LastName}");
+        Assert.SummaryListHasRow(matchDetails, "National Insurance number", matchedPerson1.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(matchDetails, "Date of birth", matchedPerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
         AssertMatchRowIsHighlighted(matchDetails, "Name");
         AssertMatchRowIsHighlighted(matchDetails, "Date of birth");
 
         // match on first name, surname and DOB appears second
-        matchDetails = doc.GetAllElementsByTestId("match")[1];
+        matchDetails = doc.GetElementsByTestId("match")[1];
         Assert.NotNull(matchDetails);
-        Assert.Equal($"{matchedPerson2.FirstName} {matchedPerson2.MiddleName} {matchedPerson2.LastName}", matchDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, matchDetails.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(matchDetails, "Name", $"{matchedPerson2.FirstName} {matchedPerson2.MiddleName} {matchedPerson2.LastName}");
+        Assert.SummaryListHasRow(matchDetails, "National Insurance number", WebConstants.EmptyFallbackContent);
         AssertMatchRowNotHighlighted(matchDetails, "Name");
         AssertMatchRowIsHighlighted(matchDetails, "National Insurance number");
 
         // match on previous surname and DOB
-        matchDetails = doc.GetAllElementsByTestId("match")[2];
+        matchDetails = doc.GetElementsByTestId("match")[2];
         Assert.NotNull(matchDetails);
-        Assert.Equal($"{matchedPerson3.FirstName} {matchedPerson3.MiddleName} {matchedPerson3.LastName}", matchDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal($"{matchedPerson3.PreviousNames!.First().FirstName} {matchedPerson3.PreviousNames!.First().MiddleName} {matchedPerson3.PreviousNames!.First().LastName}", matchDetails.GetSummaryListValueByKey("Previous names"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, matchDetails.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(matchDetails, "Name", $"{matchedPerson3.FirstName} {matchedPerson3.MiddleName} {matchedPerson3.LastName}");
+        Assert.SummaryListHasRow(matchDetails, "Previous names", $"{matchedPerson3.PreviousNames!.First().FirstName} {matchedPerson3.PreviousNames!.First().MiddleName} {matchedPerson3.PreviousNames!.First().LastName}");
+        Assert.SummaryListHasRow(matchDetails, "National Insurance number", WebConstants.EmptyFallbackContent);
         AssertMatchRowNotHighlighted(matchDetails, "Name");
         AssertMatchRowIsHighlighted(matchDetails, "National Insurance number");
     }
@@ -364,12 +361,12 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
 
-        var firstMatchDetails = doc.GetAllElementsByTestId("match")[0];
+        var firstMatchDetails = doc.GetElementsByTestId("match")[0];
         Assert.NotNull(firstMatchDetails);
-        Assert.Equal($"{matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}", firstMatchDetails.GetSummaryListValueByKey("Name"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, firstMatchDetails.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(firstMatchDetails, "Name", $"{matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}");
+        Assert.SummaryListHasRow(firstMatchDetails, "National Insurance number", WebConstants.EmptyFallbackContent);
         AssertMatchRowNotHighlighted(firstMatchDetails, "National Insurance number");
     }
 
@@ -421,7 +418,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var radioInputs = doc.QuerySelectorAll("input[type='radio']");
         Assert.Equal(3, radioInputs.Length);
         Assert.Equal($"Connect it to Record A (TRN {matchedPerson1.Trn})", radioInputs[0].NextElementSibling?.TextContent.Trim());
@@ -471,7 +468,8 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "MatchedPersonId", "Select what you want to do with this GOV.UK One Login");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "MatchedPersonId", "Select what you want to do with this GOV.UK One Login");
     }
 
     [Theory]
@@ -508,21 +506,13 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
                     KeyValuePair.Create(PersonMatchedAttribute.Trn, matchedPerson.Trn)
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "MatchedPersonId", matchedPerson.PersonId } }
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "MatchedPersonId", matchedPerson.PersonId } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(matchedPerson.PersonId, journeyState!.MatchedPersonId);
@@ -562,21 +552,13 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
                     KeyValuePair.Create(PersonMatchedAttribute.Trn, matchedPerson.Trn)
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "MatchedPersonId", ResolveOneLoginUserMatchingState.NotMatchedPersonIdSentinel } }
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "MatchedPersonId", ResolveOneLoginUserMatchingState.NotMatchedPersonIdSentinel } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/not-connecting?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/not-connecting?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(ResolveOneLoginUserMatchingState.NotMatchedPersonIdSentinel, journeyState!.MatchedPersonId);
@@ -626,16 +608,11 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
 
         var chosenPersonId = matchedPerson.PersonId;
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Action", "SaveAndComeBackLater" },
-                { "MatchedPersonId", chosenPersonId.ToString() }
-            }
-        };
+            { "Action", "SaveAndComeBackLater" },
+            { "MatchedPersonId", chosenPersonId.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -719,12 +696,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
                     KeyValuePair.Create(PersonMatchedAttribute.Trn, matchedPerson.Trn)
                 ]));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Action", "Cancel" } }
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Action", "Cancel" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -745,7 +717,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
 
     private void AssertMatchRowIsHighlighted(IElement matchDetails, string summaryListKey)
     {
-        var valueElement = matchDetails.GetSummaryListValueElementByKey(summaryListKey);
+        var valueElement = matchDetails.FindSummaryListValueElementByKey(summaryListKey);
         Assert.NotNull(valueElement);
         var highlightElement = valueElement.GetElementsByClassName("hods-highlight").SingleOrDefault();
 
@@ -754,7 +726,7 @@ public class MatchesTests(HostFixture hostFixture) : ResolveOneLoginUserMatching
 
     private void AssertMatchRowNotHighlighted(IElement matchDetails, string summaryListKey)
     {
-        var valueElement = matchDetails.GetSummaryListValueElementByKey(summaryListKey);
+        var valueElement = matchDetails.FindSummaryListValueElementByKey(summaryListKey);
         Assert.NotNull(valueElement);
         var highlightElement = valueElement.GetElementsByClassName("hods-highlight").SingleOrDefault();
 

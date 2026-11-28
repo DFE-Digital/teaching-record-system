@@ -35,7 +35,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var caption = doc.GetElementByTestId("induction-status-caption");
+        var caption = doc.FindElementByTestId("induction-status-caption");
         Assert.Equal(expectedCaption, caption!.TrimmedText());
     }
 
@@ -61,7 +61,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").Select(button => button as IHtmlButtonElement);
         Assert.Equal(2, buttons.Count());
@@ -95,7 +95,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var statusChoices = doc.QuerySelectorAll<IHtmlInputElement>("[type=radio]").Select(r => r.Value);
-        var statusChoicesLegend = doc.GetElementByTestId("status-choices-legend");
+        var statusChoicesLegend = doc.FindElementByTestId("status-choices-legend");
         Assert.Equal("Select an induction status", statusChoicesLegend!.TrimmedText());
         Assert.Equal(expectedChoices, statusChoices);
     }
@@ -140,7 +140,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var statusChoices = doc.QuerySelectorAll<IHtmlInputElement>("[type=radio]").Select(r => r.Value);
-        var statusChoicesLegend = doc.GetElementByTestId("status-choices-legend");
+        var statusChoicesLegend = doc.FindElementByTestId("status-choices-legend");
         Assert.Equal("Select an induction status", statusChoicesLegend!.TrimmedText());
         Assert.Equal(expectedChoices, statusChoices);
     }
@@ -235,12 +235,9 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
                 CurrentInductionStatus = InductionStatus.Passed
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(InductionStatus.Exempt)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(InductionStatus.Exempt)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -264,18 +261,16 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
                 CurrentInductionStatus = InductionStatus.RequiredToComplete
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(InductionStatus.None)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(InductionStatus.None)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(StatusModel.InductionStatus), "Select a status");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(StatusModel.InductionStatus), "Select a status");
     }
 
     [Fact]
@@ -302,18 +297,16 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
                 CurrentInductionStatus = InductionStatus.Passed
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(InductionStatus.None)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(InductionStatus.None)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(StatusModel.InductionStatus), "Select a status");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(StatusModel.InductionStatus), "Select a status");
     }
 
 
@@ -377,7 +370,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Contains(statusSpecificText, doc!.GetElementByTestId("induction-status-warning")!.Children[1].TrimmedText());
+        Assert.Contains(statusSpecificText, doc!.GetElementByTestId("induction-status-warning").Children[1].TrimmedText());
     }
 
     [Theory]
@@ -425,7 +418,7 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc!.GetElementByTestId("induction-status-warning"));
+        Assert.Null(doc!.FindElementByTestId("induction-status-warning"));
     }
 
     [Theory]
@@ -452,27 +445,21 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
                 StartDate = TimeProvider.Today.AddYears(-2)
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(TimeProvider.Today.AddDays(-1))
-                .WithCompletedDate(TimeProvider.Today)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(TimeProvider.Today.AddDays(-1))
+            .WithCompletedDate(TimeProvider.Today)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -501,16 +488,10 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
         // Act
         // Cancelling is a field on the form rather than a handler of its own: a distinct URL would be
         // an invalid step for the journey.
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/induction", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/induction");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -539,16 +520,11 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
             });
 
         // Act
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -576,8 +552,8 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/{expectedBackPage}", backlink!.Href);
     }
 
@@ -611,8 +587,8 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/edit-induction/check-answers", backlink!.Href);
     }
 
@@ -645,29 +621,21 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/status?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(startDate)
-                .WithCompletedDate(completedDate)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(startDate)
+            .WithCompletedDate(completedDate)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -692,14 +660,9 @@ public class EditInductionStatusTests(HostFixture hostFixture) : EditInductionTe
 
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/status?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(InductionStatus.Exempt)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(InductionStatus.Exempt)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/status?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -33,10 +33,7 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : AddRoute
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -71,7 +68,7 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : AddRoute
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionExemptionChoice = doc.GetElementByTestId("induction-exemption")!
+        var inductionExemptionChoice = doc.GetElementByTestId("induction-exemption")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(true.ToString(), inductionExemptionChoice);
@@ -105,20 +102,16 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : AddRoute
             addRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/induction-exemption?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/induction-exemption?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "IsExemptFromInduction", true.ToString()}
-            }
-        };
+            { "IsExemptFromInduction", true.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/{page}?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/{page}?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(true, GetJourneyInstanceState(journeyInstance)!.IsExemptFromInduction);
     }
 
@@ -152,7 +145,8 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : AddRoute
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "IsExemptFromInduction", "Select yes if this route provides an induction exemption");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "IsExemptFromInduction", "Select yes if this route provides an induction exemption");
     }
 
     [Fact]
@@ -179,10 +173,7 @@ public partial class InductionExemptionTests(HostFixture hostFixture) : AddRoute
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/induction-exemption?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/induction-exemption?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

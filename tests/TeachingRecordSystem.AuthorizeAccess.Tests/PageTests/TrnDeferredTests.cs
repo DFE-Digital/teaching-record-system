@@ -27,8 +27,7 @@ public class TrnDeferredTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(redirectUri, response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, redirectUri);
 
                 Assert.NotNull(coordinator.State.AuthenticationTicket);
 
@@ -62,8 +61,7 @@ public class TrnDeferredTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(redirectUri, response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, redirectUri);
 
                 Assert.NotNull(coordinator.State.AuthenticationTicket);
 

@@ -19,12 +19,11 @@ public class TeacherPensionsRecordImportingTests(HostFixture hostFixture) : Chan
 
         Assert.Equal(
             "Record created from the Teachers’ Pensions import.",
-            entry.GetElementByTestId("import-summary")?.TrimmedText());
+            entry.FindElementByTestId("import-summary")?.TrimmedText());
 
-        entry.AssertSummaryListRowValue("details", "Name", v =>
-            Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", v.TrimmedText()));
-        entry.AssertSummaryListRowValue("details", "Date of birth", v =>
-            Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+        var detailsSection = entry.GetElementByTestId("details");
+        Assert.SummaryListHasRow(detailsSection, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        Assert.SummaryListHasRow(detailsSection, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Fact]
@@ -39,7 +38,7 @@ public class TeacherPensionsRecordImportingTests(HostFixture hostFixture) : Chan
         // Assert
         Assert.Equal(
             "Record created from the Teachers’ Pensions import and flagged as a potential duplicate.",
-            entry.GetElementByTestId("import-summary")?.TrimmedText());
+            entry.FindElementByTestId("import-summary")?.TrimmedText());
     }
 
     [Fact]
@@ -67,9 +66,9 @@ public class TeacherPensionsRecordImportingTests(HostFixture hostFixture) : Chan
 
         Assert.Equal(
             "Teachers’ Pensions record flagged as a potential duplicate.",
-            entry.GetElementByTestId("import-summary")?.TrimmedText());
+            entry.FindElementByTestId("import-summary")?.TrimmedText());
 
-        Assert.Null(entry.GetElementByTestId("details"));
+        Assert.Null(entry.FindElementByTestId("details"));
     }
 
     private async Task<IHtmlElement> PublishImportAsync(Person person, bool raiseDuplicateTask)

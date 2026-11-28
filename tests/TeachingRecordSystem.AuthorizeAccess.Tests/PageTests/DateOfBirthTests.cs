@@ -71,7 +71,8 @@ public class DateOfBirthTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "DateOfBirth", "Enter your date of birth");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "DateOfBirth", "Enter your date of birth");
             });
 
     [Fact]

@@ -190,7 +190,8 @@ public class TypeTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AlertTypeId", "Select an alert type");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AlertTypeId", "Select an alert type");
     }
 
     [Fact]
@@ -201,17 +202,13 @@ public class TypeTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(person.PersonId);
         var alertType = await GetKnownAlertTypeAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(alertType.AlertTypeId)
-        };
+        var request = CreatePostRequest($"/alerts/add/type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", alertType.AlertTypeId);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
 
         Assert.Equal(alertType.AlertTypeId, journeyInstance.State.AlertTypeId);
     }
@@ -223,10 +220,7 @@ public class TypeTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/add/type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -260,14 +254,14 @@ public class TypeTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(Guid? alertTypeId)
+    private static HttpRequestMessage CreatePostRequest(string url, Guid? alertTypeId)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
         if (alertTypeId is not null)
         {
             builder.Add("AlertTypeId", alertTypeId);
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

@@ -28,8 +28,7 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -223,9 +222,7 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
 
         var expectedMessage1 = $"This person has an induction exemption \"{route.InductionExemptionReason?.Name}\" on the \"{route.Name}\" route.";
         var expectedMessage2 = $"To add/remove the induction exemption reason of: \"{route.InductionExemptionReason?.Name}\" please modify the \"{route.Name}\" route.";
-        var messagesDisplayed = doc.GetElementsByClassName("govuk-inset-text").ToArray();
-        Assert.Equal(expectedMessage1, messagesDisplayed[0].TextContent.Trim());
-        Assert.Equal(expectedMessage2, messagesDisplayed[1].TextContent.Trim());
+        Assert.Equal([expectedMessage1, expectedMessage2], doc.InsetTexts.Select(i => i.Text));
     }
 
     public static IEnumerable<object[]> InductionExemptedRoutesRequiringRouteExemptionMessageData()
@@ -273,12 +270,11 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         if (hasExemption)
         {
             var expectedMessage = $"This person has an induction exemption \"{route.InductionExemptionReason?.Name}\" on the \"{route.Name}\" route.";
-            var messageDisplayed = doc.GetElementsByClassName("govuk-inset-text").Single(e => e.TextContent.Contains("This person has an induction exemption"));
-            Assert.Equal(expectedMessage, messageDisplayed.TextContent.Trim());
+            Assert.Contains(expectedMessage, doc.InsetTexts.Select(i => i.Text));
         }
         else
         {
-            Assert.DoesNotContain(doc.GetElementsByClassName("govuk-inset-text"), e => e.TextContent.Contains("This person has an induction exemption"));
+            Assert.DoesNotContain(doc.InsetTexts, i => i.Text.Contains("This person has an induction exemption"));
         }
     }
 
@@ -331,7 +327,8 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ExemptionReasonIds", "Select the reason for a teacher’s exemption to induction");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ExemptionReasonIds", "Select the reason for a teacher’s exemption to induction");
     }
 
     [Fact]
@@ -351,12 +348,9 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
                 CurrentInductionStatus = InductionStatus.Exempt
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -385,27 +379,21 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
                 StartDate = TimeProvider.Today.AddYears(-2)
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(TimeProvider.Today.AddDays(-1))
-                .WithCompletedDate(TimeProvider.Today)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(TimeProvider.Today.AddDays(-1))
+            .WithCompletedDate(TimeProvider.Today)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -434,16 +422,10 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         // Act
         // Cancelling is a field on the form rather than a handler of its own: a distinct URL would be
         // an invalid step for the journey.
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/induction", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/induction");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -472,16 +454,11 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
             });
 
         // Act
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/exemption-reasons?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -508,8 +485,8 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/{expectedBackPage}", backlink!.Href);
     }
 
@@ -543,8 +520,8 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/edit-induction/check-answers", backlink!.Href);
     }
 
@@ -575,28 +552,20 @@ public class EditExemptionReasonTests(HostFixture hostFixture) : EditInductionTe
 
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/exemption-reasons?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(startDate)
-                .WithCompletedDate(completedDate)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(startDate)
+            .WithCompletedDate(completedDate)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/exemption-reasons?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 }

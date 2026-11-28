@@ -80,16 +80,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetElementByTestId("page-title")!.TrimmedText());
-        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetSummaryListValueByKey("Name"));
-        var previousNames = doc.GetSummaryListValueElementByKey("Previous name(s)")?.QuerySelectorAll("li");
+        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetElementByTestId("page-title").TrimmedText());
+        Assert.SummaryListHasRow(doc, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        var previousNames = doc.FindSummaryListValueElementByKey("Previous name(s)")?.QuerySelectorAll("li");
         Assert.Equal($"{previousFirstName1} {previousMiddleName1} {previousLastName1}", previousNames?.First().TrimmedText());
         Assert.Equal($"{previousFirstName2} {previousMiddleName2} {previousLastName2}", previousNames?.Last().TrimmedText());
-        Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(person.Trn, doc.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(person.NationalInsuranceNumber, doc.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(person.EmailAddress, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(person.Gender?.GetDisplayName(), doc.GetSummaryListValueByKey("Gender"));
+        Assert.SummaryListHasRow(doc, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "TRN", person.Trn);
+        Assert.SummaryListHasRow(doc, "National Insurance number", person.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(doc, "Email address", person.EmailAddress);
+        Assert.SummaryListHasRow(doc, "Gender", person.Gender?.GetDisplayName());
     }
 
     [Fact]
@@ -106,12 +106,12 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetElementByTestId("page-title")!.TrimmedText());
-        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetSummaryListValueByKey("Name"));
-        Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("National Insurance number"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Gender"));
+        Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", doc.GetElementByTestId("page-title").TrimmedText());
+        Assert.SummaryListHasRow(doc, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        Assert.SummaryListHasRow(doc, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Email address", WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "National Insurance number", WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Gender", WebConstants.EmptyFallbackContent);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("open-alert-notification"));
+        Assert.NotNull(doc.FindElementByTestId("open-alert-notification"));
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("open-alert-notification"));
+        Assert.Null(doc.FindElementByTestId("open-alert-notification"));
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("open-alert-notification"));
+        Assert.Null(doc.FindElementByTestId("open-alert-notification"));
     }
 
     [Fact]
@@ -181,7 +181,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var notes = doc.GetElementByTestId("notes-tab");
-        Assert.NotNull(notes);
     }
 
     [Fact]
@@ -197,7 +196,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Empty(doc.GetAllElementsByTestId("professional-status-details"));
+        Assert.Empty(doc.GetElementsByTestId("professional-status-details"));
     }
 
     [Fact]
@@ -217,16 +216,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("professional-status-details"));
-        Assert.Equal("Holds", doc.GetSummaryListValueByKey("Qualified teacher status (QTS)"));
-        Assert.Equal(awardDate.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("QTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher learning and skills status (QTLS)"));
-        Assert.Equal("Required to complete", doc.GetSummaryListValueByKey("Induction status"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years teacher status (EYTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("EYTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years professional status (EYPS)"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Partial qualified teacher status (PQTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("PQTS held since"));
+        Assert.NotNull(doc.FindElementByTestId("professional-status-details"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher status (QTS)", "Holds");
+        Assert.SummaryListHasRow(doc, "QTS held since", awardDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Qualified teacher learning and skills status (QTLS)", "No");
+        Assert.SummaryListHasRow(doc, "Induction status", "Required to complete");
+        Assert.SummaryListHasRow(doc, "Early years teacher status (EYTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("EYTS held since"));
+        Assert.SummaryListHasRow(doc, "Early years professional status (EYPS)", "No");
+        Assert.SummaryListHasRow(doc, "Partial qualified teacher status (PQTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("PQTS held since"));
     }
 
     [Fact]
@@ -246,16 +245,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("professional-status-details"));
-        Assert.Equal("Holds", doc.GetSummaryListValueByKey("Qualified teacher status (QTS)"));
-        Assert.Equal(awardDate.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("QTS held since"));
-        Assert.Equal("Active", doc.GetSummaryListValueByKey("Qualified teacher learning and skills status (QTLS)"));
-        Assert.Equal("Required to complete", doc.GetSummaryListValueByKey("Induction status"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years teacher status (EYTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("EYTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years professional status (EYPS)"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Partial qualified teacher status (PQTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("PQTS held since"));
+        Assert.NotNull(doc.FindElementByTestId("professional-status-details"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher status (QTS)", "Holds");
+        Assert.SummaryListHasRow(doc, "QTS held since", awardDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Qualified teacher learning and skills status (QTLS)", "Active");
+        Assert.SummaryListHasRow(doc, "Induction status", "Required to complete");
+        Assert.SummaryListHasRow(doc, "Early years teacher status (EYTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("EYTS held since"));
+        Assert.SummaryListHasRow(doc, "Early years professional status (EYPS)", "No");
+        Assert.SummaryListHasRow(doc, "Partial qualified teacher status (PQTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("PQTS held since"));
     }
 
     [Fact]
@@ -275,16 +274,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("professional-status-details"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher status (QTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("QTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher learning and skills status (QTLS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("Induction status"));
-        Assert.Equal("Holds", doc.GetSummaryListValueByKey("Early years teacher status (EYTS)"));
-        Assert.Equal(awardDate.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("EYTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years professional status (EYPS)"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Partial qualified teacher status (PQTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("PQTS held since"));
+        Assert.NotNull(doc.FindElementByTestId("professional-status-details"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher status (QTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("QTS held since"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher learning and skills status (QTLS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("Induction status"));
+        Assert.SummaryListHasRow(doc, "Early years teacher status (EYTS)", "Holds");
+        Assert.SummaryListHasRow(doc, "EYTS held since", awardDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Early years professional status (EYPS)", "No");
+        Assert.SummaryListHasRow(doc, "Partial qualified teacher status (PQTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("PQTS held since"));
     }
 
     [Fact]
@@ -304,16 +303,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("professional-status-details"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher status (QTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("QTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher learning and skills status (QTLS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("Induction status"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years teacher status (EYTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("EYTS held since"));
-        Assert.Equal("Holds", doc.GetSummaryListValueByKey("Early years professional status (EYPS)"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Partial qualified teacher status (PQTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("PQTS held since"));
+        Assert.NotNull(doc.FindElementByTestId("professional-status-details"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher status (QTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("QTS held since"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher learning and skills status (QTLS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("Induction status"));
+        Assert.SummaryListHasRow(doc, "Early years teacher status (EYTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("EYTS held since"));
+        Assert.SummaryListHasRow(doc, "Early years professional status (EYPS)", "Holds");
+        Assert.SummaryListHasRow(doc, "Partial qualified teacher status (PQTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("PQTS held since"));
     }
 
     [Fact]
@@ -333,16 +332,16 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("professional-status-details"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher status (QTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("QTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Qualified teacher learning and skills status (QTLS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("Induction status"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years teacher status (EYTS)"));
-        Assert.Null(doc.GetSummaryListValueByKey("EYTS held since"));
-        Assert.Equal("No", doc.GetSummaryListValueByKey("Early years professional status (EYPS)"));
-        Assert.Equal("Holds", doc.GetSummaryListValueByKey("Partial qualified teacher status (PQTS)"));
-        Assert.Equal(awardDate.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("PQTS held since"));
+        Assert.NotNull(doc.FindElementByTestId("professional-status-details"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher status (QTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("QTS held since"));
+        Assert.SummaryListHasRow(doc, "Qualified teacher learning and skills status (QTLS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("Induction status"));
+        Assert.SummaryListHasRow(doc, "Early years teacher status (EYTS)", "No");
+        Assert.Null(doc.FindSummaryListRowByKey("EYTS held since"));
+        Assert.SummaryListHasRow(doc, "Early years professional status (EYPS)", "No");
+        Assert.SummaryListHasRow(doc, "Partial qualified teacher status (PQTS)", "Holds");
+        Assert.SummaryListHasRow(doc, "PQTS held since", awardDate.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Theory]
@@ -366,7 +365,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeDetailsLink = doc.GetElementByTestId("change-details-link");
+        var changeDetailsLink = doc.FindElementByTestId("change-details-link");
         if (canSeeChangeDetailsLink)
         {
             Assert.NotNull(changeDetailsLink);
@@ -397,7 +396,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeDetailsLink = doc.GetElementByTestId("change-details-link");
+        var changeDetailsLink = doc.FindElementByTestId("change-details-link");
         Assert.Null(changeDetailsLink);
     }
 
@@ -423,7 +422,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("merge-button"));
+        Assert.Null(doc.FindElementByTestId("merge-button"));
     }
 
     [Fact]
@@ -440,7 +439,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("merge-button"));
+        Assert.NotNull(doc.FindElementByTestId("merge-button"));
     }
 
     [Fact]
@@ -456,7 +455,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("merge-button"));
+        Assert.NotNull(doc.FindElementByTestId("merge-button"));
     }
 
     [Theory]
@@ -483,7 +482,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("merge-button"));
+        Assert.NotNull(doc.FindElementByTestId("merge-button"));
     }
 
     [Theory]
@@ -511,7 +510,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var mergeButton = doc.GetElementByTestId("merge-button");
+        var mergeButton = doc.FindElementByTestId("merge-button");
         if (expectMergeButtonToBeShown)
         {
             Assert.NotNull(mergeButton);
@@ -551,16 +550,15 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var pageTitle = doc.GetElementByTestId("page-title");
-        Assert.NotNull(pageTitle);
         if (expectPersonToBeMarkedAsDeactivated)
         {
             Assert.Equal("Lily The Pink (deactivated)", pageTitle.TrimmedText());
-            doc.AssertSummaryListRowValueContentMatches("Status", "Deactivated");
+            Assert.SummaryListHasRow(doc, "Status", "Deactivated");
         }
         else
         {
             Assert.Equal("Lily The Pink", pageTitle.TrimmedText());
-            doc.AssertSummaryListRowValueContentMatches("Status", "Active");
+            Assert.SummaryListHasRow(doc, "Status", "Active");
         }
     }
 
@@ -586,7 +584,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var setStatusButton = doc.GetElementByTestId("set-status-button") as IHtmlAnchorElement;
+        var setStatusButton = doc.FindElementByTestId("set-status-button") as IHtmlAnchorElement;
 
         if (expectButtonToBeVisible)
         {
@@ -623,7 +621,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var setStatusButton = doc.GetElementByTestId("set-status-button") as IHtmlAnchorElement;
+        var setStatusButton = doc.FindElementByTestId("set-status-button") as IHtmlAnchorElement;
         Assert.NotNull(setStatusButton);
         Assert.Equal(expectedButtonText, setStatusButton.TrimmedText());
         Assert.Contains($"/persons/{person.PersonId}/set-status/{expectedTargetStatus}", setStatusButton.Href);
@@ -652,7 +650,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var setStatusButton = doc.GetElementByTestId("set-status-button") as IHtmlAnchorElement;
+        var setStatusButton = doc.FindElementByTestId("set-status-button") as IHtmlAnchorElement;
         Assert.Null(setStatusButton);
     }
 
@@ -681,15 +679,14 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var message = doc.GetElementByTestId("deactivated-message");
-        var link = doc.GetElementByTestId("active-merged-record-link") as IHtmlAnchorElement;
+        var message = doc.FindElementByTestId("deactivated-message");
+        var link = doc.FindElementByTestId("active-merged-record-link") as IHtmlAnchorElement;
 
         if (status == PersonStatus.Deactivated)
         {
             Assert.NotNull(message);
-            Assert.Contains("This record has been deactivated", message.TrimmedText());
-            Assert.Equal("!", message.QuerySelector(".govuk-warning-text__icon")?.TrimmedText());
-            Assert.Equal(doc.GetElementByTestId("page-title"), message.PreviousElementSibling);
+            Assert.Contains("This record has been deactivated", Assert.Single(message.WarningTexts).Text);
+            Assert.Equal(doc.FindElementByTestId("page-title"), message.PreviousElementSibling);
         }
         else
         {
@@ -735,7 +732,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var connectButton = doc.GetElementByTestId("connect-one-login-button");
+        var connectButton = doc.FindElementByTestId("connect-one-login-button");
         if (expectConnectButtonToBeShown)
         {
             Assert.NotNull(connectButton);
@@ -797,7 +794,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var oneLoginSummary = doc.GetElementByTestId("associated-one-login-users");
+        var oneLoginSummary = doc.FindElementByTestId("associated-one-login-users");
         Assert.Null(oneLoginSummary);
     }
 
@@ -816,8 +813,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var oneLoginSummary = doc.GetElementByTestId("associated-one-login-users");
-        Assert.NotNull(oneLoginSummary);
-        oneLoginSummary.AssertSummaryListRowValue("Email address", v => Assert.Equal(person.EmailAddress, v.TrimmedText()));
+        Assert.SummaryListHasRow(oneLoginSummary, "Email address", person.EmailAddress);
     }
 
     [Fact]
@@ -838,10 +834,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var oneLoginSummary = doc.GetElementByTestId("associated-one-login-users");
-        Assert.NotNull(oneLoginSummary);
-        oneLoginSummary.AssertSummaryListHasRows(
+        Assert.SummaryListHasRows(
+            oneLoginSummary,
             ("Email address", person.EmailAddress),
-            ("Email address", email2)
-        );
+            ("Email address", email2));
     }
 }

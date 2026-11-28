@@ -31,7 +31,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var noRecordsCell = doc.GetElementByTestId("no-integration-transactions-message");
-        Assert.NotNull(noRecordsCell);
         Assert.Contains("No integration transactions", noRecordsCell.TextContent);
     }
 
@@ -133,15 +132,15 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         doc.AssertResultsContainsIntegrationTransaction(integrationTransaction.IntegrationTransactionId.ToString());
 
-        var idCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:id");
-        var interfaceCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:interface");
-        var createdonCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:createdon");
-        var importstatusCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:importstatus");
-        var totalCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:total");
-        var successesCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:successes");
-        var warningsCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:warnings");
-        var failuresCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:failures");
-        var duplicatesCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:duplicates");
+        var idCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:id");
+        var interfaceCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:interface");
+        var createdonCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:createdon");
+        var importstatusCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:importstatus");
+        var totalCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:total");
+        var successesCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:successes");
+        var warningsCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:warnings");
+        var failuresCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:failures");
+        var duplicatesCell = doc.FindElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:duplicates");
         Assert.NotNull(idCell);
         Assert.NotNull(interfaceCell);
         Assert.NotNull(createdonCell);
@@ -164,10 +163,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
     }
 
     [Theory]
-    [InlineData(IntegrationTransactionImportStatus.InProgress, "govuk-tag--blue")]
-    [InlineData(IntegrationTransactionImportStatus.Success, "govuk-tag--green")]
-    [InlineData(IntegrationTransactionImportStatus.Failed, "govuk-tag--red")]
-    public async Task Get_IntegrationSingleIntegrationTransaction_RendersStatusWithCssClass(IntegrationTransactionImportStatus status, string cssClass)
+    [InlineData(IntegrationTransactionImportStatus.InProgress, "blue")]
+    [InlineData(IntegrationTransactionImportStatus.Success, "green")]
+    [InlineData(IntegrationTransactionImportStatus.Failed, "red")]
+    public async Task Get_IntegrationSingleIntegrationTransaction_RendersStatusWithTagColour(IntegrationTransactionImportStatus status, string tagColour)
     {
         // Arrange
         var totalCount = 1;
@@ -201,14 +200,12 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         doc.AssertResultsContainsIntegrationTransaction(integrationTransaction.IntegrationTransactionId.ToString());
         var importstatusCell = doc.GetElementByTestId($"integration-transaction:{integrationTransaction.IntegrationTransactionId.ToString()}:importstatus");
-        Assert.NotNull(importstatusCell);
-        var statusElement = importstatusCell.Children.FirstOrDefault(child => child.ClassList.Contains(cssClass));
-        Assert.NotNull(statusElement);
+        Assert.Equal(tagColour, Assert.Single(importstatusCell.Tags).Colour);
     }
 }
 
 file static class Extensions
 {
     public static void AssertResultsContainsIntegrationTransaction(this IHtmlDocument document, string integrationTransactionId) =>
-        Assert.NotNull(document.GetElementByTestId($"integration-transaction:{integrationTransactionId}"));
+        Assert.NotNull(document.FindElementByTestId($"integration-transaction:{integrationTransactionId}"));
 }

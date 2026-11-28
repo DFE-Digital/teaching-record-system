@@ -28,7 +28,8 @@ public class IndexTests(HostFixture hostFixture) : DisconnectPersonTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Reason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Reason", "Select a reason");
     }
 
     [Fact]
@@ -55,7 +56,8 @@ public class IndexTests(HostFixture hostFixture) : DisconnectPersonTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ReasonDetail", "Enter a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ReasonDetail", "Enter a reason");
     }
 
     [Fact]
@@ -82,7 +84,8 @@ public class IndexTests(HostFixture hostFixture) : DisconnectPersonTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ReasonDetail", "Reason details must be 4000 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ReasonDetail", "Reason details must be 4000 characters or less");
     }
 
     [Theory]
@@ -137,8 +140,7 @@ public class IndexTests(HostFixture hostFixture) : DisconnectPersonTestBase(host
         var response = await PostCancelAsync(pageUrl);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLogin.Subject}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLogin.Subject}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

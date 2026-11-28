@@ -77,13 +77,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : ReopenAlertTestBase(ho
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(alert.AlertType!.Name, doc.GetSummaryListValueByKey("Alert type"));
-        Assert.Equal(alert.Details, doc.GetSummaryListValueByKey("Details"));
-        Assert.Equal(populateOptional ? $"{alert.ExternalLink} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Link"));
-        Assert.Equal(alert.StartDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Start date"));
-        Assert.Equal(journeyInstance.State.ChangeReason!.Value.GetDisplayName(), doc.GetSummaryListValueByKey("Reason for change"));
-        Assert.Equal(populateOptional ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Reason details"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Evidence"));
+        Assert.SummaryListHasRow(doc, "Alert type", alert.AlertType!.Name);
+        Assert.SummaryListHasRow(doc, "Details", alert.Details);
+        Assert.SummaryListHasRow(doc, "Link", populateOptional ? $"{alert.ExternalLink} (opens in new tab)" : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Start date", alert.StartDate!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Reason for change", journeyInstance.State.ChangeReason!.Value.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Reason details", populateOptional ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Evidence", populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent);
     }
 
     [Theory]
@@ -157,8 +157,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : ReopenAlertTestBase(ho
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Alert re-opened");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Alert re-opened");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -187,10 +187,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ReopenAlertTestBase(ho
         var (person, alert) = await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForAllStepsCompletedAsync(alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/reopen/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/reopen/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

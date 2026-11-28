@@ -62,15 +62,14 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var heading = doc.QuerySelector("label.govuk-label--l");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("DegreeTypeId").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -135,7 +134,8 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "DegreeTypeId", "Select a degree type");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "DegreeTypeId", "Select a degree type");
         }
     }
 
@@ -169,10 +169,7 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -211,19 +208,17 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "DegreeTypeId", "" }
-            }
-        };
+            { "DegreeTypeId", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "DegreeTypeId", "Select a degree type");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "DegreeTypeId", "Select a degree type");
     }
 
     [Fact]
@@ -257,13 +252,10 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "DegreeTypeId", "" }
-            }
-        };
+            { "DegreeTypeId", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -299,13 +291,10 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "DegreeTypeId", degreeType.DegreeTypeId.ToString()}
-            }
-        };
+            { "DegreeTypeId", degreeType.DegreeTypeId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -341,20 +330,16 @@ public class DegreeTypeTests(HostFixture hostFixture) : EditRouteTestBase(hostFi
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/degree-type?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "DegreeTypeId", degreeType.DegreeTypeId.ToString()}
-            }
-        };
+            { "DegreeTypeId", degreeType.DegreeTypeId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationId}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]

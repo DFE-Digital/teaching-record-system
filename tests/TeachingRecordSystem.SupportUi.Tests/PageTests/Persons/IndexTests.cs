@@ -14,8 +14,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/#records", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/#records");
     }
 
     [Fact]
@@ -37,7 +36,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(search, searchInput.GetAttribute("value"));
 
         var noMatches = doc.GetElementByTestId("no-matches");
-        Assert.NotNull(noMatches);
     }
 
     [Fact]
@@ -60,7 +58,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(search, searchInput.GetAttribute("value"));
 
         var noMatches = doc.GetElementByTestId("no-matches");
-        Assert.NotNull(noMatches);
     }
 
     [Fact]
@@ -81,7 +78,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var dateOfBirthResults = doc.GetAllElementsByTestId("date-of-birth");
+        var dateOfBirthResults = doc.GetElementsByTestId("date-of-birth");
         Assert.NotNull(dateOfBirthResults);
         Assert.All(dateOfBirthResults.Select(r => r.TrimmedText()), t => Assert.Equal(search, t));
     }
@@ -104,7 +101,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var nameResults = doc.GetAllElementsByTestId("name");
+        var nameResults = doc.GetElementsByTestId("name");
         Assert.NotNull(nameResults);
         Assert.All(nameResults.Select(r => r.TrimmedText()), t => Assert.Contains(search, t, StringComparison.OrdinalIgnoreCase));
     }
@@ -126,7 +123,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var nameResults = doc.GetAllElementsByTestId("trn");
+        var nameResults = doc.GetElementsByTestId("trn");
         Assert.Single(nameResults);
         Assert.Contains(search!, nameResults.Single().TrimmedText());
     }
@@ -148,10 +145,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var personResults = doc.GetAllElementsByTestId($"person-{person.PersonId}");
+        var personResults = doc.GetElementsByTestId($"person-{person.PersonId}");
         Assert.Single(personResults);
 
-        var emailResults = doc.GetAllElementsByTestId("one-login-emails");
+        var emailResults = doc.GetElementsByTestId("one-login-emails");
         Assert.Single(emailResults);
         Assert.Contains(emailAddress, emailResults.Single().TextContent);
     }
@@ -175,10 +172,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var personResults = doc.GetAllElementsByTestId($"person-{person.PersonId}");
+        var personResults = doc.GetElementsByTestId($"person-{person.PersonId}");
         Assert.Single(personResults);
 
-        var emailResults = doc.GetAllElementsByTestId("one-login-emails");
+        var emailResults = doc.GetElementsByTestId("one-login-emails");
         Assert.Single(emailResults);
         Assert.Contains(emailAddress, emailResults.Single().TextContent);
     }
@@ -205,11 +202,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId($"person-{activePerson1.PersonId}"));
-        Assert.NotNull(doc.GetElementByTestId($"person-{activePerson2.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{deactivatedPerson.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{activePerson1.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{activePerson2.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{deactivatedPerson.PersonId}"));
 
-        var statusResults = doc.GetAllElementsByTestId("status");
+        var statusResults = doc.GetElementsByTestId("status");
         Assert.All(statusResults.Select(r => r.TrimmedText()), t => Assert.Equal("Active", t));
     }
 
@@ -239,11 +236,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId($"person-{deactivatedPerson1.PersonId}"));
-        Assert.NotNull(doc.GetElementByTestId($"person-{deactivatedPerson2.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{activePerson.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{deactivatedPerson1.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{deactivatedPerson2.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{activePerson.PersonId}"));
 
-        var statusResults = doc.GetAllElementsByTestId("status");
+        var statusResults = doc.GetElementsByTestId("status");
         Assert.All(statusResults.Select(r => r.TrimmedText()), t => Assert.Equal("Deactivated", t));
     }
 
@@ -267,9 +264,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId($"person-{personWithOneLogin1.PersonId}"));
-        Assert.NotNull(doc.GetElementByTestId($"person-{personWithOneLogin2.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{personWithoutOneLogin.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{personWithOneLogin1.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{personWithOneLogin2.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{personWithoutOneLogin.PersonId}"));
     }
 
     [Fact]
@@ -302,9 +299,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId($"person-{activePersonWithOneLogin.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{activePersonWithoutOneLogin.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{deactivatedPersonWithOneLogin.PersonId}"));
-        Assert.Null(doc.GetElementByTestId($"person-{deactivatedPersonWithoutOneLogin.PersonId}"));
+        Assert.NotNull(doc.FindElementByTestId($"person-{activePersonWithOneLogin.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{activePersonWithoutOneLogin.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{deactivatedPersonWithOneLogin.PersonId}"));
+        Assert.Null(doc.FindElementByTestId($"person-{deactivatedPersonWithoutOneLogin.PersonId}"));
     }
 }

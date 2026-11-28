@@ -18,8 +18,8 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Contains(expectedWarning, doc.GetElementByTestId("induction-status-warning")!.TrimmedText());
-        Assert.Null(doc.GetElementByTestId("induction-card"));
+        Assert.Contains(expectedWarning, doc.GetElementByTestId("induction-status-warning").TrimmedText());
+        Assert.Null(doc.FindElementByTestId("induction-card"));
     }
 
     public static IEnumerable<object[]> InductionExemptedRoutes()
@@ -60,12 +60,12 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         if (hasExemption)
         {
             var expected = $"{routeWithExemption.InductionExemptionReason?.Name} - {routeWithExemption.Name}";
-            var routeExemptionRowValue = doc.GetSummaryListValueElementByKey("Route induction exemption reason");
+            var routeExemptionRowValue = doc.FindSummaryListValueElementByKey("Route induction exemption reason");
             Assert.Equal(expected, routeExemptionRowValue?.TextContent.Trim());
         }
         else
         {
-            Assert.Null(doc.GetSummaryListValueElementByKey("Route induction exemption reason"));
+            Assert.Null(doc.FindSummaryListValueElementByKey("Route induction exemption reason"));
         }
     }
 
@@ -87,11 +87,11 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionStatus = doc.GetElementByTestId("induction-status");
+        var inductionStatus = doc.FindElementByTestId("induction-status");
         Assert.Contains(setInductionStatus.GetTitle(), inductionStatus!.TrimmedText());
-        Assert.Null(doc.GetElementByTestId("induction-start-date"));
-        Assert.Null(doc.GetElementByTestId("induction-end-date"));
-        Assert.NotNull(doc.GetAllElementsByTestId("induction-backlink"));
+        Assert.Null(doc.FindElementByTestId("induction-start-date"));
+        Assert.Null(doc.FindElementByTestId("induction-end-date"));
+        Assert.NotNull(doc.GetElementsByTestId("induction-backlink"));
     }
 
     [Fact]
@@ -118,13 +118,13 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
             allExemptionReasons.Single(r => r.InductionExemptionReasonId == exemptionReasonId).Name;
 
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionStatus = doc.GetElementByTestId("induction-status");
+        var inductionStatus = doc.FindElementByTestId("induction-status");
         Assert.Contains(InductionStatus.Exempt.GetTitle(), inductionStatus!.TrimmedText());
-        var exemptionReason = doc.GetElementByTestId("induction-exemption-reasons")!.Children[1].TrimmedText();
+        var exemptionReason = doc.GetElementByTestId("induction-exemption-reasons").Children[1].TrimmedText();
         Assert.Contains(expectedExemptionReasonText, exemptionReason);
-        Assert.Null(doc.GetElementByTestId("induction-start-date"));
-        Assert.Null(doc.GetElementByTestId("induction-end-date"));
-        Assert.NotNull(doc.GetAllElementsByTestId("induction-backlink"));
+        Assert.Null(doc.FindElementByTestId("induction-start-date"));
+        Assert.Null(doc.FindElementByTestId("induction-end-date"));
+        Assert.NotNull(doc.GetElementsByTestId("induction-backlink"));
     }
 
     [Theory]
@@ -149,12 +149,12 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionStatus = doc.GetElementByTestId("induction-status");
+        var inductionStatus = doc.FindElementByTestId("induction-status");
         Assert.Contains(setInductionStatus.GetTitle(), inductionStatus!.TrimmedText());
-        var startDate = doc.GetElementByTestId("induction-start-date")!.Children[1].TrimmedText();
+        var startDate = doc.GetElementByTestId("induction-start-date").Children[1].TrimmedText();
         Assert.Contains(setStartDate.ToString(WebConstants.DateDisplayFormat), startDate);
-        Assert.Null(doc.GetElementByTestId("induction-exemption-reasons"));
-        Assert.NotNull(doc.GetAllElementsByTestId("induction-backlink"));
+        Assert.Null(doc.FindElementByTestId("induction-exemption-reasons"));
+        Assert.NotNull(doc.GetElementsByTestId("induction-backlink"));
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var startDate = doc.GetElementByTestId("induction-start-date")!.Children[1].TrimmedText();
+        var startDate = doc.GetElementByTestId("induction-start-date").Children[1].TrimmedText();
         Assert.True(string.IsNullOrWhiteSpace(startDate.Trim()));
     }
 
@@ -202,9 +202,9 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionStatus = doc.GetElementByTestId("induction-status");
+        var inductionStatus = doc.FindElementByTestId("induction-status");
         Assert.Contains(setInductionStatus.GetTitle(), inductionStatus!.TrimmedText());
-        var completedDate = doc.GetElementByTestId("induction-completed-date")!.Children[1].TrimmedText();
+        var completedDate = doc.GetElementByTestId("induction-completed-date").Children[1].TrimmedText();
         Assert.Contains(setCompletedDate.ToString(WebConstants.DateDisplayFormat), completedDate);
     }
 
@@ -259,12 +259,12 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         if (hasReadWriteAccess)
         {
-            var warningMessage = doc.GetElementByTestId("induction-status-warning")!.Children[1].TrimmedText();
+            var warningMessage = doc.GetElementByTestId("induction-status-warning").Children[1].TrimmedText();
             Assert.Contains(expectedWarningMessage, warningMessage);
         }
         else
         {
-            Assert.Null(doc.GetElementByTestId("induction-status-warning"));
+            Assert.Null(doc.FindElementByTestId("induction-status-warning"));
         }
     }
 
@@ -309,7 +309,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("induction-status-warning"));
+        Assert.Null(doc.FindElementByTestId("induction-status-warning"));
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("induction-status-warning"));
+        Assert.Null(doc.FindElementByTestId("induction-status-warning"));
     }
 
     [Fact]
@@ -352,7 +352,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var inductionStatus = doc.GetElementByTestId("induction-status");
+        var inductionStatus = doc.FindElementByTestId("induction-status");
         Assert.Contains("Change", inductionStatus!.GetElementsByTagName("a")[0].TrimmedText());
     }
 
@@ -385,7 +385,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeLinks = doc.GetAllElementsByTestId(
+        var changeLinks = doc.GetElementsByTestId(
             "change-induction-status",
             "change-induction-exemption-reason",
             "change-induction-exempted-route"
@@ -421,7 +421,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeLinks = doc.GetAllElementsByTestId(
+        var changeLinks = doc.GetElementsByTestId(
             "change-induction-status",
             "change-induction-start-date",
             "change-induction-completed-date"
@@ -474,7 +474,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeLinks = doc.GetAllElementsByTestId(
+        var changeLinks = doc.GetElementsByTestId(
             "change-induction-status",
             "change-induction-exemption-reason",
             "change-induction-exempted-route"
@@ -518,7 +518,7 @@ public class InductionTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeLinks = doc.GetAllElementsByTestId(
+        var changeLinks = doc.GetElementsByTestId(
             "change-induction-status",
             "change-induction-start-date",
             "change-induction-completed-date"

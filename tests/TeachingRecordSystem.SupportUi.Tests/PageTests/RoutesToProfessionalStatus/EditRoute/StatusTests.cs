@@ -36,7 +36,7 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var statusChoice = doc.GetElementByTestId("status")!
+        var statusChoice = doc.GetElementByTestId("status")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(status.ToString(), statusChoice);
@@ -65,21 +65,17 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), status }
-            }
-        };
+            { nameof(StatusModel.Status), status }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         Assert.Equal(status, GetJourneyInstanceState(journeyInstance)!.Status);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -107,21 +103,17 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), status }
-            }
-        };
+            { nameof(StatusModel.Status), status }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         Assert.Equal(status, GetJourneyInstanceState(journeyInstance)!.EditStatusState!.Status);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/holds-from?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/holds-from?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -153,13 +145,10 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), newStatus }
-            }
-        };
+            { nameof(StatusModel.Status), newStatus }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -204,13 +193,10 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), status }
-            }
-        };
+            { nameof(StatusModel.Status), status }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -248,21 +234,17 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), RouteToProfessionalStatusStatus.Holds }
-            }
-        };
+            { nameof(StatusModel.Status), RouteToProfessionalStatusStatus.Holds }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         Assert.Equal(RouteToProfessionalStatusStatus.Holds, GetJourneyInstanceState(journeyInstance)!.Status);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -288,10 +270,7 @@ public class StatusTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/status?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

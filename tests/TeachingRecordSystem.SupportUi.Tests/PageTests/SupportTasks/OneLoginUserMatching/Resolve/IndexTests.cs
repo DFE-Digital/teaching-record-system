@@ -74,17 +74,15 @@ public class IndexTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingTe
         var returnUrl = "/support-tasks/active?keyword=test";
         var (_, firstStepUrl) = await StartJourneyAsync(returnUrl, isRecordMatchingOnlySupportTask);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, firstStepUrl)
-        {
-            Content = isRecordMatchingOnlySupportTask ? new FormUrlEncodedContentBuilder { { "cancel", "True" } } : new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = (isRecordMatchingOnlySupportTask
+            ? new FormSubmission(firstStepUrl) { { "cancel", "True" } }
+            : new FormSubmission(firstStepUrl) { { "action", "Cancel" } }).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, returnUrl);
     }
 
     [Theory]
@@ -95,27 +93,22 @@ public class IndexTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingTe
         // Arrange
         var (supportTask, firstStepUrl) = await StartJourneyAsync("https://evil.example.com/", isRecordMatchingOnlySupportTask);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, firstStepUrl)
-        {
-            Content = isRecordMatchingOnlySupportTask ? new FormUrlEncodedContentBuilder { { "cancel", "True" } } : new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = (isRecordMatchingOnlySupportTask
+            ? new FormSubmission(firstStepUrl) { { "cancel", "True" } }
+            : new FormSubmission(firstStepUrl) { { "action", "Cancel" } }).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(GetDefaultCompletionUrl(supportTask), response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, GetDefaultCompletionUrl(supportTask));
     }
 
     [Fact]
     public async Task Post_SupportTaskDoesNotExist_ReturnsNotFound()
     {
         // Arrange
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/one-login-user-matching/TRS-000/resolve")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/TRS-000/resolve").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -136,10 +129,7 @@ public class IndexTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingTe
             .Where(t => t.SupportTaskReference == supportTask.SupportTaskReference)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.Status, _ => SupportTaskStatus.Closed)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

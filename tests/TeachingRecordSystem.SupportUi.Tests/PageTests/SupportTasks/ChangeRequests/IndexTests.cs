@@ -21,9 +21,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Theory]
@@ -44,9 +44,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Theory]
@@ -71,8 +71,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
 
         var resultRow = GetResultRows(doc).FirstOrDefault();
         Assert.NotNull(resultRow);
@@ -84,7 +84,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         void AssertRowHasContent(string testId, string expectedText)
         {
             var column = resultRow.GetElementByTestId(testId);
-            Assert.NotNull(column);
             Assert.Equal(expectedText, column.TrimmedText());
         }
     }
@@ -122,9 +121,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Theory]
@@ -217,13 +216,13 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
     private static IElement[] GetResultRows(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")?
+            .FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr")
             .ToArray() ?? [];
 
     private static string[] GetTaskReferences(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")?
+            .FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr")
             .Attr("data-reference")
             .ToArray() ?? [];

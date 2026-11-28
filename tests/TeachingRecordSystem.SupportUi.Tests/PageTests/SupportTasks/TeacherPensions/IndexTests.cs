@@ -20,9 +20,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -43,8 +43,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("no-tasks-message"));
-        Assert.Null(doc.GetElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("no-results-message"));
 
         var resultRow = GetResultRows(doc).FirstOrDefault();
         Assert.NotNull(resultRow);
@@ -57,7 +57,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         void AssertRowHasContent(string testId, string expectedText)
         {
             var column = resultRow.GetElementByTestId(testId);
-            Assert.NotNull(column);
             Assert.Equal(expectedText, column.TrimmedText());
         }
     }
@@ -217,11 +216,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
     }
 
     private static string? GetNextPageLink(IHtmlDocument document) =>
-        document.QuerySelector(".govuk-pagination__next a")?.GetAttribute("href");
+        document.Pagination?.Next?.Href;
 
     private static IElement[] GetResultRows(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")!
+            .GetElementByTestId("results")
             .QuerySelectorAll("tbody > tr")
             .ToArray();
 

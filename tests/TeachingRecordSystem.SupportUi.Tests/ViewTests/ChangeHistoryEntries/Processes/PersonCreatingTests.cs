@@ -42,17 +42,14 @@ public class PersonCreatingTests(HostFixture hostFixture) : ChangeHistoryEntryTe
         AssertTitle(entry, "Record created manually");
 
         var name = entry.GetElementByTestId("name");
-        Assert.NotNull(name);
         Assert.Equal($"Record created for {person.FirstName} {person.MiddleName} {person.LastName}", name!.TrimmedText());
 
-        entry.AssertSummaryListRowValue("create-reason", "Reason", v =>
-            Assert.Equal(changeReason.Details, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("create-reason", "Additional information", v =>
-            Assert.Equal(changeReason.AdditionalInformation, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("create-reason", "Evidence", v =>
-            Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var createReasonSection = entry.GetElementByTestId("create-reason");
+        Assert.SummaryListHasRow(createReasonSection, "Reason", changeReason.Details);
+        Assert.SummaryListHasRow(createReasonSection, "Additional information", changeReason.AdditionalInformation);
+        Assert.SummaryListHasRow(createReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
 
-        Assert.Null(entry.GetElementByTestId("email-sent-message"));
+        Assert.Null(entry.FindElementByTestId("email-sent-message"));
     }
 
     [Fact]
@@ -79,7 +76,7 @@ public class PersonCreatingTests(HostFixture hostFixture) : ChangeHistoryEntryTe
         // Assert
         AssertTitle(entry, "Record created manually");
 
-        Assert.Null(entry.GetElementByTestId("create-reason"));
+        Assert.Null(entry.FindElementByTestId("create-reason"));
     }
 
     [Fact]
@@ -157,7 +154,6 @@ public class PersonCreatingTests(HostFixture hostFixture) : ChangeHistoryEntryTe
         AssertTitle(entry, "Record created");
 
         var emailSentMessage = entry.GetElementByTestId("email-sent-message");
-        Assert.NotNull(emailSentMessage);
         Assert.Equal("We\u2019ve sent them an email confirming their TRN.", emailSentMessage!.TrimmedText());
     }
 

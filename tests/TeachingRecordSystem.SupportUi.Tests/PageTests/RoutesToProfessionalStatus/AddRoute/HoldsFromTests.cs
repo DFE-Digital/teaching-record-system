@@ -33,15 +33,14 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var heading = doc.QuerySelector("h1.govuk-fieldset__heading");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("HoldsFrom").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -76,7 +75,8 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "HoldsFrom", "Enter the date they first held this professional status");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "HoldsFrom", "Enter the date they first held this professional status");
         }
     }
 
@@ -141,22 +141,18 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
                 Status = status
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "HoldsFrom.Day", $"{holdsFrom:%d}" },
-                { "HoldsFrom.Month", $"{holdsFrom:%M}" },
-                { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
-            }
-        };
+            { "HoldsFrom.Day", $"{holdsFrom:%d}" },
+            { "HoldsFrom.Month", $"{holdsFrom:%M}" },
+            { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/induction-exemption?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/induction-exemption?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(holdsFrom, GetJourneyInstanceState(journeyInstance)!.HoldsFrom);
     }
 
@@ -182,22 +178,18 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
                 Status = status
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "HoldsFrom.Day", $"{holdsFrom:%d}" },
-                { "HoldsFrom.Month", $"{holdsFrom:%M}" },
-                { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
-            }
-        };
+            { "HoldsFrom.Day", $"{holdsFrom:%d}" },
+            { "HoldsFrom.Month", $"{holdsFrom:%M}" },
+            { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(holdsFrom, GetJourneyInstanceState(journeyInstance)!.HoldsFrom);
     }
 
@@ -227,22 +219,18 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
 
         var checkAnswersUrl = GetCheckAnswersReturnUrl(journeyInstance, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/holds-from?personId={person.PersonId}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/holds-from?personId={person.PersonId}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "HoldsFrom.Day", $"{newHoldsFrom:%d}" },
-                { "HoldsFrom.Month", $"{newHoldsFrom:%M}" },
-                { "HoldsFrom.Year", $"{newHoldsFrom:yyyy}" }
-            }
-        };
+            { "HoldsFrom.Day", $"{newHoldsFrom:%d}" },
+            { "HoldsFrom.Month", $"{newHoldsFrom:%M}" },
+            { "HoldsFrom.Year", $"{newHoldsFrom:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(checkAnswersUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, checkAnswersUrl);
         Assert.Equal(newHoldsFrom, GetJourneyInstanceState(journeyInstance)!.HoldsFrom);
     }
 
@@ -273,7 +261,8 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "HoldsFrom", "Enter the date they first held this professional status");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "HoldsFrom", "Enter the date they first held this professional status");
     }
 
     [Fact]
@@ -298,21 +287,19 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
                 Status = status
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "HoldsFrom.Day", $"{holdsFrom:%d}" },
-                { "HoldsFrom.Month", $"{holdsFrom:%M}" },
-                { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
-            }
-        };
+            { "HoldsFrom.Day", $"{holdsFrom:%d}" },
+            { "HoldsFrom.Month", $"{holdsFrom:%M}" },
+            { "HoldsFrom.Year", $"{holdsFrom:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "HoldsFrom", "The date they first held this professional status must not be in the future");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "HoldsFrom", "The date they first held this professional status must not be in the future");
     }
 
     [Fact]
@@ -336,17 +323,13 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
                 Status = status
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/holds-from?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -371,10 +354,7 @@ public class HoldsFromTests(HostFixture hostFixture) : AddRouteTestBase(hostFixt
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Theory]

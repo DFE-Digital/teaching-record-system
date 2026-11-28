@@ -76,12 +76,12 @@ public class CheckAnswersTests(HostFixture hostFixture) : DetailsTestBase(hostFi
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(journeyInstance.State.Details, doc.GetSummaryListValueByKey("New details"));
-        Assert.Equal(alert.Details, doc.GetSummaryListValueByKey("Previous details"));
-        Assert.Equal(journeyInstance.State.ChangeReason!.Value.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        Assert.Equal(changeReasonOption == AlertChangeDetailsReasonOption.AnotherReason ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Reason details"));
-        Assert.Equal(provideAdditionalInformation == true ? journeyInstance.State.AdditionalInformation : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Additional information"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Evidence"));
+        Assert.SummaryListHasRow(doc, "New details", journeyInstance.State.Details);
+        Assert.SummaryListHasRow(doc, "Previous details", alert.Details);
+        Assert.SummaryListHasRow(doc, "Reason", journeyInstance.State.ChangeReason!.Value.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Reason details", changeReasonOption == AlertChangeDetailsReasonOption.AnotherReason ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Additional information", provideAdditionalInformation == true ? journeyInstance.State.AdditionalInformation : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Evidence", populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent);
     }
 
     [Theory]
@@ -157,8 +157,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : DetailsTestBase(hostFi
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Alert changed");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Alert changed");
 
         Events.AssertProcessesCreated(p =>
         {
@@ -182,10 +182,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DetailsTestBase(hostFi
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForAllStepsCompletedAsync(alert, populateOptional: true);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/details/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

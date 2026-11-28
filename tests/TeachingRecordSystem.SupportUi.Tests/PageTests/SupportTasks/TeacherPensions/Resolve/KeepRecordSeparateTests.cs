@@ -76,8 +76,7 @@ public class KeepRecordSeparateTests(HostFixture hostFixture) : ResolveTeacherPe
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(reason, journeyState!.KeepSeparateReason);
         Assert.Equal(additionalComments, journeyState!.Reason);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/confirm-keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/confirm-keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -132,8 +131,8 @@ public class KeepRecordSeparateTests(HostFixture hostFixture) : ResolveTeacherPe
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Null(journeyState!.KeepSeparateReason);
         Assert.Null(journeyState!.Reason);
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Reason", "Enter Reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Reason", "Enter Reason");
     }
 
     [Theory]
@@ -179,16 +178,11 @@ public class KeepRecordSeparateTests(HostFixture hostFixture) : ResolveTeacherPe
         };
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/keep-record-separate?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "action", "SaveAndComeBackLater" },
-                { "Reason", KeepingRecordSeparateReason.RecordDoesNotMatch.ToString() }
-            }
-        };
+            { "action", "SaveAndComeBackLater" },
+            { "Reason", KeepingRecordSeparateReason.RecordDoesNotMatch.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -270,20 +264,16 @@ public class KeepRecordSeparateTests(HostFixture hostFixture) : ResolveTeacherPe
         var cancelButton = doc.GetElementsByTagName("button").Single(b => b.TextContent.Trim() == "Cancel");
         Assert.Null(cancelButton.GetAttribute("formaction"));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, pageUrl)
+        var request = new FormSubmission(pageUrl)
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { cancelButton.GetAttribute("name")!, cancelButton.GetAttribute("value")! }
-            }
-        };
+            { cancelButton.GetAttribute("name")!, cancelButton.GetAttribute("value")! }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/teacher-pensions", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/teacher-pensions");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

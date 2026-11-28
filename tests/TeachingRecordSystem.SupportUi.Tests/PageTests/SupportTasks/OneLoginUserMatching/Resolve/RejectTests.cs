@@ -76,7 +76,8 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Reason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Reason", "Select a reason");
     }
 
     [Fact]
@@ -90,21 +91,17 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
             supportTask,
             s => s.Verified = false);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Reason", nameof(OneLoginIdVerificationRejectReason.AnotherReason) }
-            }
-        };
+            { "Reason", nameof(OneLoginIdVerificationRejectReason.AnotherReason) }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalDetails", "Enter additional detail");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalDetails", "Enter additional detail");
     }
 
     [Fact]
@@ -118,24 +115,16 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
             supportTask,
             s => s.Verified = false);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Reason", nameof(OneLoginIdVerificationRejectReason.ProofDoesNotMatchRequest) }
-            }
-        };
+            { "Reason", nameof(OneLoginIdVerificationRejectReason.ProofDoesNotMatchRequest) }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(OneLoginIdVerificationRejectReason.ProofDoesNotMatchRequest, journeyState!.RejectReason);
@@ -153,25 +142,17 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
             supportTask,
             s => s.Verified = false);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Reason", nameof(OneLoginIdVerificationRejectReason.AnotherReason) },
-                { "AdditionalDetails", additionalDetails }
-            }
-        };
+            { "Reason", nameof(OneLoginIdVerificationRejectReason.AnotherReason) },
+            { "AdditionalDetails", additionalDetails }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(OneLoginIdVerificationRejectReason.AnotherReason, journeyState!.RejectReason);
@@ -199,17 +180,12 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
             supportTask,
             s => s.Verified = false);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Action", "SaveAndComeBackLater" },
-                { "Reason", reason.ToString() },
-                { "AdditionalDetails", additionalDetails }
-            }
-        };
+            { "Action", "SaveAndComeBackLater" },
+            { "Reason", reason.ToString() },
+            { "AdditionalDetails", additionalDetails }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -270,24 +246,16 @@ public class RejectTests(HostFixture hostFixture) : ResolveOneLoginUserMatchingT
             supportTask,
             s => s.Verified = false);
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Action", "Cancel" }
-            }
-        };
+            { "Action", "Cancel" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            "/support-tasks/one-login-user-matching/id-verification",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/id-verification");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

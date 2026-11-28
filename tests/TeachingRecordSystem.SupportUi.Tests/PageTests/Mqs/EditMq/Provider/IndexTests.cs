@@ -78,13 +78,10 @@ public class IndexTests(HostFixture hostFixture) : EditMqProviderTestBase(hostFi
         var mqEstablishmentValue = "959"; // University of Leeds
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ProviderId", mqEstablishmentValue }
-            }
-        };
+            { "ProviderId", mqEstablishmentValue }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -101,16 +98,14 @@ public class IndexTests(HostFixture hostFixture) : EditMqProviderTestBase(hostFi
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ProviderId", "Select a training provider");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ProviderId", "Select a training provider");
     }
 
     [Fact]
@@ -128,20 +123,16 @@ public class IndexTests(HostFixture hostFixture) : EditMqProviderTestBase(hostFi
                 ProviderId = oldProvider.MandatoryQualificationProviderId
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ProviderId", newProvider.MandatoryQualificationProviderId }
-            }
-        };
+            { "ProviderId", newProvider.MandatoryQualificationProviderId }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualificationId}/provider/reason?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualificationId}/provider/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -157,10 +148,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqProviderTestBase(hostFi
             {
                 ProviderId = provider.MandatoryQualificationProviderId
             });
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/provider?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

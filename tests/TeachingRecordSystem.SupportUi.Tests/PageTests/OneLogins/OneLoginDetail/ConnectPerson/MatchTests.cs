@@ -59,18 +59,16 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginCard = doc.GetElementByTestId("one-login");
-        Assert.NotNull(oneLoginCard);
-        Assert.Equal("John Doe", oneLoginCard.GetSummaryListValueByKey("Name"));
-        Assert.Equal("test@example.com", oneLoginCard.GetSummaryListValueByKey("Email address"));
-        Assert.Equal("15 January 1990", oneLoginCard.GetSummaryListValueByKey("Date of birth"));
+        Assert.SummaryListHasRow(oneLoginCard, "Name", "John Doe");
+        Assert.SummaryListHasRow(oneLoginCard, "Email address", "test@example.com");
+        Assert.SummaryListHasRow(oneLoginCard, "Date of birth", "15 January 1990");
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
-        Assert.Equal("John Doe", recordCard.GetSummaryListValueByKey("Name"));
-        Assert.Equal("john.doe@example.com", recordCard.GetSummaryListValueByKey("Email address"));
-        Assert.Equal("15 January 1990", recordCard.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(person.Trn, recordCard.GetSummaryListValueByKey("TRN"));
-        Assert.Equal("AB123456C", recordCard.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(recordCard, "Name", "John Doe");
+        Assert.SummaryListHasRow(recordCard, "Email address", "john.doe@example.com");
+        Assert.SummaryListHasRow(recordCard, "Date of birth", "15 January 1990");
+        Assert.SummaryListHasRow(recordCard, "TRN", person.Trn);
+        Assert.SummaryListHasRow(recordCard, "National Insurance number", "AB123456C");
 
         var viewRecordLink = doc.QuerySelector("a[href*='/persons/']");
         Assert.NotNull(viewRecordLink);
@@ -118,9 +116,8 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginCard = doc.GetElementByTestId("one-login");
-        Assert.NotNull(oneLoginCard);
 
-        var listItems = oneLoginCard.GetSummaryListValueElementByKey("Name")?.QuerySelectorAll("li");
+        var listItems = oneLoginCard.FindSummaryListValueElementByKey("Name")?.QuerySelectorAll("li");
         Assert.NotNull(listItems);
         Assert.Equal(3, listItems.Length);
         Assert.Equal("John Smith", listItems[0].TextContent.Trim());
@@ -168,9 +165,8 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginCard = doc.GetElementByTestId("one-login");
-        Assert.NotNull(oneLoginCard);
 
-        var listItems = oneLoginCard.GetSummaryListValueElementByKey("Date of birth")?.QuerySelectorAll("li");
+        var listItems = oneLoginCard.FindSummaryListValueElementByKey("Date of birth")?.QuerySelectorAll("li");
         Assert.NotNull(listItems);
         Assert.Equal(3, listItems.Length);
         Assert.Equal("15 January 1990", listItems[0].TextContent.Trim());
@@ -206,10 +202,9 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginCard = doc.GetElementByTestId("one-login");
-        Assert.NotNull(oneLoginCard);
 
-        Assert.Equal(WebConstants.EmptyFallbackContent, oneLoginCard.GetSummaryListValueByKey("Name"));
-        Assert.Equal(WebConstants.EmptyFallbackContent, oneLoginCard.GetSummaryListValueByKey("Date of birth"));
+        Assert.SummaryListHasRow(oneLoginCard, "Name", WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(oneLoginCard, "Date of birth", WebConstants.EmptyFallbackContent);
     }
 
     [Fact]
@@ -245,7 +240,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowNotHighlighted(recordCard, "Name");
         AssertPersonRowNotHighlighted(recordCard, "Email address");
         AssertPersonRowNotHighlighted(recordCard, "Date of birth");
@@ -282,7 +276,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowIsHighlighted(recordCard, "Name");
     }
 
@@ -317,7 +310,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowIsHighlighted(recordCard, "Date of birth");
     }
 
@@ -352,7 +344,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowIsHighlighted(recordCard, "Email address");
     }
 
@@ -399,7 +390,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowNotHighlighted(recordCard, "Name");
     }
 
@@ -444,7 +434,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowIsHighlighted(recordCard, "Name");
     }
 
@@ -488,7 +477,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowNotHighlighted(recordCard, "Date of birth");
     }
 
@@ -532,7 +520,6 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
         var doc = await Assert.HtmlResponseAsync(response);
 
         var recordCard = doc.GetElementByTestId("record");
-        Assert.NotNull(recordCard);
         AssertPersonRowIsHighlighted(recordCard, "Date of birth");
     }
 
@@ -618,24 +605,20 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
                 PersonTrn = person.Trn
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
     private void AssertPersonRowIsHighlighted(IElement recordCard, string summaryListKey)
     {
-        var valueElement = recordCard.GetSummaryListValueElementByKey(summaryListKey);
+        var valueElement = recordCard.FindSummaryListValueElementByKey(summaryListKey);
         Assert.NotNull(valueElement);
         var highlightElements = valueElement.GetElementsByClassName("hods-highlight");
 
@@ -644,7 +627,7 @@ public class MatchTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
 
     private void AssertPersonRowNotHighlighted(IElement recordCard, string summaryListKey)
     {
-        var valueElement = recordCard.GetSummaryListValueElementByKey(summaryListKey);
+        var valueElement = recordCard.FindSummaryListValueElementByKey(summaryListKey);
         Assert.NotNull(valueElement);
         var highlightElements = valueElement.GetElementsByClassName("hods-highlight");
 

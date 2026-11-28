@@ -21,8 +21,8 @@ public class CompletedTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class CompletedTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
-        Assert.Null(doc.GetElementByTestId("results"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
     }
 
     [Fact]
@@ -70,14 +70,13 @@ public class CompletedTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var row = doc.GetElementByTestId($"task:{supportTask.SupportTaskReference}");
-        Assert.NotNull(row);
-        Assert.Equal("Alice The Apple", row.GetElementByTestId("subject")!.TrimmedText());
-        Assert.Equal(supportTask.SupportTaskReference, row.GetElementByTestId("task-reference")!.TrimmedText());
-        Assert.Equal(new DateTime(2025, 1, 25).ToString(WebConstants.DateDisplayFormat), row.GetElementByTestId("completed-on")!.TrimmedText());
-        Assert.Equal("Change name request", row.GetElementByTestId("task-type")!.TrimmedText());
-        Assert.Equal("Source App", row.GetElementByTestId("source")!.TrimmedText());
-        Assert.Equal("Approved", row.GetElementByTestId("outcome")!.TrimmedText());
-        Assert.Equal("Reviewer One", row.GetElementByTestId("completed-by")!.TrimmedText());
+        Assert.Equal("Alice The Apple", row.GetElementByTestId("subject").TrimmedText());
+        Assert.Equal(supportTask.SupportTaskReference, row.GetElementByTestId("task-reference").TrimmedText());
+        Assert.Equal(new DateTime(2025, 1, 25).ToString(WebConstants.DateDisplayFormat), row.GetElementByTestId("completed-on").TrimmedText());
+        Assert.Equal("Change name request", row.GetElementByTestId("task-type").TrimmedText());
+        Assert.Equal("Source App", row.GetElementByTestId("source").TrimmedText());
+        Assert.Equal("Approved", row.GetElementByTestId("outcome").TrimmedText());
+        Assert.Equal("Reviewer One", row.GetElementByTestId("completed-by").TrimmedText());
     }
 
     [Theory]
@@ -525,7 +524,7 @@ public class CompletedTests(HostFixture hostFixture) : TestBase(hostFixture)
 
     private static IElement[] GetResultRows(IHtmlDocument document) =>
         document
-            .GetElementByTestId("results")?
+            .FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr")
             .ToArray() ?? [];
 

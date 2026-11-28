@@ -61,9 +61,9 @@ public class AlertDetailsTests(HostFixture hostFixture) : TestBase(hostFixture),
         var h1 = doc.GetElementsByTagName("h1").Single();
         Assert.Equal(alert.AlertType!.Name, h1.TrimmedText());
 
-        Assert.Equal(alert.Details, doc.GetSummaryListValueByKey("Details"));
-        Assert.Equal(alert.StartDate?.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Start date"));
-        Assert.Equal(alert.EndDate?.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("End date"));
+        Assert.SummaryListHasRow(doc, "Details", alert.Details);
+        Assert.SummaryListHasRow(doc, "Start date", alert.StartDate?.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "End date", alert.EndDate?.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public class AlertDetailsTests(HostFixture hostFixture) : TestBase(hostFixture),
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Empty(doc.GetSummaryListActionsByKey("End date"));
+        Assert.Empty(doc.GetSummaryListRowByKey("End date").Actions);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class AlertDetailsTests(HostFixture hostFixture) : TestBase(hostFixture),
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotEmpty(doc.GetSummaryListActionsByKey("End date"));
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("End date").Actions);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class AlertDetailsTests(HostFixture hostFixture) : TestBase(hostFixture),
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Empty(doc.GetSummaryListActionsByKey("End date"));
+        Assert.Empty(doc.GetSummaryListRowByKey("End date").Actions);
     }
 
     [Fact]
@@ -209,6 +209,6 @@ public class AlertDetailsTests(HostFixture hostFixture) : TestBase(hostFixture),
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotEmpty(doc.GetSummaryListActionsByKey("End date"));
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("End date").Actions);
     }
 }

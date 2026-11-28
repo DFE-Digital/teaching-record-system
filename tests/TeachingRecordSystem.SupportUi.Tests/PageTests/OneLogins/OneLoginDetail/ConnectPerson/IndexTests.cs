@@ -69,19 +69,17 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", "" }
-            }
-        };
+            { "Trn", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Trn", "Enter a TRN");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Trn", "Enter a TRN");
     }
 
     [Fact]
@@ -94,19 +92,17 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", "ABC1234" }
-            }
-        };
+            { "Trn", "ABC1234" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Trn", "TRN must be a number");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Trn", "TRN must be a number");
     }
 
     [Fact]
@@ -119,19 +115,17 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", "12345" }
-            }
-        };
+            { "Trn", "12345" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Trn", "TRN must be 7 digits long");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Trn", "TRN must be 7 digits long");
     }
 
     [Fact]
@@ -145,19 +139,17 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", trn }
-            }
-        };
+            { "Trn", trn }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Trn", "The TRN you entered does not exist");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Trn", "The TRN you entered does not exist");
     }
 
     [Fact]
@@ -171,19 +163,17 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", person.Trn }
-            }
-        };
+            { "Trn", person.Trn }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Trn", "This GOV.UK One Login is already connected to this record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Trn", "This GOV.UK One Login is already connected to this record");
     }
 
     [Fact]
@@ -197,20 +187,16 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", person.Trn }
-            }
-        };
+            { "Trn", person.Trn }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(person.PersonId, journeyState!.PersonId);
@@ -229,20 +215,16 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Trn", person.Trn }
-            }
-        };
+            { "Trn", person.Trn }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}/connect-person/match?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         var journeyState = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(person.PersonId, journeyState!.PersonId);
@@ -259,17 +241,13 @@ public class IndexTests(HostFixture hostFixture) : ConnectPersonTestBase(hostFix
             oneLoginUser.Subject,
             new ConnectPersonState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/one-logins/{oneLoginUser.Subject}/connect-person?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLoginUser.Subject}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLoginUser.Subject}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

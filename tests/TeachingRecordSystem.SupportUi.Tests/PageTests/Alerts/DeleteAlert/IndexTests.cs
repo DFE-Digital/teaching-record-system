@@ -91,7 +91,6 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         AssertCheckedRadioOption("Evidence.UploadEvidence", bool.TrueString);
 
         var uploadedEvidenceLink = doc.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(uploadedEvidenceLink);
         Assert.Equal($"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} ({journeyInstance.State.Evidence.UploadedEvidenceFile!.FileSizeDescription})", uploadedEvidenceLink!.TrimmedText());
 
         void AssertCheckedRadioOption(string name, string expectedCheckedValue)
@@ -111,10 +110,7 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreateMinimumValidPostContent()
-        };
+        var request = CreateMinimumValidPostRequest($"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -146,16 +142,14 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(changeReason: null, provideAdditionalInformation: false, uploadEvidence: false)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}", changeReason: null, provideAdditionalInformation: false, uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "DeleteReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "DeleteReason", "Select a reason");
     }
 
     [Theory]
@@ -167,18 +161,14 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                uploadEvidence: false
-                )
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}", uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information");
     }
 
     [Theory]
@@ -190,19 +180,18 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: DeleteAlertReasonOption.AnotherReason,
-                deleteReasonDetail: null,
-                uploadEvidence: false)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: DeleteAlertReasonOption.AnotherReason,
+            deleteReasonDetail: null,
+            uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "DeleteReasonDetail", "Enter a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "DeleteReasonDetail", "Enter a reason");
     }
 
     [Theory]
@@ -214,19 +203,18 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                provideAdditionalInformation: false,
-                uploadEvidence: true,
-                evidenceFile: null)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}",
+            provideAdditionalInformation: false,
+            uploadEvidence: true,
+            evidenceFile: null);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Theory]
@@ -238,19 +226,18 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                provideAdditionalInformation: false,
-                uploadEvidence: true,
-                evidenceFile: (CreateEvidenceFileBinaryContent(), "invalidfile.cs"))
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}",
+            provideAdditionalInformation: false,
+            uploadEvidence: true,
+            evidenceFile: (CreateEvidenceFileBinaryContent(), "invalidfile.cs"));
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Theory]
@@ -266,15 +253,13 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var provideAdditionalInformation = true;
         var additionalInformation = "More details";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                deleteReason,
-                provideAdditionalInformation: provideAdditionalInformation,
-                additionalInformation: additionalInformation,
-                deleteReasonDetail: null,
-                uploadEvidence: false)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}",
+            deleteReason,
+            provideAdditionalInformation: provideAdditionalInformation,
+            additionalInformation: additionalInformation,
+            deleteReasonDetail: null,
+            uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -302,14 +287,12 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var provideAdditionalInformation = false;
         var evidenceFileName = "evidence.pdf";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                deleteReason,
-                provideAdditionalInformation: provideAdditionalInformation,
-                uploadEvidence: true,
-                evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFileName))
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}",
+            deleteReason,
+            provideAdditionalInformation: provideAdditionalInformation,
+            uploadEvidence: true,
+            evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFileName));
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -334,10 +317,7 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new MultipartFormDataContentBuilder { { "Cancel", bool.TrueString } }
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", bool.TrueString } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -379,12 +359,14 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static MultipartFormDataContentBuilder CreateMinimumValidPostContent() =>
-        CreatePostContent(
+    private static HttpRequestMessage CreateMinimumValidPostRequest(string url) =>
+        CreatePostRequest(
+            url,
             provideAdditionalInformation: false,
             uploadEvidence: false);
 
-    private static MultipartFormDataContentBuilder CreatePostContent(
+    private static HttpRequestMessage CreatePostRequest(
+        string url,
         DeleteAlertReasonOption? changeReason = null,
         bool? provideAdditionalInformation = null,
         string? additionalInformation = null,
@@ -392,14 +374,20 @@ public class IndexTests(HostFixture hostFixture) : DeleteAlertTestBase(hostFixtu
         bool? uploadEvidence = null,
         (HttpContent Content, string FileName)? evidenceFile = null)
     {
-        return new MultipartFormDataContentBuilder
+        var submission = new FormSubmission(url)
         {
             { "DeleteReason", changeReason },
             { "ProvideAdditionalInformation", provideAdditionalInformation },
             { "AdditionalInformation", additionalInformation },
             { "DeleteReasonDetail", deleteReasonDetail },
-            { "Evidence.UploadEvidence", uploadEvidence },
-            { "Evidence.EvidenceFile", evidenceFile }
+            { "Evidence.UploadEvidence", uploadEvidence }
         };
+
+        if (evidenceFile is { } file)
+        {
+            submission.AddFile("Evidence.EvidenceFile", file.Content, file.FileName);
+        }
+
+        return submission.ToRequest();
     }
 }

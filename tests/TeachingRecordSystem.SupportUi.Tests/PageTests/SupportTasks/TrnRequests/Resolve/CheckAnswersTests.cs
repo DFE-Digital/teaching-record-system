@@ -60,10 +60,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var allSummaryListRowValues = doc.GetElementsByClassName("govuk-summary-list__row")
-            .ToDictionary(
-                row => row.GetElementsByClassName("govuk-summary-list__key").Single().TrimmedText(),
-                row => row.GetElementsByClassName("govuk-summary-list__value").Single().TrimmedText());
+        var allSummaryListRowValues = doc.SummaryLists.SelectMany(l => l.Rows).ToDictionary(r => r.Key, r => r.Value);
 
         foreach (var kvp in allSummaryListRowValues)
         {
@@ -132,7 +129,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetSummaryListValueElementByKey("TRN"));
+        Assert.Null(doc.FindSummaryListValueElementByKey("TRN"));
     }
 
     [Fact]
@@ -172,7 +169,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetSummaryListValueElementByKey("Comments"));
+        Assert.Null(doc.FindSummaryListValueElementByKey("Comments"));
     }
 
     [Fact]
@@ -213,7 +210,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetSummaryListValueElementByKey("Comments"));
+        Assert.NotNull(doc.FindSummaryListValueElementByKey("Comments"));
     }
 
     [Fact]
@@ -254,7 +251,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetSummaryListValueElementByKey("TRN"));
+        Assert.NotNull(doc.FindSummaryListValueElementByKey("TRN"));
     }
 
     [Fact]
@@ -298,7 +295,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(comments, doc.GetSummaryListValueElementByKey("Comments")?.TrimmedText());
+        Assert.Equal(comments, doc.FindSummaryListValueElementByKey("Comments")?.TrimmedText());
     }
 
     [Fact]
@@ -340,11 +337,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(expectedBackLink, doc.GetElementsByClassName("govuk-back-link").Single().GetAttribute("href"));
-        Assert.Null(doc.GetElementByTestId("dob-change-link"));
-        Assert.Null(doc.GetElementByTestId("ni-change-link"));
-        Assert.Null(doc.GetElementByTestId("email-change-link"));
-        Assert.Null(doc.GetElementByTestId("gender-change-link"));
+        Assert.Equal(expectedBackLink, doc.BackLink?.Href);
+        Assert.Null(doc.FindElementByTestId("dob-change-link"));
+        Assert.Null(doc.FindElementByTestId("ni-change-link"));
+        Assert.Null(doc.FindElementByTestId("email-change-link"));
+        Assert.Null(doc.FindElementByTestId("gender-change-link"));
     }
 
     [Fact]
@@ -391,11 +388,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(expectedBackLink, doc.GetElementsByClassName("govuk-back-link").Single().GetAttribute("href"));
-        Assert.Equal(expectedChangeLink, doc.GetElementByTestId("email-change-link")?.GetAttribute("href"));
-        Assert.Equal(expectedChangeLink, doc.GetElementByTestId("ni-change-link")?.GetAttribute("href"));
-        Assert.Equal(expectedChangeLink, doc.GetElementByTestId("dob-change-link")?.GetAttribute("href"));
-        Assert.Equal(expectedChangeLink, doc.GetElementByTestId("gender-change-link")?.GetAttribute("href"));
+        Assert.Equal(expectedBackLink, doc.BackLink?.Href);
+        Assert.Equal(expectedChangeLink, doc.FindElementByTestId("email-change-link")?.GetAttribute("href"));
+        Assert.Equal(expectedChangeLink, doc.FindElementByTestId("ni-change-link")?.GetAttribute("href"));
+        Assert.Equal(expectedChangeLink, doc.FindElementByTestId("dob-change-link")?.GetAttribute("href"));
+        Assert.Equal(expectedChangeLink, doc.FindElementByTestId("gender-change-link")?.GetAttribute("href"));
     }
 
     [Fact]
@@ -472,10 +469,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            $"Record created for {requestData.FirstName} {requestData.MiddleName} {requestData.LastName}");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, $"Record created for {requestData.FirstName} {requestData.MiddleName} {requestData.LastName}");
         AssertBannerLinksToRecord(nextPageDoc, person.PersonId);
     }
 
@@ -548,10 +543,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            $"Records merged for {requestData.FirstName} {requestData.MiddleName} {requestData.LastName}");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, $"Records merged for {requestData.FirstName} {requestData.MiddleName} {requestData.LastName}");
         AssertBannerLinksToRecord(nextPageDoc, matchedPerson.PersonId);
     }
 
@@ -679,8 +672,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
 
     private static void AssertBannerLinksToRecord(IHtmlDocument doc, Guid expectedPersonId)
     {
-        var banner = doc.GetElementsByClassName("govuk-notification-banner").Single();
-        var viewRecordLink = banner.QuerySelector("a");
+        var viewRecordLink = Assert.Single(doc.NotificationBanners).Element.QuerySelector("a");
         Assert.NotNull(viewRecordLink);
         Assert.Contains(expectedPersonId.ToString(), viewRecordLink.GetAttribute("href"));
     }
@@ -857,19 +849,13 @@ public class CheckAnswersTests(HostFixture hostFixture) : ResolveApiTrnRequestTe
                 PersonAttributeSourcesSet = true
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/trn-requests", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/trn-requests");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

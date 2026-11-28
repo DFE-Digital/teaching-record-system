@@ -70,8 +70,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Theory]
@@ -132,18 +131,14 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == labelContent);
-        Assert.NotNull(label);
-        var value = label.NextElementSibling;
-        Assert.NotNull(value);
-        Assert.Equal(inductionStatus.GetTitle(), value.TrimmedText());
+        var row = Assert.SummaryListHasRow(doc, labelContent, inductionStatus.GetTitle());
         if (showChangeLink)
         {
-            Assert.NotNull(value.NextElementSibling!.GetElementsByTagName("a").First());
+            Assert.NotEmpty(row.Actions);
         }
         else
         {
-            Assert.Null(value.NextElementSibling);
+            Assert.Empty(row.Actions);
         }
     }
 
@@ -207,22 +202,19 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
 
         if (showStartDateRow)
         {
-            var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == labelContent);
-            Assert.NotNull(label.NextElementSibling);
-            var value = label.NextElementSibling;
-            Assert.Equal(startDate?.ToString(WebConstants.DateDisplayFormat), value!.TrimmedText());
+            var row = Assert.SummaryListHasRow(doc, labelContent, startDate?.ToString(WebConstants.DateDisplayFormat));
             if (showChangeLink)
             {
-                Assert.NotNull(value.NextElementSibling!.GetElementsByTagName("a").First());
+                Assert.NotEmpty(row.Actions);
             }
             else
             {
-                Assert.Null(value.NextElementSibling);
+                Assert.Empty(row.Actions);
             }
         }
         else
         {
-            Assert.DoesNotContain(doc.QuerySelectorAll(".govuk-summary-list__key"), e => e.TrimmedText() == labelContent);
+            Assert.Null(doc.FindSummaryListRowByKey(labelContent));
         }
     }
 
@@ -285,14 +277,11 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         var doc = await Assert.HtmlResponseAsync(response);
         if (ShowsCompletedDate)
         {
-            var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == labelContent);
-            Assert.NotNull(label);
-            var value = label.NextElementSibling;
-            Assert.Equal(completedDate?.ToString(WebConstants.DateDisplayFormat), value!.TrimmedText());
+            Assert.SummaryListHasRow(doc, labelContent, completedDate?.ToString(WebConstants.DateDisplayFormat));
         }
         else
         {
-            Assert.DoesNotContain(doc.QuerySelectorAll(".govuk-summary-list__key"), e => e.TrimmedText() == labelContent);
+            Assert.Null(doc.FindSummaryListRowByKey(labelContent));
         }
     }
 
@@ -365,15 +354,13 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         var doc = await Assert.HtmlResponseAsync(response);
         if (ShowsExemptionReason)
         {
-            var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == labelContent);
-            Assert.NotNull(label);
-            var reasons = label.NextElementSibling!.QuerySelectorAll("li").Select(d => d.TrimmedText());
+            var reasons = doc.GetSummaryListRowByKey(labelContent).ValueLines;
             Assert.NotEmpty(reasons);
             Assert.Equal(expectedReasons, reasons);
         }
         else
         {
-            Assert.DoesNotContain(doc.QuerySelectorAll(".govuk-summary-list__key"), e => e.TrimmedText() == labelContent);
+            Assert.Null(doc.FindSummaryListRowByKey(labelContent));
         }
     }
 
@@ -409,10 +396,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         // Act
         // Cancelling is a field on the form rather than a handler of its own: a distinct URL
         // would be an invalid step for the journey.
-        var redirectRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var redirectRequest = new FormSubmission($"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
         var redirectResponse = await HttpClient.SendAsync(redirectRequest);
 
         // Assert
@@ -458,25 +442,13 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Reason for changing induction details");
-        Assert.NotNull(label);
-        var value = label.NextElementSibling;
-        Assert.Equal(PersonInductionChangeReason.AnotherReason.GetDisplayName(), value!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Reason for changing induction details", PersonInductionChangeReason.AnotherReason.GetDisplayName());
 
-        var labelDetails = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Reason details");
-        Assert.NotNull(labelDetails);
-        var valueDetails = labelDetails.NextElementSibling;
-        Assert.Equal(ChangeReasonDetails, valueDetails!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Reason details", ChangeReasonDetails);
 
-        var reasonDetailsElement = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Additional information");
-        Assert.NotNull(reasonDetailsElement);
-        var reasonDetails = reasonDetailsElement.NextElementSibling;
-        Assert.Equal(AdditionalInformation, reasonDetails!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Additional information", AdditionalInformation);
 
-        var labelFileUpload = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Evidence");
-        Assert.NotNull(labelFileUpload);
-        var valueFileUpload = labelFileUpload.NextElementSibling;
-        Assert.Equal("Not provided", valueFileUpload!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Evidence", "Not provided");
     }
 
     [Fact]
@@ -613,8 +585,8 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Induction details have been updated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Induction details have been updated");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -690,11 +662,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Reason");
-        Assert.NotNull(label);
-
-        var valueDetails = label.NextElementSibling;
-        Assert.Equal(reason.GetDisplayName(), valueDetails!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Reason", reason.GetDisplayName());
     }
 
     [Theory]
@@ -736,11 +704,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Additional information");
-        Assert.NotNull(label);
-
-        var valueDetails = label.NextElementSibling;
-        Assert.Equal(expectedDetails, valueDetails!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Additional information", expectedDetails);
     }
 
     [Theory]
@@ -783,11 +747,7 @@ public class CheckYourAnswersTests(HostFixture hostFixture) : EditInductionTestB
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var label = doc.QuerySelectorAll(".govuk-summary-list__key").Single(e => e.TrimmedText() == "Evidence");
-        Assert.NotNull(label);
-
-        var valueDetails = label.NextElementSibling;
-        Assert.Equal(expectedString, valueDetails!.TrimmedText());
+        Assert.SummaryListHasRow(doc, "Evidence", expectedString);
     }
 
 }

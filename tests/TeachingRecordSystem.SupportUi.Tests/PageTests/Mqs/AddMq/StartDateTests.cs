@@ -71,15 +71,12 @@ public class StartDateTests(HostFixture hostFixture) : AddMqTestBase(hostFixture
 
         var journeyInstance = await CreateJourneyInstanceAsync(personId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/start-date?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/start-date?personId={personId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "StartDate.Day", $"{startDate:%d}" },
-                { "StartDate.Month", $"{startDate:%M}" },
-                { "StartDate.Year", $"{startDate:yyyy}" }
-            }
-        };
+            { "StartDate.Day", $"{startDate:%d}" },
+            { "StartDate.Month", $"{startDate:%M}" },
+            { "StartDate.Year", $"{startDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -96,16 +93,14 @@ public class StartDateTests(HostFixture hostFixture) : AddMqTestBase(hostFixture
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Enter a start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Enter a start date");
     }
 
     [Theory]
@@ -120,21 +115,19 @@ public class StartDateTests(HostFixture hostFixture) : AddMqTestBase(hostFixture
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, state => state.EndDate = endDate);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "StartDate.Day", $"{startDate:%d}" },
-                { "StartDate.Month", $"{startDate:%M}" },
-                { "StartDate.Year", $"{startDate:yyyy}" }
-            }
-        };
+            { "StartDate.Day", $"{startDate:%d}" },
+            { "StartDate.Month", $"{startDate:%M}" },
+            { "StartDate.Year", $"{startDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Start date must be after end date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Start date must be after end date");
     }
 
     [Fact]
@@ -146,22 +139,18 @@ public class StartDateTests(HostFixture hostFixture) : AddMqTestBase(hostFixture
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "StartDate.Day", $"{startDate:%d}" },
-                { "StartDate.Month", $"{startDate:%M}" },
-                { "StartDate.Year", $"{startDate:yyyy}" }
-            }
-        };
+            { "StartDate.Day", $"{startDate:%d}" },
+            { "StartDate.Month", $"{startDate:%M}" },
+            { "StartDate.Year", $"{startDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Theory]
@@ -195,17 +184,13 @@ public class StartDateTests(HostFixture hostFixture) : AddMqTestBase(hostFixture
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/add/start-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

@@ -33,15 +33,14 @@ public partial class SubjectSpecialismsTests(HostFixture hostFixture) : AddRoute
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var doc = await ReadContentAsync(response);
 
-        var heading = doc.QuerySelector("label.govuk-label--l");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("SubjectId1").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -76,7 +75,7 @@ public partial class SubjectSpecialismsTests(HostFixture hostFixture) : AddRoute
         else
         {
             var doc = await ReadContentAsync(response);
-            Assert.HtmlDocumentHasError(doc, "SubjectId1", "Enter a subject");
+            Assert.FieldHasError(doc, "SubjectId1", "Enter a subject");
         }
     }
 
@@ -141,22 +140,18 @@ public partial class SubjectSpecialismsTests(HostFixture hostFixture) : AddRoute
             addRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "SubjectId1", subjects[0].TrainingSubjectId},
-                { "SubjectId2", subjects[1].TrainingSubjectId },
-                { "SubjectId3", subjects[2].TrainingSubjectId }
-            }
-        };
+            { "SubjectId1", subjects[0].TrainingSubjectId},
+            { "SubjectId2", subjects[1].TrainingSubjectId },
+            { "SubjectId3", subjects[2].TrainingSubjectId }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
         Assert.Equal(subjects.Select(s => s.TrainingSubjectId), GetJourneyInstanceState(journeyInstance)!.TrainingSubjectIds);
     }
 
@@ -192,8 +187,7 @@ public partial class SubjectSpecialismsTests(HostFixture hostFixture) : AddRoute
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/reason?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -219,17 +213,13 @@ public partial class SubjectSpecialismsTests(HostFixture hostFixture) : AddRoute
             addRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 

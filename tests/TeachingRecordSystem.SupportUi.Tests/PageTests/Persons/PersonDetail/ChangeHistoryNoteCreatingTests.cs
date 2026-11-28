@@ -34,19 +34,14 @@ public partial class ChangeHistoryTests
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var entry = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(entry);
 
         var title = entry.QuerySelector(".moj-timeline__title")?.TextContent;
         Assert.Equal("Notes added", title);
 
-        var details = entry.QuerySelector("[data-testid='note-content']");
-        Assert.NotNull(details);
-
-        var detailsSummary = details.QuerySelector(".govuk-details__summary-text")?.TextContent?.Trim();
-        Assert.Equal("Note", detailsSummary);
-
-        var detailsText = details.QuerySelector(".govuk-details__text")?.TextContent?.Trim();
-        Assert.Equal(noteContent, detailsText);
+        var details = Assert.Single(entry.GetElementByTestId("note-content").AllDetails);
+        Assert.Equal("Note", details.Summary);
+        Assert.Equal(noteContent, details.Text);
     }
 }

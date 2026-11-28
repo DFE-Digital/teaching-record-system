@@ -114,62 +114,64 @@ public class ChangeLogMergeProcessTests(HostFixture hostFixture) : TestBase(host
             _createdByUser!.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
+        var detailsSection = item.GetElementByTestId("details");
+        var previousDetailsSection = item.GetElementByTestId("previous-details");
 
         if (changes.HasAnyFlag(PersonDetailsUpdatedEventChanges.NameChange))
         {
-            item.AssertSummaryListRowValue("details", "Name", v => Assert.Equal($"{newFirstName} {newMiddleName} {newLastName}", v.TrimmedText()));
-            item.AssertSummaryListRowValue("previous-details", "Name", v => Assert.Equal($"{_oldFirstName} {_oldMiddleName} {_oldLastName}", v.TrimmedText()));
+            Assert.SummaryListHasRow(detailsSection, "Name", $"{newFirstName} {newMiddleName} {newLastName}");
+            Assert.SummaryListHasRow(previousDetailsSection, "Name", $"{_oldFirstName} {_oldMiddleName} {_oldLastName}");
         }
         else
         {
-            item.AssertSummaryListRowDoesNotExist("details", "Name");
-            item.AssertSummaryListRowDoesNotExist("previous-details", "Name");
+            Assert.Null(detailsSection.FindSummaryListRowByKey("Name"));
+            Assert.Null(previousDetailsSection.FindSummaryListRowByKey("Name"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.DateOfBirth))
         {
-            item.AssertSummaryListRowValue("details", "Date of birth", v => Assert.Equal(newDob.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
-            item.AssertSummaryListRowValue("previous-details", "Date of birth", v => Assert.Equal(_oldDob.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+            Assert.SummaryListHasRow(detailsSection, "Date of birth", newDob.ToString(WebConstants.DateDisplayFormat));
+            Assert.SummaryListHasRow(previousDetailsSection, "Date of birth", _oldDob.ToString(WebConstants.DateDisplayFormat));
         }
         else
         {
-            item.AssertSummaryListRowDoesNotExist("details", "Date of birth");
-            item.AssertSummaryListRowDoesNotExist("previous-details", "Date of birth");
+            Assert.Null(detailsSection.FindSummaryListRowByKey("Date of birth"));
+            Assert.Null(previousDetailsSection.FindSummaryListRowByKey("Date of birth"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.EmailAddress))
         {
-            item.AssertSummaryListRowValue("details", "Email address", v => Assert.Equal(newEmail ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
-            item.AssertSummaryListRowValue("previous-details", "Email address", v => Assert.Equal(oldEmail ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
+            Assert.SummaryListHasRowOrFallback(detailsSection, "Email address", newEmail);
+            Assert.SummaryListHasRowOrFallback(previousDetailsSection, "Email address", oldEmail);
         }
         else
         {
-            item.AssertSummaryListRowDoesNotExist("details", "Email address");
-            item.AssertSummaryListRowDoesNotExist("previous-details", "Email address");
+            Assert.Null(detailsSection.FindSummaryListRowByKey("Email address"));
+            Assert.Null(previousDetailsSection.FindSummaryListRowByKey("Email address"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.NationalInsuranceNumber))
         {
-            item.AssertSummaryListRowValue("details", "National Insurance number", v => Assert.Equal(newNino ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
-            item.AssertSummaryListRowValue("previous-details", "National Insurance number", v => Assert.Equal(oldNino ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
+            Assert.SummaryListHasRowOrFallback(detailsSection, "National Insurance number", newNino);
+            Assert.SummaryListHasRowOrFallback(previousDetailsSection, "National Insurance number", oldNino);
         }
         else
         {
-            item.AssertSummaryListRowDoesNotExist("details", "National Insurance number");
-            item.AssertSummaryListRowDoesNotExist("previous-details", "National Insurance number");
+            Assert.Null(detailsSection.FindSummaryListRowByKey("National Insurance number"));
+            Assert.Null(previousDetailsSection.FindSummaryListRowByKey("National Insurance number"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.Gender))
         {
-            item.AssertSummaryListRowValue("details", "Gender", v => Assert.Equal(newGender?.GetDisplayName() ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
-            item.AssertSummaryListRowValue("previous-details", "Gender", v => Assert.Equal(oldGender?.GetDisplayName() ?? WebConstants.EmptyFallbackContent, v.TrimmedText()));
+            Assert.SummaryListHasRowOrFallback(detailsSection, "Gender", newGender?.GetDisplayName());
+            Assert.SummaryListHasRowOrFallback(previousDetailsSection, "Gender", oldGender?.GetDisplayName());
         }
         else
         {
-            item.AssertSummaryListRowDoesNotExist("details", "Gender");
-            item.AssertSummaryListRowDoesNotExist("previous-details", "Gender");
+            Assert.Null(detailsSection.FindSummaryListRowByKey("Gender"));
+            Assert.Null(previousDetailsSection.FindSummaryListRowByKey("Gender"));
         }
     }
 
@@ -190,10 +192,11 @@ public class ChangeLogMergeProcessTests(HostFixture hostFixture) : TestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        item.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(comments, v.TrimmedText()));
-        item.AssertSummaryListRowValue("change-reason", "Evidence", v => Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var changeReasonSection = item.GetElementByTestId("change-reason");
+        Assert.SummaryListHasRow(changeReasonSection, "Reason", comments);
+        Assert.SummaryListHasRow(changeReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
     }
 
     [Fact]
@@ -219,14 +222,14 @@ public class ChangeLogMergeProcessTests(HostFixture hostFixture) : TestBase(host
             _createdByUser!.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
 
         // The attribute changes belong to the retained record, so they aren't shown here.
-        Assert.Null(item.GetElementByTestId("details"));
-        Assert.Null(item.GetElementByTestId("previous-details"));
+        Assert.Null(item.FindElementByTestId("details"));
+        Assert.Null(item.FindElementByTestId("previous-details"));
 
-        item.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(comments, v.TrimmedText()));
+        Assert.SummaryListHasRow(item.GetElementByTestId("change-reason"), "Reason", comments);
     }
 
     [Theory]
@@ -247,9 +250,9 @@ public class ChangeLogMergeProcessTests(HostFixture hostFixture) : TestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Null(item.GetElementByTestId("change-reason"));
+        Assert.Null(item.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -275,10 +278,10 @@ public class ChangeLogMergeProcessTests(HostFixture hostFixture) : TestBase(host
             _createdByUser!.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Null(item.GetElementByTestId("details"));
-        Assert.Null(item.GetElementByTestId("previous-details"));
+        Assert.Null(item.FindElementByTestId("details"));
+        Assert.Null(item.FindElementByTestId("previous-details"));
     }
 
     private Task<Process> CreateProcessAsync(

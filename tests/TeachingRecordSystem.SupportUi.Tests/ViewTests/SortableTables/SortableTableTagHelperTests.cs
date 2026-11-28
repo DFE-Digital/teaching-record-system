@@ -44,7 +44,7 @@ public class SortableTableTagHelperTests(HostFixture hostFixture) : TestBase(hos
     private static async Task<IElement> GetSortableHeaderAsync(HttpResponseMessage response)
     {
         response.EnsureSuccessStatusCode();
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         return doc.QuerySelector("th[aria-sort]") ?? throw new InvalidOperationException("Sortable column header not found.");
     }
 }

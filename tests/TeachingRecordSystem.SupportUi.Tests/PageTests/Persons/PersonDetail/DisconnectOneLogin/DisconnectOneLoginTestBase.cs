@@ -38,14 +38,12 @@ public abstract class DisconnectOneLoginTestBase(HostFixture hostFixture) : Test
     protected async Task<HttpResponseMessage> PostCancelAsync(string pageUrl)
     {
         var doc = await Assert.HtmlResponseAsync(await HttpClient.GetAsync(pageUrl));
-        var cancelButton = doc.GetElementByTestId("cancel-button")!;
+        var cancelButton = doc.GetElementByTestId("cancel-button");
         Assert.Null(cancelButton.GetAttribute("formaction"));
 
-        return await HttpClient.PostAsync(
-            pageUrl,
-            new FormUrlEncodedContentBuilder
-            {
-                { cancelButton.GetAttribute("name")!, cancelButton.GetAttribute("value")! }
-            });
+        return await HttpClient.SubmitAsync(new FormSubmission(pageUrl)
+        {
+            { cancelButton.GetAttribute("name")!, cancelButton.GetAttribute("value")! }
+        });
     }
 }
