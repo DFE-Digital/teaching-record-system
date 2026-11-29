@@ -37,14 +37,14 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddMqProviderPageAsync();
 
-        await page.FillAsync($"label:text-is('Enter a training provider')", mqEstablishment.Name);
+        await page.GetByLabel("Enter a training provider", new() { Exact = true }).FillAsync(mqEstablishment.Name);
 
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqSpecialismPageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(specialism.Name)}");
+        await page.ClickRadioByLabelAsync(specialism.Name);
 
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -56,7 +56,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddMqStatusPageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(result.ToString())}");
+        await page.ClickRadioByLabelAsync(result.ToString());
 
         await page.GetFieldByName<DateInputLocator>("EndDate").FillAsync(endDate);
 
@@ -64,7 +64,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddMqReasonPageAsync();
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(reasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -111,13 +111,13 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditMqProviderPageAsync(qualificationId);
 
-        await page.FillAsync($"label:text-is('Training provider')", newMqEstablishment.Name);
+        await page.GetByLabel("Training provider", new() { Exact = true }).FillAsync(newMqEstablishment.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqProviderReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
         await page.GetButtonByText("Continue").ClickAsync();
@@ -138,7 +138,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
         var newSpecialism = MandatoryQualificationSpecialism.Visual;
         var changeReason = MqChangeSpecialismReasonOption.ChangeOfSpecialism;
         var changeReasonDetail = "My change reason detail";
-        var person = await TestData.CreatePersonAsync(b => b.WithMandatoryQualification());
+        var person = await TestData.CreatePersonAsync(b => b.WithMandatoryQualification(q => q.WithSpecialism(oldSpecialism)));
         var personId = person.PersonId;
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
 
@@ -153,15 +153,15 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditMqSpecialismPageAsync(qualificationId);
 
-        await page.IsCheckedAsync($"label{TextIsSelector(oldSpecialism.GetTitle())}");
+        await Expect(page.GetByLabel(oldSpecialism.GetTitle(), new() { Exact = true })).ToBeCheckedAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(newSpecialism.GetTitle())}");
+        await page.ClickRadioByLabelAsync(newSpecialism.GetTitle());
 
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqSpecialismReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
         await page.GetButtonByText("Continue").ClickAsync();
@@ -203,7 +203,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditMqStartDateReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
         await page.GetButtonByText("Continue").ClickAsync();
@@ -277,9 +277,9 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         if (isStatusChange)
         {
-            await page.IsCheckedAsync($"label{TextIsSelector(oldStatus.GetTitle())}");
+            await Expect(page.GetByLabel(oldStatus.GetTitle(), new() { Exact = true })).ToBeCheckedAsync();
 
-            await page.CheckAsync($"label{TextIsSelector(newStatus.GetTitle())}");
+            await page.ClickRadioByLabelAsync(newStatus.GetTitle());
         }
 
         if (isEndDateChange)
@@ -291,7 +291,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditMqStatusReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason)}");
+        await page.ClickRadioByLabelAsync(changeReason);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
         await page.GetButtonByText("Continue").ClickAsync();
@@ -325,7 +325,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnDeleteMqPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(deletionReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(deletionReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, deletionReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
         await page.GetButtonByText("Continue").ClickAsync();

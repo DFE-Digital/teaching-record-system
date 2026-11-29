@@ -20,7 +20,7 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnAddApplicationUserPageAsync();
 
-        await page.FillAsync("text=Name", applicationUserName);
+        await page.FillFieldByLabelAsync("Name", applicationUserName);
 
         await page.GetButtonByText("Save").ClickAsync();
 
@@ -62,20 +62,20 @@ public class ApplicationUserTests(HostFixture hostFixture) : TestBase(hostFixtur
 
         await page.AssertOnEditApplicationUserPageAsync(applicationUserId);
 
-        await page.FillAsync("text=Name", newApplicationUserName);
-        await page.SetCheckedAsync($"label{TextIsSelector(ApiRoles.GetPerson)}", true);
-        await page.SetCheckedAsync($"label{TextIsSelector(ApiRoles.UpdatePerson)}", true);
-        await page.SetCheckedAsync($"label:text-is('OIDC client')", true);
-        await page.FillAsync("text=Client ID", newClientId);
-        await page.FillAsync("text=Client secret", newClientSecret);
-        await page.FillAsync("text=Redirect URIs", newRedirectUris);
-        await page.FillAsync("text=Post logout redirect URIs", newPostLogoutRedirectUris);
-        await page.FillAsync("text=Authentication scheme name", newAuthenticationSchemeName);
-        await page.FillAsync("text=One Login client ID", newOneLoginClientId);
+        await page.FillFieldByLabelAsync("Name", newApplicationUserName);
+        await page.GetByLabel(ApiRoles.GetPerson, new() { Exact = true }).CheckAsync();
+        await page.GetByLabel(ApiRoles.UpdatePerson, new() { Exact = true }).CheckAsync();
+        await page.GetByLabel("OIDC client", new() { Exact = true }).CheckAsync();
+        await page.FillFieldByLabelAsync("Client ID", newClientId);
+        await page.FillFieldByLabelAsync("Client secret", newClientSecret);
+        await page.FillFieldByLabelAsync("Redirect URIs", newRedirectUris);
+        await page.FillFieldByLabelAsync("Post logout redirect URIs", newPostLogoutRedirectUris);
+        await page.FillFieldByLabelAsync("Authentication scheme name", newAuthenticationSchemeName);
+        await page.FillFieldByLabelAsync("One Login client ID", newOneLoginClientId);
         await page.GetFieldByName<RadiosLocator>("UseSharedOneLoginSigningKeys").GetItemByValue("False").Input.CheckAsync();
-        await page.FillAsync("text=One Login private key", newOneLoginPrivateKeyPem);
-        await page.FillAsync("text=One Login redirect URI path", newOneLoginRedirectUri);
-        await page.FillAsync("text=One Login post logout redirect URI path", newOneLoginPostLogoutRedirectUri);
+        await page.FillFieldByLabelAsync("One Login private key", newOneLoginPrivateKeyPem);
+        await page.FillFieldByLabelAsync("One Login redirect URI path", newOneLoginRedirectUri);
+        await page.FillFieldByLabelAsync("One Login post logout redirect URI path", newOneLoginPostLogoutRedirectUri);
         await page.GetFieldByName<RadiosLocator>("RecordMatchingPolicy").GetItemByValue("Deferred").Input.CheckAsync();
 
         await page.GetButtonByText("Save changes").ClickAsync();

@@ -26,7 +26,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify");
 
         await page.ClickRadioByLabelAsync("Yes, verify and find a matching record (if applicable)");
@@ -53,7 +53,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify");
 
         await page.ClickRadioByLabelAsync("Yes, verify and find a matching record (if applicable)");
@@ -92,7 +92,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify");
 
         await page.ClickRadioByLabelAsync("Yes, verify and find a matching record (if applicable)");
@@ -118,7 +118,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
 
         await page.ClickRadioByLabelAsync("No, reject this request");
         await page.GetButtonByText("Continue").ClickAsync();
@@ -160,7 +160,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify");
 
         await page.ClickRadioByLabelAsync("Yes, verify and find a matching record (if applicable)");
@@ -176,7 +176,7 @@ public class OneLoginUserIdVerificationTests(HostFixture hostFixture) : TestBase
         // Navigate back to the list and re-start the journey to check the saved values were persisted
         await page.GotoAsync("/support-tasks/one-login-user-matching/id-verification");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/verify");
 
         await page.GetButtonByText("Continue").ClickAsync();

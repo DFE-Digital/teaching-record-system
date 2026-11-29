@@ -36,7 +36,7 @@ public class OidcTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(expectedVerifiedName, JsonSerializer.Deserialize<string[]>(claims.GetValueOrDefault("verified_name") ?? "[]"));
         Assert.Equal(expectedVerifiedDateOfBirth, DateOnly.Parse(claims.GetValueOrDefault("verified_date_of_birth") ?? "0001-01-01"));
 
-        await page.ClickAsync("text=Sign out");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Sign out", Exact = true }).ClickAsync();
         await page.WaitForUrlPathAsync("/oidc-test");
     }
 
@@ -62,11 +62,11 @@ public class OidcTests(HostFixture hostFixture) : TestBase(hostFixture)
         var initialAccessToken = await page.GetByLabel("Access token").InputValueAsync();
         var initialRefreshToken = await page.GetByLabel("Refresh token").InputValueAsync();
 
-        await page.ClickAsync("a:text-is('Test refresh token')");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Test refresh token", Exact = true }).ClickAsync();
         await page.WaitForUrlPathAsync("/oidc-test/refresh-token");
 
         await page.GetButtonByText("Exchange refresh token for new access token").ClickAsync();
-        await page.WaitForSelectorAsync("input#OldAccessToken[value]:not([value=''])", new() { Timeout = 10000 });
+        await Expect(page.GetByLabel("Old access token")).Not.ToHaveValueAsync("", new() { Timeout = 10000 });
 
         await Expect(page.GetByLabel("Old access token")).ToHaveValueAsync(initialAccessToken);
         await Expect(page.GetByLabel("Old refresh token")).ToHaveValueAsync(initialRefreshToken);

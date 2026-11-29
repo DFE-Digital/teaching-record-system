@@ -41,7 +41,7 @@ public static class PageExtensions
         }
         if (expectedMessage != null)
         {
-            await Expect(page.NotificationBanner.Locator.Locator("p").GetByText(expectedMessage, new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(page.NotificationBanner.Content.GetByText(expectedMessage, new() { Exact = true })).ToBeVisibleAsync();
         }
     }
 
@@ -61,13 +61,16 @@ public static class PageExtensions
 
 
     // Fields rendered as a <select> and enhanced by accessible-autocomplete (initialised on
-    // window.onload) are replaced with an <input> carrying the same id, with the now-hidden
-    // <select> renamed to "{id}-select". Filling the visible input and then confirming the
-    // highlighted suggestion mirrors the user interaction that commits a value to the hidden
-    // select before Continue is clicked.
-    public static async Task FillAutocompleteAsync(this IPage page, string id, string name)
+    // window.onload) are replaced with a combobox that takes the select's label, and the select is
+    // hidden. Filling the combobox and then confirming the highlighted suggestion mirrors the user
+    // interaction that commits a value to the hidden select before Continue is clicked. The label
+    // may end " (optional)", depending on the journey.
+    public static async Task FillAutocompleteAsync(this IPage page, string label, string name)
     {
-        var input = page.Locator($"input#{id}");
+        // The autocomplete adds its listbox, hidden until there are suggestions, when it replaces the select
+        await page.GetByRole(AriaRole.Listbox, new() { IncludeHidden = true }).First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+
+        var input = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new Regex($@"^{Regex.Escape(label)}( \(optional\))?$") });
         await input.FillAsync(name);
 
         if (name.Length == 0)
@@ -75,7 +78,7 @@ public static class PageExtensions
             return;
         }
 
-        await page.Locator(".autocomplete__menu--visible").WaitForAsync();
+        await page.GetByRole(AriaRole.Listbox).WaitForAsync();
         await input.PressAsync("Enter");
     }
 
@@ -89,7 +92,7 @@ public static class PageExtensions
         page.GetByLabel(labelText, new() { Exact = exact }).CheckAsync();
 
     public static Task AssertBannerLinksToPersonRecord(this IPage page) =>
-        Expect(page.NotificationBanner.Content.Locator("a")).ToHaveAttributeAsync(
+        Expect(page.NotificationBanner.Content.GetByRole(AriaRole.Link)).ToHaveAttributeAsync(
             "href",
             new Regex("persons/(.+/)?[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/*$"));
 

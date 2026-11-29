@@ -99,12 +99,12 @@ public partial class SignInTests
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("label:text-is('No')");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("No").Input.CheckAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn-deferred");
@@ -148,12 +148,12 @@ public partial class SignInTests
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -168,13 +168,13 @@ public partial class SignInTests
             .First();
 
         await page.WaitForUrlPathAsync("/qts-status");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have qualified teacher status (QTS)", "Yes");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-details");
         await page.FillFieldByNameAsync("YearQtsReceived", TimeProvider.UtcNow.Year.ToString());
-        await page.FillAutocompleteAsync("TrainingProviderId", trainingProvider.Name);
-        await page.FillAutocompleteAsync("SubjectId", qtsSubject.Name);
+        await page.FillAutocompleteAsync("Training provider", trainingProvider.Name);
+        await page.FillAutocompleteAsync("Subject", qtsSubject.Name);
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
@@ -233,12 +233,12 @@ public partial class SignInTests
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -246,7 +246,7 @@ public partial class SignInTests
         await page.GetButtonByText("Next").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-status");
-        await page.CheckAsync("text=No");
+        await page.CheckRadioByLabelAsync("Do you have qualified teacher status (QTS)", "No");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
@@ -287,12 +287,12 @@ public partial class SignInTests
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -300,13 +300,13 @@ public partial class SignInTests
         await page.GetButtonByText("Next").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-status");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have qualified teacher status (QTS)", "Yes");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-details");
         await page.FillFieldByNameAsync("YearQtsReceived", currentYear);
-        await page.FillAutocompleteAsync("TrainingProviderId", trainingProviders[0].Name);
-        await page.FillAutocompleteAsync("SubjectId", subjects[0].Name);
+        await page.FillAutocompleteAsync("Training provider", trainingProviders[0].Name);
+        await page.FillAutocompleteAsync("Subject", subjects[0].Name);
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
@@ -326,7 +326,7 @@ public partial class SignInTests
 
         await page.GetSummaryListRowByKey("Provider").ChangeLink.ClickAsync();
         await page.WaitForUrlPathAsync("/qts-details");
-        await page.FillAutocompleteAsync("TrainingProviderId", trainingProviders[1].Name);
+        await page.FillAutocompleteAsync("Training provider", trainingProviders[1].Name);
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
@@ -336,7 +336,7 @@ public partial class SignInTests
 
         await page.GetSummaryListRowByKey("Subject").ChangeLink.ClickAsync();
         await page.WaitForUrlPathAsync("/qts-details");
-        await page.FillAutocompleteAsync("SubjectId", subjects[1].Name);
+        await page.FillAutocompleteAsync("Subject", subjects[1].Name);
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");

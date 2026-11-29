@@ -53,11 +53,11 @@ public partial class SignInTests
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=No");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "No");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("label:text-is('No')");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("No").Input.CheckAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/no-trn");

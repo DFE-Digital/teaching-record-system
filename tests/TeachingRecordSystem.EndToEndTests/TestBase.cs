@@ -30,14 +30,6 @@ public abstract class TestBase
 
     protected WebhookMessageRecorder WebhookMessageRecorder => HostFixture.WebhookMessageRecorder;
 
-    public static string TextSelector(string? text) => $":text(\"{text?.Replace("\"", "\\\"")}\")";
-
-    public static string TextIsSelector(string? text) => $":text-is(\"{text?.Replace("\"", "\\\"")}\")";
-
-    public static string HasTextSelector(string? text) => $":has-text(\"{text?.Replace("\"", "\\\"")}\")";
-
-    public static string LinkHrefContains(string hrefPart) => $"a[href*=\"{hrefPart}\"]";
-
     protected void SetCurrentOneLoginUser(OneLoginUserInfo user)
     {
         var currentUserProvider = HostFixture.AuthorizeAccessHostServices.GetRequiredService<OneLoginCurrentUserProvider>();

@@ -27,7 +27,7 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.SelectOptionByTextAsync("Team", team.Name);
 
-        await page.SetCheckedAsync("label:has-text('Record manager')", true);
+        await page.GetByLabel("Record manager").CheckAsync();
 
         await page.GetButtonByText("Add user").ClickAsync();
 
@@ -53,7 +53,7 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditUserPageAsync(user.UserId);
 
-        await page.SetCheckedAsync("label:has-text('Record manager')", true);
+        await page.GetByLabel("Record manager").CheckAsync();
 
         await page.GetButtonByText("Save changes").ClickAsync();
 
@@ -83,9 +83,9 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditUserDeactivatePageAsync(user.UserId);
 
-        await page.SetCheckedAsync("legend:has-text('Reason for deactivating user') + .govuk-radios label:has-text('They no longer need access')", true);
-        await page.SetCheckedAsync("legend:has-text('Do you have more information?') + .govuk-radios label:has-text('No')", true);
-        await page.SetCheckedAsync("legend:has-text('Do you want to upload evidence?') + .govuk-radios label:has-text('No')", true);
+        await page.CheckRadioByLabelAsync("Reason for deactivating user", "They no longer need access");
+        await page.CheckRadioByLabelAsync("Do you have more information?", "No");
+        await page.SelectUploadEvidenceAsync(false);
 
         await page.GetButtonByText("Continue").ClickAsync();
 

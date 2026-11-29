@@ -41,14 +41,14 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.GoToTeacherPensionsSupportTasks();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('Keep it as a separate record')");
+        await page.ClickRadioByLabelAsync("Keep it as a separate record");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('The records do not match')");
+        await page.ClickRadioByLabelAsync("The records do not match");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskConfirmKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
@@ -90,14 +90,14 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.GoToTeacherPensionsSupportTasks();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('Keep it as a separate record')");
+        await page.ClickRadioByLabelAsync("Keep it as a separate record");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('The records do not match')");
+        await page.ClickRadioByLabelAsync("The records do not match");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskConfirmKeepSeparatePageAsync(supportTask.SupportTaskReference);
 
@@ -138,15 +138,15 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.GoToTeacherPensionsSupportTasks();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('Merge it with Record A')");
+        await page.ClickRadioByLabelAsync("Merge it with Record A");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMergePageAsync(supportTask.SupportTaskReference);
 
         await page.ClickRadioByLabelAsync($"{duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat, CultureInfo.InvariantCulture)}");
-        await page.CheckAsync("label:text-is('No')"); //no evidence
+        await page.SelectUploadEvidenceAsync(false); //no evidence
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskResolveCheckAnswersPageAsync(supportTask.SupportTaskReference);
 
@@ -188,15 +188,15 @@ public class TeacherPensionsSupportTasks(HostFixture hostFixture) : TestBase(hos
         await page.GoToTeacherPensionsSupportTasks();
         await page.AssertOnTeachersPensionsSupportTasksPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMatchesPageAsync(supportTask.SupportTaskReference);
 
-        await page.CheckAsync("label:text-is('Merge it with Record A')");
+        await page.ClickRadioByLabelAsync("Merge it with Record A");
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskMergePageAsync(supportTask.SupportTaskReference);
 
         await page.ClickRadioByLabelAsync($"{duplicatePerson1.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat, CultureInfo.InvariantCulture)}");
-        await page.CheckAsync("label:text-is('No')"); //no evidence
+        await page.SelectUploadEvidenceAsync(false); //no evidence
         await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnTeachersPensionsSupportTaskResolveCheckAnswersPageAsync(supportTask.SupportTaskReference);
 

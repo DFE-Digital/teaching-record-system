@@ -39,7 +39,7 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(person.NationalInsuranceNumber!);
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -68,12 +68,12 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync(person.Trn);
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -102,11 +102,11 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=No");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "No");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync(person.Trn);
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -135,12 +135,12 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GetButtonByText("Find your teaching record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -153,16 +153,16 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
             .First(x => !x.Name.Contains('\''));
 
         await page.WaitForUrlPathAsync("/qts-status");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have qualified teacher status (QTS)", "Yes");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/qts-details");
-        await Expect(page.Locator("select#TrainingProviderId")).ToHaveCountAsync(1);
-        await Expect(page.Locator("select#SubjectId")).ToHaveCountAsync(1);
-        await Expect(page.Locator(".autocomplete__input")).ToHaveCountAsync(0);
+        // With few options, the selects aren't enhanced into autocompletes, which would hide them
+        await Expect(page.GetFieldByName<SelectLocator>("TrainingProviderId").Select).ToBeVisibleAsync();
+        await Expect(page.GetFieldByName<SelectLocator>("SubjectId").Select).ToBeVisibleAsync();
         await page.FillFieldByNameAsync("YearQtsReceived", TimeProvider.UtcNow.Year.ToString());
-        await page.SelectOptionAsync("select#TrainingProviderId", [new SelectOptionValue { Value = trainingProvider.TrainingProviderId.ToString() }]);
-        await page.SelectOptionAsync("select#SubjectId", [new SelectOptionValue { Value = qtsSubject.TrainingSubjectId.ToString() }]);
+        await page.GetFieldByName<SelectLocator>("TrainingProviderId").Select.SelectOptionAsync(trainingProvider.TrainingProviderId.ToString());
+        await page.GetFieldByName<SelectLocator>("SubjectId").Select.SelectOptionAsync(qtsSubject.TrainingSubjectId.ToString());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/check-answers");
@@ -269,18 +269,18 @@ public partial class SignInTests(HostFixture hostFixture) : TestBase(hostFixture
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/national-insurance-number");
-        await page.CheckAsync("text=Yes");
+        await page.CheckRadioByLabelAsync("Do you have a National Insurance number?", "Yes");
         await page.GetTextInputByLabel("National Insurance number").Input.FillAsync(TestData.GenerateNationalInsuranceNumber());
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/trn");
-        await page.CheckAsync("text=Yes");
+        await page.GetFieldByName<RadiosLocator>("HaveTrn").GetItemByLabel("Yes").Input.CheckAsync();
         await page.GetTextInputByLabel("Teacher reference number").Input.FillAsync("9999999");
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/proof-of-identity");
         await page
-            .Locator("input[type='file']")
+            .GetFieldByName<FileUploadLocator>("File").Input
             .SetInputFilesAsync(
                 new FilePayload
                 {

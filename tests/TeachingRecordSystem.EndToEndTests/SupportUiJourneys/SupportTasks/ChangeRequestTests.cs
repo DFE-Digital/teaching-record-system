@@ -31,7 +31,7 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnChangeRequestsPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
@@ -75,7 +75,7 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnChangeRequestsPageAsync();
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
@@ -83,7 +83,7 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnRejectChangeRequestPageAsync(supportTaskReference);
 
-        await page.CheckAsync("label:text-is('Request and proof don’t match')");
+        await page.ClickRadioByLabelAsync("Request and proof don’t match");
 
         await page.GetButtonByText("Reject").ClickAsync();
 
@@ -119,7 +119,7 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GotoAsync("/support-tasks/change-requests");
 
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.MiddleName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.MiddleName} {person.LastName}", Exact = true }).ClickAsync();
 
         await page.AssertOnChangeRequestDetailPageAsync(supportTaskReference);
 
@@ -127,7 +127,7 @@ public class ChangeRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnRejectChangeRequestPageAsync(supportTaskReference);
 
-        await page.CheckAsync("label:text-is('Change no longer required')");
+        await page.ClickRadioByLabelAsync("Change no longer required");
 
         await page.GetButtonByText("Reject").ClickAsync();
 

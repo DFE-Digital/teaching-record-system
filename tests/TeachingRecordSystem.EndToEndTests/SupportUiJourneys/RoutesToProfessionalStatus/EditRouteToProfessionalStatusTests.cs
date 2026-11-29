@@ -754,14 +754,14 @@ public class EditRouteToProfessionalStatusTests(HostFixture hostFixture) : TestB
 
         await page.AssertOnRouteEditAgeRangePageAsync(qualificationId);
         await Expect(page.ErrorSummary.Locator).ToBeVisibleAsync();
-        await page.FillAsync($"label:text-is('From')", "6");
-        await page.FillAsync($"label:text-is('To')", "1");
+        await page.GetByLabel("From", new() { Exact = true }).FillAsync("6");
+        await page.GetByLabel("To", new() { Exact = true }).FillAsync("1");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteEditAgeRangePageAsync(qualificationId);
         await Expect(page.ErrorSummary.Locator).ToBeVisibleAsync();
-        await page.FillAsync($"label:text-is('To')", "11");
+        await page.GetByLabel("To", new() { Exact = true }).FillAsync("11");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -932,7 +932,7 @@ public class EditRouteToProfessionalStatusTests(HostFixture hostFixture) : TestB
         await page.GetSummaryListRowByKey("Induction exemption").ChangeLink.ClickAsync();
 
         await page.AssertOnRouteEditInductionExemptionPageAsync(qualificationId);
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -1013,7 +1013,7 @@ public class EditRouteToProfessionalStatusTests(HostFixture hostFixture) : TestB
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteEditInductionExemptionPageAsync(qualificationId);
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 

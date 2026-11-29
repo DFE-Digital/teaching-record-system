@@ -25,7 +25,7 @@ public class DisconnectPersonTests(HostFixture hostFixture) : TestBase(hostFixtu
 
         if (reasonDetail is not null)
         {
-            await page.FillAsync("textarea[name='ReasonDetail']", reasonDetail);
+            await page.FillFieldByNameAsync("ReasonDetail", reasonDetail);
         }
 
         await page.GetButtonByText("Continue").ClickAsync();

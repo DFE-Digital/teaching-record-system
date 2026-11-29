@@ -9,16 +9,16 @@ public static class RoutesToProfessionalStatusPageExtensions
         page.GetFieldByName<RadiosLocator>("TrainingAgeSpecialism.AgeRangeType").GetItemByValue(ageRangeType.ToString()).Input.CheckAsync();
 
     public static Task EnterDegreeTypeAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("DegreeTypeId", name);
+        page.FillAutocompleteAsync("Enter the degree type awarded as part of this route", name);
 
     public static Task EnterCountryAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("TrainingCountryId", name);
+        page.FillAutocompleteAsync("Enter the country associated with their route", name);
 
     public static Task EnterSubjectAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("SubjectId1", name);
+        page.FillAutocompleteAsync("Enter the subject they specialise in teaching", name);
 
     public static Task EnterTrainingProviderAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("TrainingProviderId", name);
+        page.FillAutocompleteAsync("Enter the training provider for this route", name);
 
     public static Task AssertOnRouteEditStatusPageAsync(this IPage page, Guid qualificationId) =>
         page.WaitForUrlPathAsync($"/routes/{qualificationId}/edit/status");

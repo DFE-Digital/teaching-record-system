@@ -36,19 +36,19 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddAlertTypePageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(alertType.Name)}");
+        await page.ClickRadioByLabelAsync(alertType.Name);
 
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertDetailsPageAsync();
 
-        await page.FillAsync("#Details", details);
+        await page.FillFieldByNameAsync("Details", details);
 
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertLinkPageAsync();
 
-        await page.CheckAsync("label:text-is('Yes')");
+        await page.GetFieldByName<RadiosLocator>("AddLink").GetItemByLabel("Yes").Input.CheckAsync();
 
         await page.GetTextInputByLabel("Enter link to panel outcome").Input.FillAsync(link);
 
@@ -62,7 +62,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddAlertReasonPageAsync();
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.GetTextInputByLabel("Enter a reason").Input.FillAsync(reasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(additionalInformation);
@@ -115,7 +115,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertDetailsChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(reasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -166,7 +166,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertStartDateChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(reasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -218,7 +218,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertEndDateChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(reasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -268,11 +268,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         if (hasCurrentLink)
         {
-            await page.CheckAsync("label:text-is('Change link')");
+            await page.ClickRadioByLabelAsync("Change link");
         }
         else
         {
-            await page.CheckAsync("label:text-is('Yes')");
+            await page.GetFieldByName<RadiosLocator>("AddLink").GetItemByLabel("Yes").Input.CheckAsync();
         }
 
         await page.GetTextInputByLabel("Enter link to panel outcome").Input.FillAsync(newLink);
@@ -281,7 +281,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertLinkChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -332,7 +332,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnCloseAlertChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -377,7 +377,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnReopenAlertPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
         await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
@@ -423,7 +423,7 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnDeleteAlertPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
         await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
         await page.GetTextInputByLabel("Enter a reason").Input.FillAsync(deleteReasonDetails);
         await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(additionalInformation);

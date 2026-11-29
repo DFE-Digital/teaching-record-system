@@ -34,7 +34,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", route.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(route.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -135,7 +135,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -203,7 +203,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -269,7 +269,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -282,7 +282,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddInductionExemptionPageAsync();
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -340,7 +340,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -353,7 +353,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddInductionExemptionPageAsync();
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
@@ -432,7 +432,7 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
         await page.GetButtonByText("Continue").FocusAsync();
         await page.GetButtonByText("Continue").ClickAsync();
 
