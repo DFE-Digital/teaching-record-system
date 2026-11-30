@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Users;
 
 public static class UsersPageExtensions
@@ -7,26 +5,11 @@ public static class UsersPageExtensions
     public static Task GoToApplicationUsersPageAsync(this IPage page) =>
         page.GotoAsync($"/application-users");
 
-    public static Task GoToLegacyUsersPageAsync(this IPage page) =>
-        page.GotoAsync($"/legacy-users");
-
     public static Task GoToUsersPageAsync(this IPage page) =>
         page.GotoAsync($"/users");
 
     public static Task GoToUsersPageAsync(this IPage page, string keywords) =>
         page.GotoAsync($"/users?keywords={Uri.EscapeDataString(keywords)}");
-
-    public static Task AssertOnLegacyUsersPageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/legacy-users");
-
-    public static Task AssertOnAddLegacyUserPageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/legacy-users/add");
-
-    public static Task AssertOnLegacyAddUserConfirmPageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/legacy-users/add/confirm");
-
-    public static Task AssertOnLegacyEditUserPageAsync(this IPage page, Guid userId) =>
-        page.WaitForUrlPathAsync($"/legacy-users/{userId}");
 
     public static Task AssertOnUsersPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/users");
@@ -51,4 +34,10 @@ public static class UsersPageExtensions
 
     public static Task AssertOnEditApplicationUserPageAsync(this IPage page, Guid applicationUserId) =>
         page.WaitForUrlPathAsync($"/application-users/{applicationUserId}");
+
+    public static Task AssertOnAddApiKeyPageAsync(this IPage page) =>
+        page.WaitForUrlPathAsync($"/api-keys/add");
+
+    public static Task AssertOnEditApiKeyPageAsync(this IPage page, Guid apiKeyId) =>
+        page.WaitForUrlPathAsync($"/api-keys/{apiKeyId}");
 }

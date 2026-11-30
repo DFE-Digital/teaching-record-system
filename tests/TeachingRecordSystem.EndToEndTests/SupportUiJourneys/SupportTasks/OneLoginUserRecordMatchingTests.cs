@@ -61,10 +61,10 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches");
 
-        var matchCard = page.Locator("[data-testid='match']").First;
+        var matchCard = page.GetSummaryCardByTitle("Record A").Locator;
 
         await Expect(matchCard).ToContainTextAsync("QTS - QTLS and ETF Membership");
         await Expect(matchCard).ToContainTextAsync("QTS - Primary and secondary postgraduate fee funded");
@@ -76,10 +76,10 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
         await Expect(matchCard).ToContainTextAsync(subject.Name);
 
         await page.ClickRadioByLabelAsync("Connect it to Record A", exact: false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect");
-        await page.ClickButtonAsync("Confirm and connect account");
+        await page.GetButtonByText("Confirm and connect account").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/one-login-user-matching/record-matching");
     }
@@ -105,14 +105,14 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches");
 
         await page.ClickRadioByLabelAsync("Connect it to Record A", exact: false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect");
-        await page.ClickGovUkButtonAsync("Confirm and connect account");
+        await page.GetButtonByText("Confirm and connect account").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/one-login-user-matching/record-matching");
     }
@@ -131,10 +131,10 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/no-matches");
 
-        await page.ClickGovUkButtonAsync("Confirm");
+        await page.GetButtonByText("Confirm").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/one-login-user-matching/record-matching");
     }
@@ -161,18 +161,18 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches");
 
         await page.ClickRadioByLabelAsync("Do not connect it to a record");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/not-connecting");
         await page.ClickRadioByLabelAsync("There is no matching record");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-not-connecting");
-        await page.ClickGovUkButtonAsync("Confirm and continue");
+        await page.GetButtonByText("Confirm and continue").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/one-login-user-matching/record-matching");
     }
@@ -198,11 +198,11 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
 
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches");
 
         await page.ClickRadioByLabelAsync("Connect it to Record A", exact: false);
-        await page.ClickGovUkButtonAsync("Save and come back later");
+        await page.GetButtonByText("Save and come back later").ClickAsync();
 
         // With SupportTaskDashboard feature flag enabled, should redirect to the Manage Task page
         await page.WaitForUrlPathAsync($"/support-tasks/{supportTask.SupportTaskReference}");
@@ -210,13 +210,13 @@ public class OneLoginUserRecordMatchingTests(HostFixture hostFixture) : TestBase
         // Navigate back to the list and re-start the journey to check the saved values were persisted
         await page.GotoAsync("/support-tasks/one-login-user-matching/record-matching");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{firstName} {lastName}")}");
+        await page.GetTaskLinkBySubject($"{firstName} {lastName}").ClickAsync();
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/matches");
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect");
-        await page.ClickGovUkButtonAsync("Confirm and connect account");
+        await page.GetButtonByText("Confirm and connect account").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/one-login-user-matching/record-matching");
     }

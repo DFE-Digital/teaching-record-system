@@ -25,27 +25,27 @@ public class ConnectPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToOneLoginDetailPageAsync(oneLoginUser.Subject);
-        await page.ClickGovUkButtonAsync("Connect to a record");
+        await page.GetButtonByText("Connect to a record").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person");
-        await page.FillAsync("input[name='Trn']", person.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByNameAsync("Trn", person.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/match");
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/reason");
-        await page.ClickRadioAsync("DataLossOrIncompleteInformation");
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("ConnectReason").GetItemByValue("DataLossOrIncompleteInformation").Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers");
 
         if (!isVerified)
         {
-            await page.CheckAsync("input[name='IdentityConfirmed']");
+            await page.GetFieldByName<CheckboxesLocator>("IdentityConfirmed").GetItemByValue("True").Input.CheckAsync();
         }
 
-        await page.ClickGovUkButtonAsync("Confirm and connect");
+        await page.GetButtonByText("Confirm and connect").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}");
         var expectedFlashMessage = $"Record connected to {string.JoinNonEmpty(' ', person.FirstName, person.MiddleName, person.LastName)}’s GOV.UK One Login";
@@ -66,29 +66,29 @@ public class ConnectPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToOneLoginDetailPageAsync(oneLoginUser.Subject);
-        await page.ClickGovUkButtonAsync("Connect to a record");
+        await page.GetButtonByText("Connect to a record").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person");
-        await page.FillAsync("input[name='Trn']", person.Trn);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByNameAsync("Trn", person.Trn);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/match");
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/reason");
-        await page.ClickRadioAsync("DataLossOrIncompleteInformation");
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("ConnectReason").GetItemByValue("DataLossOrIncompleteInformation").Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/check-answers");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/reason");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person/match");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/one-logins/{oneLoginUser.Subject}/connect-person");
-        await Expect(page.Locator("input[name='Trn']")).ToHaveValueAsync(person.Trn);
+        await Expect(page.GetFieldByName<TextInputLocator>("Trn").Input).ToHaveValueAsync(person.Trn);
     }
 }

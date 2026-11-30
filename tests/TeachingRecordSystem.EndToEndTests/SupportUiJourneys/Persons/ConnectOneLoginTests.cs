@@ -24,27 +24,27 @@ public class ConnectOneLoginTests(HostFixture hostFixture) : TestBase(hostFixtur
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login");
-        await page.FillAsync("input[name='EmailAddress']", oneLoginUser.EmailAddress!);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByNameAsync("EmailAddress", oneLoginUser.EmailAddress!);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/match");
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/reason");
-        await page.ClickRadioAsync("SystemCouldNotMatch");
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("ConnectReason").GetItemByValue("SystemCouldNotMatch").Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/check-answers");
 
         if (!isVerified)
         {
-            await page.CheckAsync("input[name='IdentityConfirmed']");
+            await page.GetFieldByName<CheckboxesLocator>("IdentityConfirmed").GetItemByValue("True").Input.CheckAsync();
         }
 
-        await page.ClickGovUkButtonAsync("Confirm and connect");
+        await page.GetButtonByText("Confirm and connect").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}");
         var expectedFlashMessage = $"Record connected to {string.JoinNonEmpty(' ', person.FirstName, person.MiddleName, person.LastName)}’s GOV.UK One Login";
@@ -64,29 +64,29 @@ public class ConnectOneLoginTests(HostFixture hostFixture) : TestBase(hostFixtur
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login");
-        await page.FillAsync("input[name='EmailAddress']", oneLoginUser.EmailAddress!);
-        await page.ClickContinueButtonAsync();
+        await page.FillFieldByNameAsync("EmailAddress", oneLoginUser.EmailAddress!);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/match");
-        await page.ClickGovUkButtonAsync("Connect record to GOV.UK One Login");
+        await page.GetButtonByText("Connect record to GOV.UK One Login").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/reason");
-        await page.ClickRadioAsync("SystemCouldNotMatch");
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("ConnectReason").GetItemByValue("SystemCouldNotMatch").Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/check-answers");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/reason");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login/match");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.WaitForUrlPathAsync($"/persons/{person.PersonId}/connect-one-login");
-        await Expect(page.Locator("input[name='EmailAddress']")).ToHaveValueAsync(oneLoginUser.EmailAddress!);
+        await Expect(page.GetFieldByName<TextInputLocator>("EmailAddress").Input).ToHaveValueAsync(oneLoginUser.EmailAddress!);
     }
 }

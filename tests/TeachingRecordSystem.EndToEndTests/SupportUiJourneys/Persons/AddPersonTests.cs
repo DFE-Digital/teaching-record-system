@@ -16,19 +16,19 @@ public class AddPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.SelectChangeReasonAsync("create-reason-options", PersonCreateReason.MandatoryQualification);
+        await page.SelectChangeReasonAsync("Reason", PersonCreateReason.MandatoryQualification);
 
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "this is a test");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.Yes, "this is a test");
 
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickGovUkButtonAsync("Confirm and create record");
+        await page.GetButtonByText("Confirm and create record").ClickAsync();
 
         await page.WaitForURLAsync(new Regex(@"/persons/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
         await page.AssertFlashMessageAsync(expectedHeader: "Record created for Alfred The Great");
@@ -46,21 +46,21 @@ public class AddPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.SelectChangeReasonAsync("create-reason-options", PersonCreateReason.MandatoryQualification);
+        await page.SelectChangeReasonAsync("Reason", PersonCreateReason.MandatoryQualification);
         await page.SelectUploadEvidenceAsync(false);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.AssertNameInputAsync("Alfred", "The", "Great");
@@ -78,27 +78,27 @@ public class AddPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.SelectChangeReasonAsync("create-reason-options", PersonCreateReason.MandatoryQualification);
+        await page.SelectChangeReasonAsync("Reason", PersonCreateReason.MandatoryQualification);
         await page.SelectUploadEvidenceAsync(false);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
-        await page.ClickContinueButtonAsync();
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Megan", "Thee", "Stallion");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickLinkForElementWithTestIdAsync("change-create-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
     }
@@ -115,33 +115,33 @@ public class AddPersonTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.SelectChangeReasonAsync("create-reason-options", PersonCreateReason.MandatoryQualification);
+        await page.SelectChangeReasonAsync("Reason", PersonCreateReason.MandatoryQualification);
         await page.SelectUploadEvidenceAsync(false);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
-        await page.ClickContinueButtonAsync();
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.FillNameInputsAsync("Megan", "Thee", "Stallion");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickLinkForElementWithTestIdAsync("change-create-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonCheckAnswersPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonReasonPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnAddPersonPersonalDetailsPageAsync();
         await page.AssertNameInputAsync("Alfred", "The", "Great");

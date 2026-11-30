@@ -1,42 +1,24 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.RoutesToProfessionalStatus;
 
 public static class RoutesToProfessionalStatusPageExtensions
 {
-    public static Task SelectStatusAsync(this IPage page, RouteToProfessionalStatusStatus status)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{status}']");
-        return radioButton.Locator("xpath=following-sibling::label").ClickAsync();
-    }
+    public static Task SelectStatusAsync(this IPage page, RouteToProfessionalStatusStatus status) =>
+        page.GetFieldByName<RadiosLocator>("Status").GetItemByValue(status.ToString()).Input.CheckAsync();
 
-    public static Task SelectAgeRangeAsync(this IPage page, TrainingAgeSpecialismType ageRangeType)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{ageRangeType}']");
-        return radioButton.Locator("xpath=following-sibling::label").ClickAsync();
-    }
-
-    public static async Task SelectRouteChangeReasonOption(this IPage page, string reason, string? changeReasonDetails = null)
-    {
-        var radioButton = page.Locator($"input[type='radio'][value='{reason}']");
-        await radioButton.Locator("xpath=following-sibling::label").ClickAsync();
-        if (changeReasonDetails != null)
-        {
-            await page.FillAsync($"label{TestBase.TextIsSelector("Enter a reason")}", changeReasonDetails);
-        }
-    }
+    public static Task SelectAgeRangeAsync(this IPage page, TrainingAgeSpecialismType ageRangeType) =>
+        page.GetFieldByName<RadiosLocator>("TrainingAgeSpecialism.AgeRangeType").GetItemByValue(ageRangeType.ToString()).Input.CheckAsync();
 
     public static Task EnterDegreeTypeAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("DegreeTypeId", name);
+        page.FillAutocompleteAsync("Enter the degree type awarded as part of this route", name);
 
     public static Task EnterCountryAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("TrainingCountryId", name);
+        page.FillAutocompleteAsync("Enter the country associated with their route", name);
 
     public static Task EnterSubjectAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("SubjectId1", name);
+        page.FillAutocompleteAsync("Enter the subject they specialise in teaching", name);
 
     public static Task EnterTrainingProviderAsync(this IPage page, string name) =>
-        page.FillAutocompleteAsync("TrainingProviderId", name);
+        page.FillAutocompleteAsync("Enter the training provider for this route", name);
 
     public static Task AssertOnRouteEditStatusPageAsync(this IPage page, Guid qualificationId) =>
         page.WaitForUrlPathAsync($"/routes/{qualificationId}/edit/status");

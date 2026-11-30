@@ -1,4 +1,3 @@
-using Microsoft.Playwright;
 using TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Persons;
 using TeachingRecordSystem.SupportUi.Pages.Alerts.AddAlert;
 using TeachingRecordSystem.SupportUi.Pages.Alerts.CloseAlert;
@@ -33,41 +32,41 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GoToPersonAlertsPageAsync(personId);
 
-        await page.ClickGovUkButtonAsync("Add an alert");
+        await page.GetButtonByText("Add an alert").ClickAsync();
 
         await page.AssertOnAddAlertTypePageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(alertType.Name)}");
+        await page.ClickRadioByLabelAsync(alertType.Name);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertDetailsPageAsync();
 
-        await page.FillAsync("#Details", details);
+        await page.FillFieldByNameAsync("Details", details);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertLinkPageAsync();
 
-        await page.CheckAsync("label:text-is('Yes')");
+        await page.GetFieldByName<RadiosLocator>("AddLink").GetItemByLabel("Yes").Input.CheckAsync();
 
-        await page.FillAsync("label:text-is('Enter link to panel outcome')", link);
+        await page.GetTextInputByLabel("Enter link to panel outcome").Input.FillAsync(link);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertStartDatePageAsync();
 
-        await page.FillDateInputAsync(startDate);
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(startDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertReasonPageAsync();
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.FillAsync("label:text-is('Enter a reason')", reasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Enter details')", additionalInformation);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync(reasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(additionalInformation);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -78,11 +77,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddAlertCheckAnswersPageAsync();
 
-        await page.ClickGovUkButtonAsync("Confirm and add alert");
+        await page.GetButtonByText("Confirm and add alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -110,16 +109,16 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertDetailsPageAsync(alertId);
 
-        await page.FillAsync("label:text-is('Change details')", newDetails);
+        await page.FillFieldByLabelAsync("Change details", newDetails);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertDetailsChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Enter details')", reasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(reasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -130,11 +129,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertDetailsCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and update alert");
+        await page.GetButtonByText("Confirm and update alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -161,16 +160,16 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertStartDatePageAsync(alertId);
 
-        await page.FillDateInputAsync(newStartDate);
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(newStartDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertStartDateChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Add additional detail')", reasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(reasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -181,11 +180,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertStartDateCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and update alert");
+        await page.GetButtonByText("Confirm and update alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -213,16 +212,16 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnEditAlertEndDatePageAsync(alertId);
 
-        await page.FillDateInputAsync(newEndDate);
+        await page.GetFieldByName<DateInputLocator>("EndDate").FillAsync(newEndDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertEndDateChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Add additional detail')", reasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(reasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -233,11 +232,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertEndDateCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and update alert");
+        await page.GetButtonByText("Confirm and update alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -269,23 +268,23 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         if (hasCurrentLink)
         {
-            await page.CheckAsync("label:text-is('Change link')");
+            await page.ClickRadioByLabelAsync("Change link");
         }
         else
         {
-            await page.CheckAsync("label:text-is('Yes')");
+            await page.GetFieldByName<RadiosLocator>("AddLink").GetItemByLabel("Yes").Input.CheckAsync();
         }
 
-        await page.FillAsync("label:text-is('Enter link to panel outcome')", newLink);
+        await page.GetTextInputByLabel("Enter link to panel outcome").Input.FillAsync(newLink);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertLinkChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Add additional detail')", changeReasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -296,11 +295,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditAlertLinkCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and update alert");
+        await page.GetButtonByText("Confirm and update alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -327,16 +326,16 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnCloseAlertPageAsync(alertId);
 
-        await page.FillDateInputAsync(newEndDate);
+        await page.GetFieldByName<DateInputLocator>("EndDate").FillAsync(newEndDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnCloseAlertChangeReasonPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Add additional detail')", changeReasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -347,11 +346,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnCloseAlertCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and close alert");
+        await page.GetButtonByText("Confirm and close alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -378,10 +377,10 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnReopenAlertPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(changeReason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Add additional detail')", changeReasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Add additional detail").Textarea.FillAsync(changeReasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -392,11 +391,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnReopenAlertCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and reopen alert");
+        await page.GetButtonByText("Confirm and reopen alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 
@@ -424,11 +423,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnDeleteAlertPageAsync(alertId);
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Enter a reason')", deleteReasonDetails);
-        await page.FillAsync("label:text-is('Enter details')", additionalInformation);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetTextInputByLabel("Enter a reason").Input.FillAsync(deleteReasonDetails);
+        await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(additionalInformation);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -439,11 +438,11 @@ public class AlertTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDeleteAlertCheckAnswersPageAsync(alertId);
 
-        await page.ClickGovUkButtonAsync("Confirm and delete alert");
+        await page.GetButtonByText("Confirm and delete alert").ClickAsync();
 
         await page.AssertOnPersonAlertsPageAsync(personId);
 

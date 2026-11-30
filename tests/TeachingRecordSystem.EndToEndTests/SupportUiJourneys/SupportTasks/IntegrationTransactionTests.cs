@@ -29,9 +29,9 @@ public class IntegrationTransactionTests(HostFixture hostFixture) : TestBase(hos
         await using var context = await HostFixture.CreateSupportUiBrowserContext();
         var page = await context.NewPageAsync();
         await page.GoToIntegrationTransactionsPageAsync();
-        await page.ClickAsync($"{LinkHrefContains($"{integrationTransaction1.IntegrationTransactionId.ToString()}/detail")}");
+        await page.Table.GetRowByFirstCellText(integrationTransaction1.IntegrationTransactionId.ToString()).Locator.GetByRole(AriaRole.Link).ClickAsync();
         await page.AssertOnIntegrationTransactionDetailPageAsync(integrationTransaction1.IntegrationTransactionId);
-        await Expect(page.Locator("td:has-text(\"No integration transaction records\")")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Cell, new() { Name = "No integration transaction records" })).ToBeVisibleAsync();
     }
 
     [Fact]
@@ -76,9 +76,9 @@ public class IntegrationTransactionTests(HostFixture hostFixture) : TestBase(hos
         await using var context = await HostFixture.CreateSupportUiBrowserContext();
         var page = await context.NewPageAsync();
         await page.GoToIntegrationTransactionsPageAsync();
-        await page.ClickAsync($"{LinkHrefContains($"{integrationTransaction1.IntegrationTransactionId.ToString()}/detail")}");
+        await page.Table.GetRowByFirstCellText(integrationTransaction1.IntegrationTransactionId.ToString()).Locator.GetByRole(AriaRole.Link).ClickAsync();
         await page.AssertOnIntegrationTransactionDetailPageAsync(integrationTransaction1.IntegrationTransactionId);
-        await page.ClickAsync($"a{TextIsSelector($"{person.FirstName} {person.LastName}")}");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"{person.FirstName} {person.LastName}", Exact = true }).ClickAsync();
         await page.AssertOnIntegrationTransactionDetailRowPageAsync(integrationTransaction1.IntegrationTransactionId, itr.IntegrationTransactionRecordId);
     }
 }

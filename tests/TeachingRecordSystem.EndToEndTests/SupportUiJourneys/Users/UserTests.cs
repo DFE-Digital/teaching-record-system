@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Users;
 
 public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
@@ -17,21 +15,21 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync("add-user");
+        await page.GetButtonByText("Add a new user").ClickAsync();
 
         await page.AssertOnAddUserPageAsync();
 
-        await page.FillEmailInputAsync(testAzAdUser.Email);
+        await page.GetTextInputByLabel("Email address").Input.FillAsync(testAzAdUser.Email);
 
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddUserConfirmPageAsync();
 
-        await page.SelectOptionAsync("select[name=TeamId]", new SelectOptionValue { Label = team.Name });
+        await page.SelectOptionByTextAsync("Team", team.Name);
 
-        await page.SetCheckedAsync("label:has-text('Record manager')", true);
+        await page.GetByLabel("Record manager").CheckAsync();
 
-        await page.ClickGovUkButtonAsync("Add user");
+        await page.GetButtonByText("Add user").ClickAsync();
 
         await page.AssertOnUsersPageAsync();
 
@@ -51,13 +49,13 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-user-{user.UserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = user.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditUserPageAsync(user.UserId);
 
-        await page.SetCheckedAsync("label:has-text('Record manager')", true);
+        await page.GetByLabel("Record manager").CheckAsync();
 
-        await page.ClickGovUkButtonAsync("Save changes");
+        await page.GetButtonByText("Save changes").ClickAsync();
 
         await page.AssertOnUsersPageAsync();
 
@@ -77,19 +75,19 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-user-{user.UserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = user.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditUserPageAsync(user.UserId);
 
-        await page.ClickGovUkButtonAsync("Deactivate user");
+        await page.GetButtonByText("Deactivate user").ClickAsync();
 
         await page.AssertOnEditUserDeactivatePageAsync(user.UserId);
 
-        await page.SetCheckedAsync("legend:has-text('Reason for deactivating user') + .govuk-radios label:has-text('They no longer need access')", true);
-        await page.SetCheckedAsync("legend:has-text('Do you have more information?') + .govuk-radios label:has-text('No')", true);
-        await page.SetCheckedAsync("legend:has-text('Do you want to upload evidence?') + .govuk-radios label:has-text('No')", true);
+        await page.CheckRadioByLabelAsync("Reason for deactivating user", "They no longer need access");
+        await page.CheckRadioByLabelAsync("Do you have more information?", "No");
+        await page.SelectUploadEvidenceAsync(false);
 
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnUsersPageAsync();
 
@@ -109,11 +107,11 @@ public class UserTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnUsersPageAsync();
 
-        await page.ClickLinkForElementWithTestIdAsync($"edit-user-{user.UserId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = user.Name, Exact = true }).ClickAsync();
 
         await page.AssertOnEditUserPageAsync(user.UserId);
 
-        await page.ClickGovUkButtonAsync("Reactivate user");
+        await page.GetButtonByText("Reactivate user").ClickAsync();
 
         await page.AssertOnUsersPageAsync();
 

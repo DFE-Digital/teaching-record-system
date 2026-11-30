@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Persons;
 
 public static class OneLoginExtensions
@@ -11,7 +9,7 @@ public static class OneLoginExtensions
 
     public static Task ClickDisconnectOneLoginLinkAsync(this IPage page, string emailAddress)
     {
-        return page.GetByTestId("associated-one-login-users")
+        return page.GetSummaryCardByTitle("Connected GOV.UK One Login details").Locator
             .GetByRole(AriaRole.Link, new() { Name = $"Disconnect {emailAddress}" })
             .ClickAsync();
     }

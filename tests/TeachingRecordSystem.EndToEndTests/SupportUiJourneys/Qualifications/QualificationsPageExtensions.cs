@@ -1,14 +1,9 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Qualifications;
 
 public static class QualificationsPageExtensions
 {
     public static Task ClickConfirmEditButtonAsync(this IPage page) =>
-        page.ClickGovUkButtonAsync("Confirm and update qualification");
-
-    public static Task GoToAddMqPageAsync(this IPage page, Guid personId) =>
-        page.GotoAsync($"/mqs/add?personId={personId}");
+        page.GetButtonByText("Confirm and update qualification").ClickAsync();
 
     public static Task AssertOnAddMqProviderPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/mqs/add/provider");

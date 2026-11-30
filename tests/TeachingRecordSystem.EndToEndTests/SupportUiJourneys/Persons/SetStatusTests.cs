@@ -17,16 +17,16 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Deactivate record");
+        await page.GetButtonByText("Deactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.SelectChangeReasonAsync("deactivate-reason-options", PersonDeactivateReason.ProblemWithTheRecord);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for de-activation");
+        await page.SelectChangeReasonAsync("DeactivateReason", PersonDeactivateReason.ProblemWithTheRecord);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for de-activation");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickGovUkButtonAsync("Confirm and deactivate record");
+        await page.GetButtonByText("Confirm and deactivate record").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
         await page.AssertFlashMessageAsync(expectedHeader: "Ethelred The Unready’s record has been deactivated");
@@ -51,16 +51,16 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Reactivate record");
+        await page.GetButtonByText("Reactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.SelectChangeReasonAsync("reactivate-reason-options", PersonReactivateReason.DeactivatedByMistake);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for re-activation is a mistake");
+        await page.SelectChangeReasonAsync("ReactivateReason", PersonReactivateReason.DeactivatedByMistake);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for re-activation is a mistake");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickGovUkButtonAsync("Confirm and reactivate record");
+        await page.GetButtonByText("Confirm and reactivate record").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
         await page.AssertFlashMessageAsync(expectedHeader: "Ethelred The Unready’s record has been reactivated");
@@ -78,19 +78,19 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Deactivate record");
+        await page.GetButtonByText("Deactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.SelectChangeReasonAsync("deactivate-reason-options", PersonDeactivateReason.ProblemWithTheRecord);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for de-activation");
+        await page.SelectChangeReasonAsync("DeactivateReason", PersonDeactivateReason.ProblemWithTheRecord);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for de-activation");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -114,19 +114,19 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Reactivate record");
+        await page.GetButtonByText("Reactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.SelectChangeReasonAsync("reactivate-reason-options", PersonReactivateReason.DeactivatedByMistake);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ReactivateReason", PersonReactivateReason.DeactivatedByMistake);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -143,20 +143,20 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Deactivate record");
+        await page.GetButtonByText("Deactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.SelectChangeReasonAsync("deactivate-reason-options", PersonDeactivateReason.ProblemWithTheRecord);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for de-activation");
+        await page.SelectChangeReasonAsync("DeactivateReason", PersonDeactivateReason.ProblemWithTheRecord);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for de-activation");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
 
-        await page.ClickLinkForElementWithTestIdAsync("change-deactivate-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
     }
@@ -180,19 +180,19 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Reactivate record");
+        await page.GetButtonByText("Reactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.SelectChangeReasonAsync("reactivate-reason-options", PersonReactivateReason.DeactivatedByMistake);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for re-activation is a mistake");
+        await page.SelectChangeReasonAsync("ReactivateReason", PersonReactivateReason.DeactivatedByMistake);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for re-activation is a mistake");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickLinkForElementWithTestIdAsync("change-reactivate-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
     }
@@ -209,25 +209,25 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Deactivate record");
+        await page.GetButtonByText("Deactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.SelectChangeReasonAsync("deactivate-reason-options", PersonDeactivateReason.ProblemWithTheRecord);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "Reason for de-activation");
+        await page.SelectChangeReasonAsync("DeactivateReason", PersonDeactivateReason.ProblemWithTheRecord);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.Yes, "Reason for de-activation");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickLinkForElementWithTestIdAsync("change-deactivate-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Deactivated);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -251,25 +251,25 @@ public class SetStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Reactivate record");
+        await page.GetButtonByText("Reactivate record").ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.SelectChangeReasonAsync("reactivate-reason-options", PersonReactivateReason.DeactivatedByMistake);
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ReactivateReason", PersonReactivateReason.DeactivatedByMistake);
+        await page.SelectProvideAdditionalInformationAsync("ProvideMoreInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickLinkForElementWithTestIdAsync("change-reactivate-reason-link");
+        await page.GetSummaryListRowByKey("Reason").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusCheckAnswersPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonSetStatusChangeReasonPageAsync(person.PersonId, PersonStatus.Active);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }

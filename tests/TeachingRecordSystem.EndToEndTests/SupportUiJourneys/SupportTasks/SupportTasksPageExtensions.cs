@@ -1,5 +1,4 @@
-using Microsoft.Playwright;
-
+using System.Text.RegularExpressions;
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.SupportTasks;
 
 public static class SupportTasksPageExtensions
@@ -16,25 +15,28 @@ public static class SupportTasksPageExtensions
     public static Task AssertOnRejectChangeRequestPageAsync(this IPage page, string caseReference) =>
         page.WaitForUrlPathAsync($"/support-tasks/change-requests/{caseReference}/reject");
 
-    // Ticks the checkbox for the first task shown and returns its reference
+    // Clicks the checkbox for the first task shown, which ticks it or, if it's already ticked, unticks it, and returns
+    // the task's reference
     public static async Task<string> SelectFirstTaskAsync(this IPage page)
     {
-        var checkbox = page.Locator("[data-testid='results'] tbody input[type='checkbox']").First;
+        var checkbox = page.Table.Rows.GetByRole(AriaRole.Checkbox).First;
         var supportTaskReference = await checkbox.GetAttributeAsync("value");
 
-        // The checkbox itself sits underneath its label, which is stretched across the row
-        await page.ClickAsync($"label[for='{await checkbox.GetAttributeAsync("id")}']");
+        await checkbox.ClickAsync();
 
         return supportTaskReference!;
     }
 
-    // The checkbox itself sits underneath its label, which is stretched across the cell
     public static Task ToggleSelectAllAsync(this IPage page) =>
-        page.ClickAsync("label[for='select-all-tasks']");
+        page.GetByLabel("Select all tasks on this page").ClickAsync();
+
+    // A task's link is named by its subject followed by its reference
+    public static ILocator GetTaskLinkBySubject(this IPage page, string subject) =>
+        page.GetByRole(AriaRole.Link).Filter(new() { Has = page.GetByText(subject, new() { Exact = true }) });
 
     public static Task AssertSelectedTaskCountAsync(this IPage page, int count) =>
-        page.Locator($"[data-testid='selected-task-count']{TestBase.TextIsSelector(count.ToString())}").WaitForAsync();
+        Expect(page.GetByText(new Regex($@"(?<!\d){count} task{(count == 1 ? "" : "s")} selected"))).ToBeVisibleAsync();
 
     public static Task AssertNoTasksSelectedAsync(this IPage page) =>
-        page.Locator("[data-testid='selected-task-count']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Detached });
+        Expect(page.GetByText(new Regex(@"\d+ tasks? selected"))).Not.ToBeAttachedAsync();
 }

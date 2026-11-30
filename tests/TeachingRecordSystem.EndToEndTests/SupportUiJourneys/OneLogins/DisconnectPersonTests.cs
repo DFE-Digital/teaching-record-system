@@ -21,21 +21,21 @@ public class DisconnectPersonTests(HostFixture hostFixture) : TestBase(hostFixtu
         await page.ClickDisconnectRecordButtonAsync();
 
         await page.AssertOnDisconnectPersonIndexPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickRadioAsync(reason.ToString());
+        await page.GetFieldByName<RadiosLocator>("Reason").GetItemByValue(reason.ToString()).Input.CheckAsync();
 
         if (reasonDetail is not null)
         {
-            await page.FillAsync("textarea[name='ReasonDetail']", reasonDetail);
+            await page.FillFieldByNameAsync("ReasonDetail", reasonDetail);
         }
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDisconnectPersonVerifiedPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickRadioAsync(stayVerified.ToString());
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("StayVerified").GetItemByValue(stayVerified.ToString()).Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDisconnectPersonCheckYourAnswersPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm and disconnect");
+        await page.GetButtonByText("Confirm and disconnect").ClickAsync();
 
         await page.AssertOnOneLoginDetailPageAsync(oneLogin.Subject);
         await page.AssertFlashMessageAsync($"{person.FirstName} {person.LastName}’s record disconnected from GOV.UK One Login");
@@ -60,11 +60,11 @@ public class DisconnectPersonTests(HostFixture hostFixture) : TestBase(hostFixtu
         await page.ClickDisconnectRecordButtonAsync();
 
         await page.AssertOnDisconnectPersonIndexPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickRadioAsync(nameof(DisconnectPersonReason.NewInformation));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("Reason").GetItemByValue(nameof(DisconnectPersonReason.NewInformation)).Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDisconnectPersonVerifiedPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickGovUkButtonAsync("Cancel");
+        await page.GetButtonByText("Cancel").ClickAsync();
 
         await page.AssertOnOneLoginDetailPageAsync(oneLogin.Subject);
 
@@ -87,25 +87,25 @@ public class DisconnectPersonTests(HostFixture hostFixture) : TestBase(hostFixtu
         await page.ClickDisconnectRecordButtonAsync();
 
         await page.AssertOnDisconnectPersonIndexPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickRadioAsync(nameof(DisconnectPersonReason.ConnectedIncorrectly));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("Reason").GetItemByValue(nameof(DisconnectPersonReason.ConnectedIncorrectly)).Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDisconnectPersonVerifiedPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickRadioAsync(nameof(DisconnectPersonStayVerified.Yes));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<RadiosLocator>("StayVerified").GetItemByValue(nameof(DisconnectPersonStayVerified.Yes)).Input.CheckAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDisconnectPersonCheckYourAnswersPageAsync(oneLogin.Subject, person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnDisconnectPersonVerifiedPageAsync(oneLogin.Subject, person.PersonId);
-        await Expect(page.Locator($"input[value='{nameof(DisconnectPersonStayVerified.Yes)}']")).ToBeCheckedAsync();
+        await Expect(page.GetFieldByName<RadiosLocator>("StayVerified").GetItemByValue(nameof(DisconnectPersonStayVerified.Yes)).Input).ToBeCheckedAsync();
 
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnDisconnectPersonIndexPageAsync(oneLogin.Subject, person.PersonId);
-        await Expect(page.Locator($"input[value='{nameof(DisconnectPersonReason.ConnectedIncorrectly)}']")).ToBeCheckedAsync();
+        await Expect(page.GetFieldByName<RadiosLocator>("Reason").GetItemByValue(nameof(DisconnectPersonReason.ConnectedIncorrectly)).Input).ToBeCheckedAsync();
 
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnOneLoginDetailPageAsync(oneLogin.Subject);
     }

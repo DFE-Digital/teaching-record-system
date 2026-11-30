@@ -13,19 +13,19 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm changes");
+        await page.GetButtonByText("Confirm changes").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
         await page.AssertFlashMessageAsync(expectedHeader: "Personal details have been updated");
@@ -40,19 +40,19 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm changes");
+        await page.GetButtonByText("Confirm changes").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
         await page.AssertFlashMessageAsync(expectedHeader: "Personal details have been updated");
@@ -67,25 +67,25 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Confirm changes");
+        await page.GetButtonByText("Confirm changes").ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
         await page.AssertFlashMessageAsync(expectedHeader: "Personal details have been updated");
@@ -100,26 +100,26 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.AssertNameInputAsync("Alfred", "The", "Great");
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -133,26 +133,26 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.AssertDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("DateOfBirth", DateOnly.Parse("1 Nov 1990"));
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -166,36 +166,36 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.AssertNameInputAsync("Alfred", "The", "Great");
-        await page.AssertDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickBackLinkAsync();
+        await page.AssertDateInputAsync("DateOfBirth", DateOnly.Parse("1 Nov 1990"));
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -209,40 +209,40 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("name-change-reason-link");
+        await page.GetSummaryListRowByKey("Reason for name change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("other-details-change-reason-link");
+        await page.GetSummaryListRowByKey("Other personal details change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
     }
@@ -256,52 +256,52 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("name-change-reason-link");
+        await page.GetSummaryListRowByKey("Reason for name change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("other-details-change-reason-link");
+        await page.GetSummaryListRowByKey("Other personal details change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonDetailPageAsync(person.PersonId);
     }
@@ -315,34 +315,34 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("name-change-reason-link");
+        await page.GetSummaryListRowByKey("Reason for name change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
     }
@@ -356,34 +356,34 @@ public class EditDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var page = await context.NewPageAsync();
 
         await page.GoToPersonDetailPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryCardByTitle("Personal details").GetActionByText("Change").ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
         await page.FillNameInputsAsync("Alfred", "The", "Great");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsNameChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonNameChangeReason.CorrectingAnError);
+        await page.SelectChangeReasonAsync("Reason", PersonNameChangeReason.CorrectingAnError);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("change-details-link");
+        await page.GetSummaryListRowByKey("Full name").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsPageAsync(person.PersonId);
-        await page.FillDateInputAsync(DateOnly.Parse("1 Nov 1990"));
-        await page.ClickContinueButtonAsync();
+        await page.GetFieldByName<DateInputLocator>("DateOfBirth").FillAsync(DateOnly.Parse("1 Nov 1990"));
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.SelectChangeReasonAsync("change-reason-options", PersonDetailsChangeReason.AnotherReason, "Some reason");
+        await page.SelectChangeReasonAsync("Reason", PersonDetailsChangeReason.AnotherReason, "Some reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
-        await page.ClickLinkForElementWithTestIdAsync("other-details-change-reason-link");
+        await page.GetSummaryListRowByKey("Other personal details change").ChangeLink.ClickAsync();
 
         await page.AssertOnPersonEditDetailsOtherDetailsChangeReasonPageAsync(person.PersonId);
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnPersonEditDetailsCheckAnswersPageAsync(person.PersonId);
     }

@@ -7,6 +7,13 @@
 
 <h1>Hello @User.FindFirstValue("person_id")</h1>
 
-<div data-testid="trn">@User.FindFirstValue(AuthorizeAccessClaimTypes.Trn)</div>
-
-<div data-testid="trn-request-id">@User.FindFirstValue(AuthorizeAccessClaimTypes.TrnRequestId)</div>
+<govuk-summary-list>
+    <row>
+        <key>TRN</key>
+        <value>@User.FindFirstValue(AuthorizeAccessClaimTypes.Trn)</value>
+    </row>
+    <row>
+        <key>TRN request ID</key>
+        <value>@User.FindFirstValue(AuthorizeAccessClaimTypes.TrnRequestId)</value>
+    </row>
+</govuk-summary-list>

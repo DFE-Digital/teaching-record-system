@@ -23,15 +23,15 @@ public class TrnRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GotoAsync("/support-tasks/trn-requests");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}")}");
+        await page.GetTaskLinkBySubject($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/matches");
 
-        await page.CheckAsync($"label{TextIsSelector("Create a new record from it")}");
-        await page.ClickContinueButtonAsync();
+        await page.ClickRadioByLabelAsync("Create a new record from it");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers");
-        await page.ClickGovUkButtonAsync("Confirm and create record");
+        await page.GetButtonByText("Confirm and create record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/trn-requests");
 
@@ -89,20 +89,20 @@ public class TrnRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GotoAsync("/support-tasks/trn-requests");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}")}");
+        await page.GetTaskLinkBySubject($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/matches");
 
-        await page.CheckAsync("label:text-is('Merge it with Record A')");
-        await page.ClickContinueButtonAsync();
+        await page.ClickRadioByLabelAsync("Merge it with Record A");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge");
-        await page.CheckAsync($"label{HasTextSelector(matchedPerson1.MiddleName)}");
-        await page.CheckAsync($"label{HasTextSelector(requestData.NationalInsuranceNumber)}");
-        await page.ClickContinueButtonAsync();
+        await page.ClickRadioByLabelAsync(matchedPerson1.MiddleName, exact: false);
+        await page.ClickRadioByLabelAsync(requestData.NationalInsuranceNumber!, exact: false);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers");
-        await page.ClickGovUkButtonAsync("Confirm and update existing record");
+        await page.GetButtonByText("Confirm and update existing record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/trn-requests");
 
@@ -150,13 +150,13 @@ public class TrnRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GotoAsync("/support-tasks/trn-requests");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}")}");
+        await page.GetTaskLinkBySubject($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/matches");
-        await page.ClickGovUkButtonAsync("Create a record from this request");
+        await page.GetButtonByText("Create a record from this request").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers");
-        await page.ClickGovUkButtonAsync("Confirm and create record");
+        await page.GetButtonByText("Confirm and create record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/trn-requests");
 
@@ -208,16 +208,16 @@ public class TrnRequestTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.GotoAsync("/support-tasks/trn-requests");
 
-        await page.ClickAsync($".trs-task-link__name{TextIsSelector($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}")}");
+        await page.GetTaskLinkBySubject($"{requestData.FirstName} {requestData.MiddleName} {requestData.LastName}").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/matches");
-        await page.ClickGovUkButtonAsync("Merge this request with Record A");
+        await page.GetButtonByText("Merge this request with Record A").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/merge");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.WaitForUrlPathAsync($"/support-tasks/trn-requests/{supportTask.SupportTaskReference}/resolve/check-answers");
-        await page.ClickGovUkButtonAsync("Confirm and update existing record");
+        await page.GetButtonByText("Confirm and update existing record").ClickAsync();
 
         await page.WaitForUrlPathAsync("/support-tasks/trn-requests");
 

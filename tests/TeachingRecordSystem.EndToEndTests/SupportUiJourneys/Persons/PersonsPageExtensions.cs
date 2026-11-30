@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Persons;
 
 public static class PersonsPageExtensions
@@ -25,18 +23,6 @@ public static class PersonsPageExtensions
     public static Task AssertOnPersonQualificationsPageAsync(this IPage page, Guid personId) =>
         page.WaitForUrlPathAsync($"/persons/{personId}/qualifications");
 
-    public static Task AssertOnPersonEditNamePageAsync(this IPage page, Guid personId) =>
-        page.WaitForUrlPathAsync($"/persons/{personId}/edit-name");
-
-    public static Task AssertOnPersonEditNameConfirmPageAsync(this IPage page, Guid personId) =>
-        page.WaitForUrlPathAsync($"/persons/{personId}/edit-name/confirm");
-
-    public static Task AssertOnPersonEditDateOfBirthPageAsync(this IPage page, Guid personId) =>
-        page.WaitForUrlPathAsync($"/persons/{personId}/edit-date-of-birth");
-
-    public static Task AssertOnPersonEditDateOfBirthConfirmPageAsync(this IPage page, Guid personId) =>
-        page.WaitForUrlPathAsync($"/persons/{personId}/edit-date-of-birth/confirm");
-
     public static Task AssertOnPersonEditDetailsPageAsync(this IPage page, Guid personId) =>
         page.WaitForUrlPathAsync($"/persons/{personId}/edit-details");
 
@@ -48,9 +34,6 @@ public static class PersonsPageExtensions
 
     public static Task AssertOnPersonEditDetailsCheckAnswersPageAsync(this IPage page, Guid personId) =>
         page.WaitForUrlPathAsync($"/persons/{personId}/edit-details/check-answers");
-
-    public static Task AssertOnAddPersonIndexPageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/persons/add");
 
     public static Task AssertOnAddPersonPersonalDetailsPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/persons/add/personal-details");
@@ -76,9 +59,20 @@ public static class PersonsPageExtensions
     public static Task AssertOnMergePersonMergePageAsync(this IPage page, Guid personId) =>
         page.WaitForUrlPathAsync($"/persons/{personId}/merge/merge");
 
-    public static Task AssertOnMergePersonReasonPageAsync(this IPage page, Guid personId) =>
-        page.WaitForUrlPathAsync($"/persons/{personId}/merge/reason");
-
     public static Task AssertOnMergePersonCheckAnswersPageAsync(this IPage page, Guid personId) =>
         page.WaitForUrlPathAsync($"/persons/{personId}/merge/check-answers");
+
+    public static async Task FillNameInputsAsync(this IPage page, string firstName, string middleName, string lastName)
+    {
+        await page.GetTextInputByLabel("First name").Input.FillAsync(firstName);
+        await page.GetTextInputByLabel("Middle name (optional)").Input.FillAsync(middleName);
+        await page.GetTextInputByLabel("Last name").Input.FillAsync(lastName);
+    }
+
+    public static async Task AssertNameInputAsync(this IPage page, string firstName, string middleName, string lastName)
+    {
+        await Expect(page.GetTextInputByLabel("First name").Input).ToHaveValueAsync(firstName);
+        await Expect(page.GetTextInputByLabel("Middle name (optional)").Input).ToHaveValueAsync(middleName);
+        await Expect(page.GetTextInputByLabel("Last name").Input).ToHaveValueAsync(lastName);
+    }
 }

@@ -31,79 +31,79 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", route.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(route.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.FillDateInputAsync("TrainingStartDate", startDate);
-        await page.FillDateInputAsync("TrainingEndDate", endDate);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("TrainingStartDate").FillAsync(startDate);
+        await page.GetFieldByName<DateInputLocator>("TrainingEndDate").FillAsync(endDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddTrainingProviderAsync();
         await page.EnterTrainingProviderAsync(setProviderName);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddDegreeTypePageAsync();
         await page.EnterDegreeTypeAsync(setDegreeType);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(TrainingAgeSpecialismType.FoundationStage);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "some reason");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "some reason");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddDegreeTypePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddTrainingProviderAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
     }
@@ -132,52 +132,52 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.FillDateInputAsync("TrainingStartDate", startDate);
-        await page.FillDateInputAsync("TrainingEndDate", endDate);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("TrainingStartDate").FillAsync(startDate);
+        await page.GetFieldByName<DateInputLocator>("TrainingEndDate").FillAsync(endDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddTrainingProviderAsync();
         await page.EnterTrainingProviderAsync(setProviderName);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddDegreeTypePageAsync();
         await page.EnterDegreeTypeAsync(setDegreeType);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(TrainingAgeSpecialismType.KeyStage1);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "some reason");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "This is an additional reason");
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "some reason");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.Yes, "This is an additional reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickGovUkButtonAsync("Confirm and add route");
+        await page.GetButtonByText("Confirm and add route").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
     }
@@ -200,42 +200,42 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "some reason");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "some reason");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
     }
@@ -266,47 +266,47 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddHoldsFromPageAsync();
-        await page.FillDateInputAsync(holdsFrom);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("HoldsFrom").FillAsync(holdsFrom);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddInductionExemptionPageAsync();
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(TrainingAgeSpecialismType.KeyStage1);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "this is the change reason detail");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "This is an additional reason");
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "this is the change reason detail");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.Yes, "This is an additional reason");
 
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickGovUkButtonAsync("Confirm and add route");
+        await page.GetButtonByText("Confirm and add route").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
     }
@@ -337,70 +337,70 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddHoldsFromPageAsync();
-        await page.FillDateInputAsync(holdsFrom);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("HoldsFrom").FillAsync(holdsFrom);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddInductionExemptionPageAsync();
-        await page.SetCheckedAsync($"label:text-is('Yes')", true);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.CheckRadioByLabelAsync("Does this route provide them with an induction exemption?", "Yes");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(TrainingAgeSpecialismType.KeyStage1);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "some change reason");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.Yes, "This is an additional reason");
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "some change reason");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.Yes, "This is an additional reason");
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddInductionExemptionPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddHoldsFromPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
     }
@@ -429,50 +429,50 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         await page.GoToPersonQualificationsPageAsync(person.PersonId);
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
-        await page.ClickGovUkButtonAsync("Add a route");
+        await page.GetButtonByText("Add a route").ClickAsync();
 
         await page.AssertOnRouteAddRoutePageAsync();
-        await page.FillAsync($"label:text-is('Enter the route type')", setRoute.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetByLabel("Enter the route type", new() { Exact = true }).FillAsync(setRoute.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStatusPageAsync();
         await page.SelectStatusAsync(status);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.FillDateInputAsync("TrainingStartDate", startDate);
-        await page.FillDateInputAsync("TrainingEndDate", endDate);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("TrainingStartDate").FillAsync(startDate);
+        await page.GetFieldByName<DateInputLocator>("TrainingEndDate").FillAsync(endDate);
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddTrainingProviderAsync();
         await page.EnterTrainingProviderAsync(setProviderName);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddDegreeTypePageAsync();
         await page.EnterDegreeTypeAsync(setDegreeType);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(setCountry);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(TrainingAgeSpecialismType.KeyStage1);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddSubjectsPageAsync();
         // test that page is optional so don't fill it in
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddChangeReasonPage();
-        await page.SelectRouteChangeReasonOption(ChangeReasonOption.AnotherReason.ToString(), "reason 1");
-        await page.SelectProvideAdditionalInformationAsync("provide-more-information-options", ProvideMoreInformationOption.No);
+        await page.SelectChangeReasonAsync("ChangeReason", ChangeReasonOption.AnotherReason, "reason 1");
+        await page.SelectProvideAdditionalInformationAsync("ProvideAdditionalInformation", ProvideMoreInformationOption.No);
         await page.SelectUploadEvidenceAsync(false);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
 
@@ -487,88 +487,88 @@ public class AddRouteToProfessionalStatusTests(HostFixture hostFixture) : TestBa
         var editTrainingProvider = (await TestData.ReferenceDataCache.GetTrainingProvidersAsync())
             .SingleRandom();
 
-        await page.ClickLinkForElementWithTestIdAsync("add-start-date-link");
+        await page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.FillDateInputAsync("TrainingStartDate", editStartDate);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("TrainingStartDate").FillAsync(editStartDate);
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-start-date-link");
+        await page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-end-date-link");
+        await page.GetSummaryListRowByKey("End date").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.FillDateInputAsync("TrainingEndDate", editEndDate);
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetFieldByName<DateInputLocator>("TrainingEndDate").FillAsync(editEndDate);
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-end-date-link");
+        await page.GetSummaryListRowByKey("End date").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddStartAndEndDatePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-training-provider-link");
+        await page.GetSummaryListRowByKey("Training provider").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddTrainingProviderAsync();
         await page.EnterTrainingProviderAsync(editTrainingProvider.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-training-provider-link");
+        await page.GetSummaryListRowByKey("Training provider").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddTrainingProviderAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-degree-type-link");
+        await page.GetSummaryListRowByKey("Degree type").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddDegreeTypePageAsync();
         await page.EnterDegreeTypeAsync(editDegreeType.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-degree-type-link");
+        await page.GetSummaryListRowByKey("Degree type").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddDegreeTypePageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-country-link");
+        await page.GetSummaryListRowByKey("Country of training").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddCountryAsync();
         await page.EnterCountryAsync(editCountry.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-country-link");
+        await page.GetSummaryListRowByKey("Country of training").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddCountryAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-age-range-link");
+        await page.GetSummaryListRowByKey("Age range").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddAgeRangeAsync();
         await page.SelectAgeRangeAsync(editAgeRange);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-age-range-link");
+        await page.GetSummaryListRowByKey("Age range").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddAgeRangeAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-subjects-link");
+        await page.GetSummaryListRowByKey("Subjects").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddSubjectsPageAsync();
         await page.EnterSubjectAsync(editSubject.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickGovUkButtonAsync("Continue");
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
         await page.AssertOnRouteAddCheckYourAnswersPage();
-        await page.ClickLinkForElementWithTestIdAsync("add-subjects-link");
+        await page.GetSummaryListRowByKey("Subjects").ChangeLink.ClickAsync();
         await page.AssertOnRouteAddSubjectsPageAsync();
-        await page.ClickBackLinkAsync();
+        await page.BackLink.ClickAsync();
 
         await page.AssertOnRouteAddCheckYourAnswersPage();
 
-        await page.AssertContentEqualsAsync(editStartDate.ToString(WebConstants.DateDisplayFormat), "Start date");
-        await page.AssertContentEqualsAsync(editEndDate.ToString(WebConstants.DateDisplayFormat), "End date");
-        await page.AssertContentContainsAsync(editDegreeType.Name, "Degree type");
-        await page.AssertContentEqualsAsync(editAgeRange.GetDisplayName()!, "Age range");
-        await page.AssertContentContainsAsync(editCountry.Name, "Country of training");
-        await page.AssertContentContainsAsync(editSubject.Name, "Subjects");
-        await page.AssertContentContainsAsync(editTrainingProvider.Name, "Training provider");
+        await Expect(page.GetSummaryListRowByKey("Start date").Value).ToHaveTextAsync(editStartDate.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("End date").Value).ToHaveTextAsync(editEndDate.ToString(WebConstants.DateDisplayFormat));
+        await Expect(page.GetSummaryListRowByKey("Degree type").Value).ToContainTextAsync(editDegreeType.Name);
+        await Expect(page.GetSummaryListRowByKey("Age range").Value).ToHaveTextAsync(editAgeRange.GetDisplayName()!);
+        await Expect(page.GetSummaryListRowByKey("Country of training").Value).ToContainTextAsync(editCountry.Name);
+        await Expect(page.GetSummaryListRowByKey("Subjects").Value).ToContainTextAsync(editSubject.Name);
+        await Expect(page.GetSummaryListRowByKey("Training provider").Value).ToContainTextAsync(editTrainingProvider.Name);
     }
 }

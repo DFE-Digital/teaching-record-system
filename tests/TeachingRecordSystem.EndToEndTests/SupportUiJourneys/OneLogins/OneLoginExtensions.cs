@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.OneLogins;
 
 public static class OneLoginExtensions
@@ -11,5 +9,5 @@ public static class OneLoginExtensions
         page.WaitForUrlPathAsync($"/one-logins/{subject}");
 
     public static Task ClickDisconnectRecordButtonAsync(this IPage page) =>
-        page.ClickLinkForElementWithTestIdAsync("disconnect-record-button");
+        page.GetButtonByText("Disconnect record").ClickAsync();
 }

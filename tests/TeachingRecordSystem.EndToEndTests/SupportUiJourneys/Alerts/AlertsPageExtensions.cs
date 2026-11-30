@@ -1,12 +1,7 @@
-using Microsoft.Playwright;
-
 namespace TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Alerts;
 
 public static class AlertsPageExtensions
 {
-    public static Task GoToAddAlertPageAsync(this IPage page, Guid personId) =>
-        page.GotoAsync($"/alerts/add?personId={personId}");
-
     public static Task GoToEditAlertDetailsPageAsync(this IPage page, Guid alertId) =>
         page.GotoAsync($"/alerts/{alertId}/details");
 
@@ -28,32 +23,17 @@ public static class AlertsPageExtensions
     public static Task GoToDeleteAlertPageAsync(this IPage page, Guid alertId) =>
         page.GotoAsync($"/alerts/{alertId}/delete");
 
-    public static Task ClickAddAlertPersonAlertsPageAsync(this IPage page) =>
-        page.GetByTestId($"add-alert").ClickAsync();
-
-    public static Task ClickCloseAlertPersonAlertsPageAsync(this IPage page, Guid alertId) =>
-        page.GetByTestId($"close-{alertId}").ClickAsync();
-
-    public static Task ClickViewAlertPersonAlertsPageAsync(this IPage page, Guid alertId) =>
-        page.GetByTestId($"view-alert-link-{alertId}").ClickAsync();
-
     public static Task AssertOnAddAlertTypePageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/alerts/add/type");
 
     public static Task AssertOnAddAlertDetailsPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/alerts/add/details");
 
-    public static Task AssertOnAddAlertConfirmPageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/alerts/add/confirm");
-
     public static Task AssertOnAddAlertLinkPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/alerts/add/link");
 
     public static Task AssertOnAddAlertStartDatePageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/alerts/add/start-date");
-
-    public static Task AssertOnAddAlertEndDatePageAsync(this IPage page) =>
-        page.WaitForUrlPathAsync($"/alerts/add/end-date");
 
     public static Task AssertOnAddAlertReasonPageAsync(this IPage page) =>
         page.WaitForUrlPathAsync($"/alerts/add/reason");
@@ -97,9 +77,6 @@ public static class AlertsPageExtensions
     public static Task AssertOnEditAlertLinkCheckAnswersPageAsync(this IPage page, Guid alertId) =>
         page.WaitForUrlPathAsync($"/alerts/{alertId}/link/check-answers");
 
-    public static Task AssertOnAlertDetailPageAsync(this IPage page, Guid alertId) =>
-        page.WaitForUrlPathAsync($"/alerts/{alertId}");
-
     public static Task AssertOnCloseAlertPageAsync(this IPage page, Guid alertId) =>
         page.WaitForUrlPathAsync($"/alerts/{alertId}/close");
 
@@ -120,24 +97,4 @@ public static class AlertsPageExtensions
 
     public static Task AssertOnDeleteAlertCheckAnswersPageAsync(this IPage page, Guid alertId) =>
         page.WaitForUrlPathAsync($"/alerts/{alertId}/delete/check-answers");
-
-    public static Task ClickDeactivateButtonAsync(this IPage page) =>
-        page.ClickGovUkButtonAsync("Mark alert as inactive");
-
-    public static Task ClickReactivateButtonAsync(this IPage page) =>
-        page.ClickGovUkButtonAsync("Remove inactive status");
-
-    public static async Task SubmitAddAlertIndexPageAsync(this IPage page, string alertType, string? details, string link, DateOnly startDate)
-    {
-        await page.AssertOnAddAlertTypePageAsync();
-        await page.FillAsync("label:text-is('Alert type')", alertType);
-        if (details != null)
-        {
-            await page.FillAsync("label:text-is('Details')", details);
-        }
-
-        await page.FillAsync("label:text-is('Link')", link);
-        await page.FillDateInputAsync(startDate);
-        await page.ClickContinueButtonAsync();
-    }
 }

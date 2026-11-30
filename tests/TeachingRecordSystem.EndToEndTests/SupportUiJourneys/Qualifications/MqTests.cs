@@ -1,4 +1,3 @@
-using Microsoft.Playwright;
 using TeachingRecordSystem.Core.DataStore.Postgres.Models;
 using TeachingRecordSystem.EndToEndTests.SupportUiJourneys.Persons;
 using TeachingRecordSystem.SupportUi.Pages.Mqs.AddMq;
@@ -34,41 +33,41 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
 
-        await page.ClickGovUkButtonAsync("Add a mandatory qualification");
+        await page.GetButtonByText("Add a mandatory qualification").ClickAsync();
 
         await page.AssertOnAddMqProviderPageAsync();
 
-        await page.FillAsync($"label:text-is('Enter a training provider')", mqEstablishment.Name);
+        await page.GetByLabel("Enter a training provider", new() { Exact = true }).FillAsync(mqEstablishment.Name);
 
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqSpecialismPageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(specialism.Name)}");
+        await page.ClickRadioByLabelAsync(specialism.Name);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqStartDatePageAsync();
 
-        await page.FillDateInputAsync(startDate);
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(startDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqStatusPageAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(result.ToString())}");
+        await page.ClickRadioByLabelAsync(result.ToString());
 
-        await page.FillDateInputAsync(endDate);
+        await page.GetFieldByName<DateInputLocator>("EndDate").FillAsync(endDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqReasonPageAsync();
 
-        await page.Locator($"label{TextIsSelector(reason.GetDisplayName())}").CheckAsync();
-        await page.Locator("div.govuk-form-group:has-text('Do you want to provide more information?')").Locator("label:text-is('Yes')").CheckAsync();
-        await page.FillAsync("label:text-is('Enter details')", reasonDetail);
-        await page.Locator("div.govuk-form-group:has-text('Do you want to upload evidence?')").Locator("label:text-is('Yes')").CheckAsync();
+        await page.ClickRadioByLabelAsync(reason.GetDisplayName()!);
+        await page.CheckRadioByLabelAsync("Do you want to provide more information?", "Yes");
+        await page.GetCharacterCountByLabel("Enter details").Textarea.FillAsync(reasonDetail);
+        await page.CheckRadioByLabelAsync("Do you want to upload evidence?", "Yes");
         await page
             .GetByLabel("Upload a file")
             .SetInputFilesAsync(
@@ -79,11 +78,11 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
                     Buffer = TestData.JpegImage
                 });
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnAddMqCheckAnswersPageAsync();
 
-        await page.ClickGovUkButtonAsync("Confirm and add mandatory qualification");
+        await page.GetButtonByText("Confirm and add mandatory qualification").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
 
@@ -108,20 +107,20 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"provider-change-link-{qualificationId}");
+        await page.GetSummaryListRowByKey("Training provider").ChangeLink.ClickAsync();
 
         await page.AssertOnEditMqProviderPageAsync(qualificationId);
 
-        await page.FillAsync($"label:text-is('Training provider')", newMqEstablishment.Name);
-        await page.FocusAsync("button:text-is('Continue')");
-        await page.ClickContinueButtonAsync();
+        await page.GetByLabel("Training provider", new() { Exact = true }).FillAsync(newMqEstablishment.Name);
+        await page.GetButtonByText("Continue").FocusAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqProviderReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqProviderConfirmPageAsync(qualificationId);
 
@@ -139,7 +138,7 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
         var newSpecialism = MandatoryQualificationSpecialism.Visual;
         var changeReason = MqChangeSpecialismReasonOption.ChangeOfSpecialism;
         var changeReasonDetail = "My change reason detail";
-        var person = await TestData.CreatePersonAsync(b => b.WithMandatoryQualification());
+        var person = await TestData.CreatePersonAsync(b => b.WithMandatoryQualification(q => q.WithSpecialism(oldSpecialism)));
         var personId = person.PersonId;
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
 
@@ -150,22 +149,22 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"specialism-change-link-{qualificationId}");
+        await page.GetSummaryListRowByKey("Specialism").ChangeLink.ClickAsync();
 
         await page.AssertOnEditMqSpecialismPageAsync(qualificationId);
 
-        await page.IsCheckedAsync($"label{TextIsSelector(oldSpecialism.GetTitle())}");
+        await Expect(page.GetByLabel(oldSpecialism.GetTitle(), new() { Exact = true })).ToBeCheckedAsync();
 
-        await page.CheckAsync($"label{TextIsSelector(newSpecialism.GetTitle())}");
+        await page.ClickRadioByLabelAsync(newSpecialism.GetTitle());
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqSpecialismReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqSpecialismConfirmPageAsync(qualificationId);
 
@@ -194,20 +193,20 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"start-date-change-link-{qualificationId}");
+        await page.GetSummaryListRowByKey("Start date").ChangeLink.ClickAsync();
 
         await page.AssertOnEditMqStartDatePageAsync(qualificationId);
 
-        await page.FillDateInputAsync(newStartDate);
+        await page.GetFieldByName<DateInputLocator>("StartDate").FillAsync(newStartDate);
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqStartDateReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(changeReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqStartDateConfirmPageAsync(qualificationId);
 
@@ -272,30 +271,30 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"status-change-link-{qualificationId}");
+        await page.GetSummaryListRowByKey("Status").ChangeLink.ClickAsync();
 
         await page.AssertOnEditMqStatusPageAsync(qualificationId);
 
         if (isStatusChange)
         {
-            await page.IsCheckedAsync($"label{TextIsSelector(oldStatus.GetTitle())}");
+            await Expect(page.GetByLabel(oldStatus.GetTitle(), new() { Exact = true })).ToBeCheckedAsync();
 
-            await page.CheckAsync($"label{TextIsSelector(newStatus.GetTitle())}");
+            await page.ClickRadioByLabelAsync(newStatus.GetTitle());
         }
 
         if (isEndDateChange)
         {
-            await page.FillDateInputAsync(newEndDate!.Value);
+            await page.GetFieldByName<DateInputLocator>("EndDate").FillAsync(newEndDate!.Value);
         }
 
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqStatusReasonPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(changeReason)}");
+        await page.ClickRadioByLabelAsync(changeReason);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, changeReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnEditMqStatusConfirmPageAsync(qualificationId);
 
@@ -322,18 +321,18 @@ public class MqTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         await page.AssertOnPersonQualificationsPageAsync(person.PersonId);
 
-        await page.ClickLinkForElementWithTestIdAsync($"delete-link-{qualificationId}");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Delete qualification" }).ClickAsync();
 
         await page.AssertOnDeleteMqPageAsync(qualificationId);
 
-        await page.CheckAsync($"label{TextIsSelector(deletionReason.GetDisplayName())}");
+        await page.ClickRadioByLabelAsync(deletionReason.GetDisplayName()!);
         await page.SelectReasonMoreDetailsAsync("Enter details", true, deletionReasonDetail);
         await page.SelectUploadEvidenceAsync(true, "evidence.jpg");
-        await page.ClickContinueButtonAsync();
+        await page.GetButtonByText("Continue").ClickAsync();
 
         await page.AssertOnDeleteMqConfirmPageAsync(qualificationId);
 
-        await page.ClickGovUkButtonAsync("Confirm and delete qualification");
+        await page.GetButtonByText("Confirm and delete qualification").ClickAsync();
 
         await page.AssertOnPersonQualificationsPageAsync(personId);
 
