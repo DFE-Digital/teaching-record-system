@@ -63,7 +63,8 @@ public class NameTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, expectedErrorFieldName, expectedErrorMessage);
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, expectedErrorFieldName, expectedErrorMessage);
             });
 
     [Fact]

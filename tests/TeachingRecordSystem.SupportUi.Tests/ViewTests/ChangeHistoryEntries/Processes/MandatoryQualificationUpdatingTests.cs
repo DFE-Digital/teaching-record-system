@@ -49,10 +49,9 @@ public class MandatoryQualificationUpdatingTests(HostFixture hostFixture) : Chan
         Assert.Contains(MandatoryQualificationSpecialism.Visual.GetTitle(), bodyText);
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
-        Assert.Equal(changeReason.Reason, reasonBlock.GetElementByTestId("reason")?.TrimmedText());
+        Assert.Equal(changeReason.Reason, reasonBlock.FindElementByTestId("reason")?.TrimmedText());
 
-        Assert.Null(entry.GetElementByTestId("previous-data"));
+        Assert.Null(entry.FindElementByTestId("previous-data"));
     }
 
     [Theory]
@@ -97,12 +96,11 @@ public class MandatoryQualificationUpdatingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification updated");
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
 
         var reasonBlockSummary = reasonBlock.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for change", reasonBlockSummary?.TrimmedText());
 
-        reasonBlock.AssertSummaryListRowValueContentMatches("Reason", expectedReasonDetails);
+        Assert.SummaryListHasRow(reasonBlock, "Reason", expectedReasonDetails);
     }
 
     [Fact]
@@ -337,7 +335,7 @@ public class MandatoryQualificationUpdatingTests(HostFixture hostFixture) : Chan
         var entry = await GetEntryHtmlAsync(process.ProcessId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("reason-for-change"));
+        Assert.Null(entry.FindElementByTestId("reason-for-change"));
 
         var bodyText = entry.GetElementsByClassName("govuk-body").SingleOrDefault()?.TrimmedText();
         Assert.Contains("Specialism changed from", bodyText);
@@ -380,7 +378,7 @@ public class MandatoryQualificationUpdatingTests(HostFixture hostFixture) : Chan
 
         // Assert
         AssertTitle(entry, "Mandatory qualification updated");
-        Assert.Null(entry.GetElementByTestId("reason-for-change"));
+        Assert.Null(entry.FindElementByTestId("reason-for-change"));
     }
 
     [Fact]
@@ -422,7 +420,6 @@ public class MandatoryQualificationUpdatingTests(HostFixture hostFixture) : Chan
         AssertTitle(entry, "Mandatory qualification updated");
 
         var reasonBlock = entry.GetElementByTestId("reason-for-change");
-        Assert.NotNull(reasonBlock);
-        Assert.Null(reasonBlock.GetElementByTestId("evidence"));
+        Assert.Null(reasonBlock.FindElementByTestId("evidence"));
     }
 }

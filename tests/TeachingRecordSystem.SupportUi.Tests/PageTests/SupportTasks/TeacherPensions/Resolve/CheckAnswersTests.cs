@@ -90,13 +90,13 @@ public class CheckAnswers(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         // Act
         var response = await HttpClient.SendAsync(request);
         var doc = await Assert.HtmlResponseAsync(response);
-        var firstName = doc.GetSummaryListValueElementByKey("First name");
-        var lastName = doc.GetSummaryListValueElementByKey("Last name");
-        var niNumber = doc.GetSummaryListValueElementByKey("NI number");
-        var dob = doc.GetSummaryListValueElementByKey("Date of birth");
-        var trn = doc.GetSummaryListValueElementByKey("TRN");
-        var evidenceFile = doc.GetSummaryListValueElementByKey("Evidence");
-        var merge = doc.GetSummaryListValueElementByKey("Comments");
+        var firstName = doc.FindSummaryListValueElementByKey("First name");
+        var lastName = doc.FindSummaryListValueElementByKey("Last name");
+        var niNumber = doc.FindSummaryListValueElementByKey("NI number");
+        var dob = doc.FindSummaryListValueElementByKey("Date of birth");
+        var trn = doc.FindSummaryListValueElementByKey("TRN");
+        var evidenceFile = doc.FindSummaryListValueElementByKey("Evidence");
+        var merge = doc.FindSummaryListValueElementByKey("Comments");
 
         // Assert
         Assert.NotNull(firstName);
@@ -157,10 +157,7 @@ public class CheckAnswers(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         };
 
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -450,15 +447,12 @@ public class CheckAnswers(HostFixture hostFixture) : ResolveTeacherPensionsPoten
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
 
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "Teachers’ Pensions duplicate task completed");
+        Assert.NotificationBannerContains(nextPageDoc, "Teachers’ Pensions duplicate task completed");
 
         // The banner links to the record that was kept, not the one that was merged away
-        var banner = nextPageDoc.GetElementsByClassName("govuk-notification-banner").Single();
-        var viewRecordLink = banner.QuerySelector("a");
+        var viewRecordLink = Assert.Single(nextPageDoc.NotificationBanners).Element.QuerySelector("a");
         Assert.NotNull(viewRecordLink);
         Assert.Contains(duplicatePerson1.PersonId.ToString(), viewRecordLink.GetAttribute("href"));
 

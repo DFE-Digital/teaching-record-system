@@ -22,7 +22,7 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var thisTrn = doc.GetElementByTestId("this-trn");
+        var thisTrn = doc.FindElementByTestId("this-trn");
 
         Assert.NotNull(thisTrn);
         Assert.Equal(person.Trn, thisTrn.TrimmedText());
@@ -50,8 +50,7 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var otherTrn = doc.GetChildElementOfTestId<IHtmlInputElement>("other-trn", "input");
-        Assert.NotNull(otherTrn);
+        var otherTrn = doc.GetFieldByName<TextInput>("OtherTrn");
         Assert.Equal(personB.Trn, otherTrn.Value);
     }
 
@@ -65,18 +64,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             person.PersonId,
             CreateState(person));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(null)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(null)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "Enter a TRN");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "Enter a TRN");
     }
 
     [Theory]
@@ -91,18 +88,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             person.PersonId,
             CreateState(person));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(trn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(trn)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "TRN must be a number");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "TRN must be a number");
     }
 
     [Theory]
@@ -117,18 +112,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             person.PersonId,
             CreateState(person));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(trn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(trn)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "TRN must be 7 digits long");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "TRN must be 7 digits long");
     }
 
     [Fact]
@@ -141,18 +134,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             person.PersonId,
             CreateState(person));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(person.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(person.Trn)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "TRN must be for a different record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "TRN must be for a different record");
     }
 
     [Fact]
@@ -167,18 +158,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             person.PersonId,
             CreateState(person));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(newTrn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(newTrn)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "No record found with that TRN");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "No record found with that TRN");
     }
 
     [Fact]
@@ -199,18 +188,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             personA.PersonId,
             CreateState(personA));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(EnterTrnModel.OtherTrn), "The TRN you entered belongs to a deactivated record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(EnterTrnModel.OtherTrn), "The TRN you entered belongs to a deactivated record");
     }
 
     [Fact]
@@ -232,12 +219,9 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             personA.PersonId,
             CreateState(personA));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -279,18 +263,15 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             personA.PersonId,
             CreateState(personA));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.ResponseIsRedirectTo(response,
+        Assert.RedirectsTo(response,
             $"/persons/{personA.PersonId}/merge/matches?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
@@ -314,18 +295,15 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             personA.PersonId,
             CreateState(personA));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.ResponseIsRedirectTo(response,
+        Assert.RedirectsTo(response,
             $"/persons/{personA.PersonId}/merge/matches?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
@@ -340,18 +318,15 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             personA.PersonId,
             CreateState(personA));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.ResponseIsRedirectTo(response,
+        Assert.RedirectsTo(response,
             $"/persons/{personA.PersonId}/merge/matches?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         Assert.Equal(personA.PersonId, journeyInstance.State.PersonAId);
@@ -388,9 +363,8 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         var expectedBackLink = $"/persons/{personA.PersonId}";
         if (expectedPage is not null)
@@ -427,9 +401,8 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         var expectedBackLink = $"/persons/{personA.PersonId}";
         if (expectedPage is not null)
@@ -466,7 +439,7 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").OfType<IHtmlButtonElement>();
         Assert.Collection(buttons,
@@ -502,19 +475,16 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var cancelButton = doc.GetElementByTestId("cancel-button") as IHtmlButtonElement;
+        var cancelButton = doc.FindElementByTestId("cancel-button") as IHtmlButtonElement;
         Assert.NotNull(cancelButton);
         Assert.Equal("Cancel", cancelButton.Name);
 
         // Act
-        var redirectRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var redirectRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var redirectResponse = await HttpClient.SendAsync(redirectRequest);
 
         // Assert
-        Assert.ResponseIsRedirectTo(redirectResponse, $"/persons/{personA.PersonId}");
+        Assert.RedirectsTo(redirectResponse, $"/persons/{personA.PersonId}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -540,14 +510,11 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
                 };
             }));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(personA, journeyInstance))
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(personA, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -559,7 +526,7 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             expectedRedirect = $"{expectedRedirect}/merge/{expectedPage}?{journeyInstance.GetUniqueIdQueryParameter()}";
         }
 
-        Assert.ResponseIsRedirectTo(response, expectedRedirect);
+        Assert.RedirectsTo(response, expectedRedirect);
     }
 
     [Theory]
@@ -584,14 +551,11 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             }));
 
         var checkAnswersUrl = $"/persons/{personA.PersonId}/merge/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{GetRequestPath(personA, journeyInstance)}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}")
-        {
-            Content = new MergePersonPostRequestContentBuilder()
-                .WithOtherTrn(personB.Trn)
-                .WithPrimaryPersonId(personB.PersonId)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new MergePersonPostRequestSubmissionBuilder()
+            .WithOtherTrn(personB.Trn)
+            .WithPrimaryPersonId(personB.PersonId)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"{GetRequestPath(personA, journeyInstance)}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -603,6 +567,6 @@ public class EnterTrnTests(HostFixture hostFixture) : MergePersonTestBase(hostFi
             expectedRedirect = $"{expectedRedirect}/merge/{expectedPage}?{journeyInstance.GetUniqueIdQueryParameter()}";
         }
 
-        Assert.ResponseIsRedirectTo(response, expectedRedirect);
+        Assert.RedirectsTo(response, expectedRedirect);
     }
 }

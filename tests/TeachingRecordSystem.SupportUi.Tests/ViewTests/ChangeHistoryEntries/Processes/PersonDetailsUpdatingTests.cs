@@ -75,33 +75,33 @@ public class PersonDetailsUpdatingTests(HostFixture hostFixture) : ChangeHistory
         {
             Assert.Equal(
                 $"Name changed from {oldDetails.FirstName} {oldDetails.MiddleName} {oldDetails.LastName} to {newDetails.FirstName} {newDetails.MiddleName} {newDetails.LastName}",
-                entry.GetElementByTestId("name")?.TrimmedText());
+                entry.FindElementByTestId("name")?.TrimmedText());
         }
         else
         {
-            Assert.Null(entry.GetElementByTestId("name"));
+            Assert.Null(entry.FindElementByTestId("name"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.DateOfBirth))
         {
             Assert.Equal(
                 $"Date of birth changed from {oldDetails.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)} to {newDetails.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)}",
-                entry.GetElementByTestId("date-of-birth")?.TrimmedText());
+                entry.FindElementByTestId("date-of-birth")?.TrimmedText());
         }
         else
         {
-            Assert.Null(entry.GetElementByTestId("date-of-birth"));
+            Assert.Null(entry.FindElementByTestId("date-of-birth"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.EmailAddress))
         {
             Assert.Equal(
                 $"Email address changed from {oldDetails.EmailAddress} to {newDetails.EmailAddress}",
-                entry.GetElementByTestId("email-address")?.TrimmedText());
+                entry.FindElementByTestId("email-address")?.TrimmedText());
         }
         else
         {
-            Assert.Null(entry.GetElementByTestId("email-address"));
+            Assert.Null(entry.FindElementByTestId("email-address"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.NationalInsuranceNumber))
@@ -110,30 +110,28 @@ public class PersonDetailsUpdatingTests(HostFixture hostFixture) : ChangeHistory
             var newNino = NationalInsuranceNumber.Parse(newDetails.NationalInsuranceNumber!).ToDisplayString();
             Assert.Equal(
                 $"National Insurance number changed from {oldNino} to {newNino}",
-                entry.GetElementByTestId("national-insurance-number")?.TrimmedText());
+                entry.FindElementByTestId("national-insurance-number")?.TrimmedText());
         }
         else
         {
-            Assert.Null(entry.GetElementByTestId("national-insurance-number"));
+            Assert.Null(entry.FindElementByTestId("national-insurance-number"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.Gender))
         {
             Assert.Equal(
                 $"Gender changed from {oldDetails.Gender?.GetDisplayName()} to {newDetails.Gender?.GetDisplayName()}",
-                entry.GetElementByTestId("gender")?.TrimmedText());
+                entry.FindElementByTestId("gender")?.TrimmedText());
         }
         else
         {
-            Assert.Null(entry.GetElementByTestId("gender"));
+            Assert.Null(entry.FindElementByTestId("gender"));
         }
 
-        entry.AssertSummaryListRowValue("change-reason", "Reason", v =>
-            Assert.Equal(changeReason.Details, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("change-reason", "Additional information", v =>
-            Assert.Equal(changeReason.AdditionalInformation, v.TrimmedText()));
-        entry.AssertSummaryListRowValue("change-reason", "Evidence", v =>
-            Assert.Equal($"{changeReason.EvidenceFile!.Name} (opens in new tab)", v.TrimmedText()));
+        var changeReasonSection = entry.GetElementByTestId("change-reason");
+        Assert.SummaryListHasRow(changeReasonSection, "Reason", changeReason.Details);
+        Assert.SummaryListHasRow(changeReasonSection, "Additional information", changeReason.AdditionalInformation);
+        Assert.SummaryListHasRow(changeReasonSection, "Evidence", $"{changeReason.EvidenceFile!.Name} (opens in new tab)");
     }
 
     [Fact]
@@ -175,11 +173,11 @@ public class PersonDetailsUpdatingTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Record updated");
 
-        Assert.NotNull(entry.GetElementByTestId("name"));
-        Assert.Null(entry.GetElementByTestId("date-of-birth"));
-        Assert.Null(entry.GetElementByTestId("email-address"));
-        Assert.Null(entry.GetElementByTestId("national-insurance-number"));
-        Assert.Null(entry.GetElementByTestId("gender"));
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.NotNull(entry.FindElementByTestId("name"));
+        Assert.Null(entry.FindElementByTestId("date-of-birth"));
+        Assert.Null(entry.FindElementByTestId("email-address"));
+        Assert.Null(entry.FindElementByTestId("national-insurance-number"));
+        Assert.Null(entry.FindElementByTestId("gender"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 }

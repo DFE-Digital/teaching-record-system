@@ -10,19 +10,17 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var person = await TestData.CreatePersonAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/notes/add")
+        var request = new FormSubmission($"/persons/{person.PersonId}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", "" }
-            }
-        };
+            { "Content", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Content", "Enter text for the note");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Content", "Enter text for the note");
     }
 
     [Fact]
@@ -33,20 +31,16 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = Faker.Lorem.Paragraph();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/notes/add")
+        var request = new FormSubmission($"/persons/{person.PersonId}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", content }
-            }
-        };
+            { "Content", content }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/notes", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/notes");
 
         var note = await WithDbContextAsync(dbContext => dbContext.Notes.SingleOrDefaultAsync(n => n.PersonId == person.PersonId));
         Assert.NotNull(note);
@@ -68,21 +62,16 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = Faker.Lorem.Paragraph();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/notes/add")
+        var request = new FormSubmission($"/persons/{person.PersonId}/notes/add")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Content", content },
-                { "File", (CreateEvidenceFileBinaryContent(), "Attachment.jpeg") }
-            }
-        };
+            { "Content", content }
+        }.AddFile("File", CreateEvidenceFileBinaryContent(), "Attachment.jpeg").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/notes", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/notes");
 
         var note = await WithDbContextAsync(dbContext => dbContext.Notes.SingleOrDefaultAsync(n => n.PersonId == person.PersonId));
         Assert.NotNull(note);
@@ -112,10 +101,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         var request = new HttpRequestMessage(httpMethod, $"/persons/{person.PersonId}/notes/add");
         if (httpMethod == HttpMethod.Post)
         {
-            request.Content = new FormUrlEncodedContentBuilder
+            request.Content = new FormSubmission(request.RequestUri!.ToString())
             {
                 { "Content", Faker.Lorem.Paragraph() }
-            };
+            }.ToContent();
         }
 
         // Act

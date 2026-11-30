@@ -161,7 +161,8 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "Enter an end date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "Enter an end date");
     }
 
     [Fact]
@@ -172,16 +173,14 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = TimeProvider.Today.AddDays(2);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "End date cannot be in the future");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "End date cannot be in the future");
     }
 
     [Fact]
@@ -192,16 +191,14 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = alert.StartDate!.Value.AddDays(-2);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "End date must be after the start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "End date must be after the start date");
     }
 
     [Fact]
@@ -212,16 +209,14 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = alert.EndDate;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "Enter a different end date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "Enter a different end date");
     }
 
     [Fact]
@@ -232,10 +227,7 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = alert.EndDate!.Value.AddDays(-5);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -252,10 +244,7 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         var (person, alert) = await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/end-date?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -290,9 +279,9 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(DateOnly? newEndDate)
+    private static HttpRequestMessage CreatePostRequest(string url, DateOnly? newEndDate)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
 
         if (newEndDate is not null)
         {
@@ -301,6 +290,6 @@ public class IndexTests(HostFixture hostFixture) : EndDateTestBase(hostFixture),
             builder.Add("EndDate.Year", $"{newEndDate:yyyy}");
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

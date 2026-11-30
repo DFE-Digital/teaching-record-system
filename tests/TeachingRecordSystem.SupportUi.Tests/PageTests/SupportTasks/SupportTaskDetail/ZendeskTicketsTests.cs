@@ -49,8 +49,8 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var document = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(document.GetElementByTestId("zendesk-ticket-0"));
-        Assert.NotNull(document.GetElementByTestId("zendesk-ticket-new"));
+        Assert.Null(document.FindElementByTestId("zendesk-ticket-0"));
+        Assert.NotNull(document.FindElementByTestId("zendesk-ticket-new"));
     }
 
     [Fact]
@@ -61,16 +61,11 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         var ticketUrl1 = "https://example.zendesk.com/agent/tickets/123";
         var ticketUrl2 = "https://example.zendesk.com/agent/tickets/456";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", "" },
-                { "TicketUrls", ticketUrl2 }
-            }
-        };
+            { "TicketUrls", "" },
+            { "TicketUrls", ticketUrl2 }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -91,12 +86,7 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         // Arrange
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets?handler=AddTicket")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets?handler=AddTicket").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -120,27 +110,21 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         var ticketUrl1 = "https://example.zendesk.com/agent/tickets/123";
         var ticketUrl2 = "https://example.zendesk.com/agent/tickets/456";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", ticketUrl1 },
-                { "TicketUrls", ticketUrl2 }
-            }
-        };
+            { "TicketUrls", ticketUrl1 },
+            { "TicketUrls", ticketUrl2 }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
 
         // Assert
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Zendesk tickets updated");
+        Assert.NotificationBannerContains(redirectDoc, "Zendesk tickets updated");
 
         var details = redirectDoc.GetElementByTestId("zendesk-tickets");
-        Assert.NotNull(details);
         Assert.True(details.HasAttribute("open"));
 
         var updatedSupportTask = await WithDbContextAsync(dbContext =>
@@ -172,15 +156,10 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync();
         var returnUrl = "/support-tasks/active?sortBy=Source";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets?returnUrl={Uri.EscapeDataString(returnUrl)}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/zendesk-tickets?returnUrl={Uri.EscapeDataString(returnUrl)}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", "https://example.zendesk.com/agent/tickets/123" }
-            }
-        };
+            { "TicketUrls", "https://example.zendesk.com/agent/tickets/123" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -194,8 +173,8 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
         Assert.Contains($"returnUrl={Uri.EscapeDataString(returnUrl)}", location);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.Equal(returnUrl, redirectDoc.GetElementsByClassName("govuk-back-link").Single().GetAttribute("href"));
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.Equal(returnUrl, redirectDoc.BackLink?.Href);
     }
 
     [Fact]
@@ -220,15 +199,10 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithClientApplicationUserId(applicationUser.UserId)
                     .WithZendeskTickets(existingTicketUrl));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", updatedTicketUrl }
-            }
-        };
+            { "TicketUrls", updatedTicketUrl }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -286,15 +260,10 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithZendeskTickets(existingTicketUrl1)
                     .WithZendeskTickets(existingTicketUrl2));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", "" },
-            }
-        };
+            { "TicketUrls", "" },
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -353,16 +322,11 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithClientApplicationUserId(applicationUser.UserId)
                     .WithZendeskTickets(existingTicketUrl));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", updatedTicketUrl1 },
-                { "TicketUrls", updatedTicketUrl2 }
-            }
-        };
+            { "TicketUrls", updatedTicketUrl1 },
+            { "TicketUrls", updatedTicketUrl2 }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -417,24 +381,19 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithClientApplicationUserId(applicationUser.UserId)
                     .WithZendeskTickets(existingTicketUrl));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", existingTicketUrl }
-            }
-        };
+            { "TicketUrls", existingTicketUrl }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
 
-        Assert.Empty(redirectDoc.GetElementsByClassName("govuk-notification-banner"));
+        Assert.Empty(redirectDoc.NotificationBanners);
 
         var updatedSupportTask = await WithDbContextAsync(dbContext =>
             dbContext.SupportTasks.SingleAsync(
@@ -469,15 +428,10 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithClientApplicationUserId(applicationUser.UserId)
                     .WithStatus(SupportTaskStatus.Open));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", addedTicketUrl }
-            }
-        };
+            { "TicketUrls", addedTicketUrl }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -534,15 +488,10 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithStatus(SupportTaskStatus.Open)
                     .WithZendeskTickets(existingTicketUrl1, existingTicketUrl2));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", existingTicketUrl1 }
-            }
-        };
+            { "TicketUrls", existingTicketUrl1 }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -598,25 +547,18 @@ public class ZendeskTicketsTests(HostFixture hostFixture) : TestBase(hostFixture
                     .WithCreatedOn(new DateTime(2025, 1, 22, 1, 1, 1))
                     .WithClientApplicationUserId(applicationUser.UserId));
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}/zendesk-tickets")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TicketUrls", ticketUrl1 },
-                { "TicketUrls", ticketUrl2 },
-                { "TicketUrls", invalidTicketUrl }
-            }
-        };
+            { "TicketUrls", ticketUrl1 },
+            { "TicketUrls", ticketUrl2 },
+            { "TicketUrls", invalidTicketUrl }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(
-            response,
-            "TicketUrls-2",
-            "Enter a valid Zendesk URL");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc.Fields.Where(f => f.Name == "TicketUrls").ElementAt(2), "Enter a valid Zendesk URL");
     }
 }

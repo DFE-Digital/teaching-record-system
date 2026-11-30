@@ -32,15 +32,14 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var heading = doc.QuerySelector("h1.govuk-fieldset__heading");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("TrainingAgeSpecialism.AgeRangeType").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -76,7 +75,8 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "TrainingAgeSpecialism.AgeRangeType", "Enter an age range specialism");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "TrainingAgeSpecialism.AgeRangeType", "Enter an age range specialism");
         }
     }
 
@@ -102,15 +102,12 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, addRouteState);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), TrainingAgeSpecialismType.Range },
-                { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom },
-                { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo }
-            }
-        };
+            { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), TrainingAgeSpecialismType.Range },
+            { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom },
+            { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -118,8 +115,7 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
         // Assert
         Assert.Equal(ageFrom, GetJourneyInstanceState(journeyInstance)!.TrainingAgeSpecialismRangeFrom);
         Assert.Equal(ageTo, GetJourneyInstanceState(journeyInstance)!.TrainingAgeSpecialismRangeTo);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Theory]
@@ -146,22 +142,19 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, addRouteState);
 
-        var contentBuilder = new FormUrlEncodedContentBuilder
+        var submission = new FormSubmission($"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
             { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), radioChoice }
         };
         if (ageFrom is not null)
         {
-            contentBuilder.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom);
+            submission.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom);
         }
         if (ageTo is not null)
         {
-            contentBuilder.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo);
+            submission.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo);
         }
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = contentBuilder
-        };
+        var request = submission.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -193,22 +186,19 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, addRouteState);
 
-        var contentBuilder = new FormUrlEncodedContentBuilder
+        var submission = new FormSubmission($"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
             { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), radioChoice }
         };
         if (ageFrom is not null)
         {
-            contentBuilder.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom);
+            submission.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeFrom), ageFrom);
         }
         if (ageTo is not null)
         {
-            contentBuilder.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo);
+            submission.Add(nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeTo), ageTo);
         }
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = contentBuilder
-        };
+        var request = submission.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -239,21 +229,17 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, addRouteState);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), TrainingAgeSpecialismType.KeyStage4 }
-            }
-        };
+            { nameof(AgeRangeSpecialismModel.TrainingAgeSpecialism.AgeRangeType), TrainingAgeSpecialismType.KeyStage4 }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         Assert.Equal(TrainingAgeSpecialismType.KeyStage4, GetJourneyInstanceState(journeyInstance)!.TrainingAgeSpecialismType);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/subjects?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -276,10 +262,7 @@ public class AgeRangeSpecialismTests(HostFixture hostFixture) : AddRouteTestBase
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, addRouteState);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/age-range?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

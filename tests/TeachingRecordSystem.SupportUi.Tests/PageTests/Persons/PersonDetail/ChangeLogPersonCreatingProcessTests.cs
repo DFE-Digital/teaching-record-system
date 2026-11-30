@@ -46,15 +46,12 @@ public class ChangeLogPersonCreatingProcessTests : TestBase
         doc.AssertHasChangeHistoryEntry(process.ProcessId, "Record created manually", createdByUser.Name, process.CreatedOn);
 
         var name = doc.GetElementByTestId("name");
-        Assert.NotNull(name);
         Assert.Equal($"Record created for {person.FirstName} {person.MiddleName} {person.LastName}", name!.TrimmedText());
 
-        doc.AssertSummaryListRowValue("create-reason", "Reason", v =>
-            Assert.Equal(changeReason.Details, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("create-reason", "Additional information", v =>
-            Assert.Equal(changeReason.AdditionalInformation, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("create-reason", "Evidence", v =>
-            Assert.Equal($"{evidenceFile.Name} (opens in new tab)", v.TrimmedText()));
+        var createReasonSection = doc.GetElementByTestId("create-reason");
+        Assert.SummaryListHasRow(createReasonSection, "Reason", changeReason.Details);
+        Assert.SummaryListHasRow(createReasonSection, "Additional information", changeReason.AdditionalInformation);
+        Assert.SummaryListHasRow(createReasonSection, "Evidence", $"{evidenceFile.Name} (opens in new tab)");
     }
 
     [Fact]
@@ -75,7 +72,7 @@ public class ChangeLogPersonCreatingProcessTests : TestBase
 
         doc.AssertHasChangeHistoryEntry(process.ProcessId, "Record created manually", createdByUser.Name, process.CreatedOn);
 
-        Assert.Null(doc.GetElementByTestId("create-reason"));
+        Assert.Null(doc.FindElementByTestId("create-reason"));
     }
 
     [Fact]

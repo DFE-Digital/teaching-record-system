@@ -67,14 +67,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteAlertTestBase(ho
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(alert.AlertType!.Name, doc.GetSummaryListValueByKey("Alert type"));
-        Assert.Equal(alert.Details, doc.GetSummaryListValueByKey("Details"));
-        Assert.Equal(populateOptional ? $"{alert.ExternalLink} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Link"));
-        Assert.Equal(alert.StartDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Start date"));
-        Assert.Equal(isOpenAlert ? WebConstants.EmptyFallbackContent : alert.EndDate!.Value.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("End date"));
-        Assert.Equal(journeyInstance.State.DeleteReason?.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        //Assert.Equal(populateOptional ? journeyInstance.State.DeleteReasonDetail : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Additional information"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Evidence"));
+        Assert.SummaryListHasRow(doc, "Alert type", alert.AlertType!.Name);
+        Assert.SummaryListHasRow(doc, "Details", alert.Details);
+        Assert.SummaryListHasRow(doc, "Link", populateOptional ? $"{alert.ExternalLink} (opens in new tab)" : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Start date", alert.StartDate!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "End date", isOpenAlert ? WebConstants.EmptyFallbackContent : alert.EndDate!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Reason", journeyInstance.State.DeleteReason?.GetDisplayName());
+        //Assert.SummaryListHasRow(doc, "Additional information", populateOptional ? journeyInstance.State.DeleteReasonDetail : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Evidence", populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent);
     }
 
     [Theory]
@@ -134,8 +134,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteAlertTestBase(ho
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Alert deleted");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Alert deleted");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -166,10 +166,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteAlertTestBase(ho
         var (person, alert) = isOpenAlert ? await CreatePersonWithOpenAlert() : await CreatePersonWithClosedAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

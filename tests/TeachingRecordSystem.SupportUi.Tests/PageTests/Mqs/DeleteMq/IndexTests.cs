@@ -70,17 +70,16 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var deletionReasonOptions = doc.GetElementByTestId("deletion-reason-options");
+        var deletionReasonOptions = doc.FindElementByTestId("deletion-reason-options");
         var deletionReasonRadioButtons = deletionReasonOptions!.GetElementsByTagName("input");
         var selectedDeletionReason = deletionReasonRadioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedDeletionReason);
         Assert.Equal(deletionReason.ToString(), selectedDeletionReason.GetAttribute("value"));
-        var uploadEvidenceRadioButtons = doc.GetElementByTestId("upload-evidence-options")!.GetElementsByTagName("input");
+        var uploadEvidenceRadioButtons = doc.GetElementByTestId("upload-evidence-options").GetElementsByTagName("input");
         var selectedUploadEvidence = uploadEvidenceRadioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedUploadEvidence);
         Assert.Equal("True", selectedUploadEvidence.GetAttribute("value"));
         var uploadedEvidenceLink = doc.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(uploadedEvidenceLink);
     }
 
     [Fact]
@@ -107,19 +106,17 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var qualification = person.Qualifications!.OfType<MandatoryQualification>().Single();
         var journeyInstance = await CreateJourneyInstanceAsync(qualification.QualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Evidence.UploadEvidence", "False" }
-            }
-        };
+            { "Evidence.UploadEvidence", "False" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "DeletionReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "DeletionReason", "Select a reason");
     }
 
     [Fact]
@@ -130,20 +127,18 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var qualification = person.Qualifications!.OfType<MandatoryQualification>().Single();
         var journeyInstance = await CreateJourneyInstanceAsync(qualification.QualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "DeletionReason", MqDeletionReasonOption.ProviderRequest.ToString() },
-                 { "Evidence.UploadEvidence", "" }
-            }
-        };
+             { "DeletionReason", MqDeletionReasonOption.ProviderRequest.ToString() },
+             { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -154,20 +149,18 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var qualification = person.Qualifications!.OfType<MandatoryQualification>().Single();
         var journeyInstance = await CreateJourneyInstanceAsync(qualification.QualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "DeletionReason", MqDeletionReasonOption.ProviderRequest.ToString() },
-                 { "Evidence.UploadEvidence", "True" }
-            }
-        };
+             { "DeletionReason", MqDeletionReasonOption.ProviderRequest.ToString() },
+             { "Evidence.UploadEvidence", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -192,7 +185,8 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -218,8 +212,7 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualification.QualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualification.QualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -229,10 +222,7 @@ public class IndexTests(HostFixture hostFixture) : DeleteMqTestBase(hostFixture)
         var qualification = person.Qualifications!.OfType<MandatoryQualification>().Single();
         var journeyInstance = await CreateJourneyInstanceAsync(qualification.QualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualification.QualificationId}/delete?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

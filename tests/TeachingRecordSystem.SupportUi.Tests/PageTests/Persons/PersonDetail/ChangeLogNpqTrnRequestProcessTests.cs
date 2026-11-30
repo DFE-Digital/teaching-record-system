@@ -114,67 +114,67 @@ public class ChangeLogNpqTrnRequestProcessTests : TestBase
             createdByUser.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
 
         if (changes.HasAnyFlag(PersonDetailsUpdatedEventChanges.NameChange))
         {
             Assert.Equal(
                 $"Name changed from {_oldFirstName} {_oldMiddleName} {_oldLastName} to {newFirstName} {newMiddleName} {newLastName}",
-                item.GetElementByTestId("name")?.TrimmedText());
+                item.FindElementByTestId("name")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("name"));
+            Assert.Null(item.FindElementByTestId("name"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.DateOfBirth))
         {
             Assert.Equal(
                 $"Date of birth changed from {_oldDob.ToString(WebConstants.DateDisplayFormat)} to {newDob.ToString(WebConstants.DateDisplayFormat)}",
-                item.GetElementByTestId("date-of-birth")?.TrimmedText());
+                item.FindElementByTestId("date-of-birth")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("date-of-birth"));
+            Assert.Null(item.FindElementByTestId("date-of-birth"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.EmailAddress))
         {
             Assert.Equal(
                 $"Email address changed from {oldEmail ?? NoneFallbackContent} to {newEmail ?? NoneFallbackContent}",
-                item.GetElementByTestId("email-address")?.TrimmedText());
+                item.FindElementByTestId("email-address")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("email-address"));
+            Assert.Null(item.FindElementByTestId("email-address"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.NationalInsuranceNumber))
         {
             Assert.Equal(
                 $"National Insurance number changed from {oldNino ?? NoneFallbackContent} to {newNino ?? NoneFallbackContent}",
-                item.GetElementByTestId("national-insurance-number")?.TrimmedText());
+                item.FindElementByTestId("national-insurance-number")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("national-insurance-number"));
+            Assert.Null(item.FindElementByTestId("national-insurance-number"));
         }
 
         if (changes.HasFlag(PersonDetailsUpdatedEventChanges.Gender))
         {
             Assert.Equal(
                 $"Gender changed from {oldGender?.GetDisplayName() ?? NoneFallbackContent} to {newGender?.GetDisplayName() ?? NoneFallbackContent}",
-                item.GetElementByTestId("gender")?.TrimmedText());
+                item.FindElementByTestId("gender")?.TrimmedText());
         }
         else
         {
-            Assert.Null(item.GetElementByTestId("gender"));
+            Assert.Null(item.FindElementByTestId("gender"));
         }
 
-        Assert.Equal("A TRN request was resolved to this record.", item.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        item.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(comments, v.TrimmedText()));
-        Assert.Contains("closed.", item.GetElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Equal("A TRN request was resolved to this record.", item.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.SummaryListHasRow(item.GetElementByTestId("change-reason"), "Reason", comments);
+        Assert.Contains("closed.", item.FindElementByTestId("task-closed-message")?.TrimmedText());
     }
 
     [Fact]
@@ -215,13 +215,13 @@ public class ChangeLogNpqTrnRequestProcessTests : TestBase
             createdByUser.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
 
-        Assert.Equal("Record created while resolving a TRN request.", item.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        item.AssertSummaryListRowValue("details", "Name", v => Assert.Equal($"{_firstName} {_middleName} {_lastName}", v.TrimmedText()));
-        Assert.Null(item.GetElementByTestId("change-reason"));
-        Assert.Contains("closed.", item.GetElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Equal("Record created while resolving a TRN request.", item.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.SummaryListHasRow(item.GetElementByTestId("details"), "Name", $"{_firstName} {_middleName} {_lastName}");
+        Assert.Null(item.FindElementByTestId("change-reason"));
+        Assert.Contains("closed.", item.FindElementByTestId("task-closed-message")?.TrimmedText());
     }
 
     [Fact]
@@ -255,13 +255,13 @@ public class ChangeLogNpqTrnRequestProcessTests : TestBase
             createdByUser.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
 
-        Assert.Equal("A TRN request was resolved to this record.", item.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        Assert.Null(item.GetElementByTestId("details"));
-        Assert.Null(item.GetElementByTestId("change-reason"));
-        Assert.Contains("closed.", item.GetElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Equal("A TRN request was resolved to this record.", item.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Null(item.FindElementByTestId("details"));
+        Assert.Null(item.FindElementByTestId("change-reason"));
+        Assert.Contains("closed.", item.FindElementByTestId("task-closed-message")?.TrimmedText());
     }
 
     [Fact]
@@ -301,9 +301,9 @@ public class ChangeLogNpqTrnRequestProcessTests : TestBase
             createdByUser.Name,
             process.CreatedOn);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("Record created while resolving a TRN request.", item.GetElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Equal("Record created while resolving a TRN request.", item.FindElementByTestId("trn-request-summary")?.TrimmedText());
     }
 
     [Fact]
@@ -354,9 +354,9 @@ public class ChangeLogNpqTrnRequestProcessTests : TestBase
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(item);
-        Assert.Equal("We’ve sent them an email confirming their TRN.", item.GetElementByTestId("email-sent-message")?.TrimmedText());
+        Assert.Equal("We’ve sent them an email confirming their TRN.", item.FindElementByTestId("email-sent-message")?.TrimmedText());
     }
 
     private SupportTaskUpdatedEvent CreateSupportTaskUpdatedEvent(Guid personId, string? comments)

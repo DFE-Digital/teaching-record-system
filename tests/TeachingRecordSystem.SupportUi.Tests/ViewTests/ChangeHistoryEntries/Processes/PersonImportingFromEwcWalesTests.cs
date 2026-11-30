@@ -30,12 +30,11 @@ public class PersonImportingFromEwcWalesTests(HostFixture hostFixture) : ChangeH
 
         Assert.Equal(
             "Record created from the EWC Wales import.",
-            entry.GetElementByTestId("import-summary")?.TrimmedText());
+            entry.FindElementByTestId("import-summary")?.TrimmedText());
 
-        entry.AssertSummaryListRowValue("details", "Name", v =>
-            Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", v.TrimmedText()));
-        entry.AssertSummaryListRowValue("details", "Date of birth", v =>
-            Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+        var detailsSection = entry.GetElementByTestId("details");
+        Assert.SummaryListHasRow(detailsSection, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        Assert.SummaryListHasRow(detailsSection, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Fact]
@@ -68,8 +67,7 @@ public class PersonImportingFromEwcWalesTests(HostFixture hostFixture) : ChangeH
         var entry = await GetEntryHtmlAsync(process.ProcessId, personId: person.PersonId);
 
         // Assert
-        entry.AssertSummaryListRowValue("details", "Name", v =>
-            Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", v.TrimmedText()));
+        Assert.SummaryListHasRow(entry.GetElementByTestId("details"), "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
     }
 }
 

@@ -146,16 +146,14 @@ public class DetailsTests(HostFixture hostFixture) : AddAlertTestBase(hostFixtur
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
         var details = new string('x', 4001);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(details)
-        };
+        var request = CreatePostRequest($"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", details);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Details", "Details must be 4000 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Details", "Details must be 4000 characters or less");
     }
 
     [Fact]
@@ -166,10 +164,7 @@ public class DetailsTests(HostFixture hostFixture) : AddAlertTestBase(hostFixtur
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
         var details = "My details";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(details)
-        };
+        var request = CreatePostRequest($"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", details);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -188,10 +183,7 @@ public class DetailsTests(HostFixture hostFixture) : AddAlertTestBase(hostFixtur
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/add/details?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -225,14 +217,14 @@ public class DetailsTests(HostFixture hostFixture) : AddAlertTestBase(hostFixtur
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(string? newDetails)
+    private static HttpRequestMessage CreatePostRequest(string url, string? newDetails)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
         if (newDetails is not null)
         {
             builder.Add("Details", newDetails);
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

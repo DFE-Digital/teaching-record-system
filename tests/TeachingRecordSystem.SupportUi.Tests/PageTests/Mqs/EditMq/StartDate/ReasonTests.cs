@@ -78,19 +78,17 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
                 CurrentStartDate = oldStartDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Evidence.UploadEvidence", "False" }
-            }
-        };
+            { "Evidence.UploadEvidence", "False" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReason", "Select a reason");
     }
 
     [Fact]
@@ -109,20 +107,18 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
                 CurrentStartDate = oldStartDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "ChangeReason", MqChangeStartDateReasonOption.ChangeOfStartDate.ToString() },
-                 { "Evidence.UploadEvidence", "" }
-            }
-        };
+             { "ChangeReason", MqChangeStartDateReasonOption.ChangeOfStartDate.ToString() },
+             { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -141,20 +137,18 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
                 CurrentStartDate = oldStartDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                 { "ChangeReason", MqChangeStartDateReasonOption.ChangeOfStartDate.ToString() },
-                 { "Evidence.UploadEvidence", "True" }
-            }
-        };
+             { "ChangeReason", MqChangeStartDateReasonOption.ChangeOfStartDate.ToString() },
+             { "Evidence.UploadEvidence", "True" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -187,7 +181,8 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -221,8 +216,7 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualificationId}/start-date/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualificationId}/start-date/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -240,10 +234,7 @@ public class ReasonTests(HostFixture hostFixture) : EditMqStartDateTestBase(host
                 CurrentStartDate = oldStartDate
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/start-date/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

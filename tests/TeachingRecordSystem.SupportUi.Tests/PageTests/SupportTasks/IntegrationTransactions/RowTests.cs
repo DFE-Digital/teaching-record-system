@@ -52,8 +52,8 @@ public class RowTests(HostFixture hostFixture) : TestBase(hostFixture)
         response.EnsureSuccessStatusCode();
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        doc.AssertSummaryListRowValue("Row ID", v => Assert.Equal(itr1.IntegrationTransactionRecordId.ToString(), v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Status", v => Assert.Equal(rowStatus.GetDisplayName(), v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Row ID", itr1.IntegrationTransactionRecordId.ToString());
+        Assert.SummaryListHasRow(doc, "Status", rowStatus.GetDisplayName());
     }
 
     [Fact]

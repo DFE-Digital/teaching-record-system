@@ -32,7 +32,7 @@ public class PersonOneLoginUserDisconnectingTests(HostFixture hostFixture) : Cha
 
         // Assert
         AssertTitle(entry, "Record manually disconnected from GOV.UK One Login");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Theory]
@@ -59,12 +59,11 @@ public class PersonOneLoginUserDisconnectingTests(HostFixture hostFixture) : Cha
         AssertTitle(entry, "Record manually disconnected from GOV.UK One Login");
 
         var changeReasonDetails = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(changeReasonDetails);
 
         var changeReasonDetailsSummary = changeReasonDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for change", changeReasonDetailsSummary?.TrimmedText());
 
-        changeReasonDetails.AssertSummaryListRowValueContentMatches("Reason", expectedReasonText);
+        Assert.SummaryListHasRow(changeReasonDetails, "Reason", expectedReasonText);
     }
 
     [Theory]
@@ -88,7 +87,7 @@ public class PersonOneLoginUserDisconnectingTests(HostFixture hostFixture) : Cha
             supportTaskReference: contextType == "supportTask" ? "SUP-1" : null);
 
         // Assert
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -101,7 +100,7 @@ public class PersonOneLoginUserDisconnectingTests(HostFixture hostFixture) : Cha
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);

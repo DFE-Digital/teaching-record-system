@@ -45,8 +45,7 @@ public class ContinueToApplicationTests(HostFixture hostFixture) : TestBase(host
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(coordinator.GetRedirectUri(), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, coordinator.GetRedirectUri());
             });
 
     private async Task SetupInstanceStateAsync(

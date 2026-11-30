@@ -85,16 +85,15 @@ public class ChangeOfDateOfBirthRequestApprovingTests(HostFixture hostFixture) :
         AssertTitle(entry, "Change of date of birth request accepted");
         Assert.Equal(
             $"Date of birth changed from {person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)} to {supportTaskRequestData.DateOfBirth.ToString(WebConstants.DateDisplayFormat)}.",
-            entry.GetElementByTestId("change-request-context")?.TrimmedText());
+            entry.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = entry.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink?.GetAttribute("href"));
         Assert.Equal("Task (opens in new tab)", supportTaskLink?.TrimmedText());
         Assert.Equal(
             "Task (opens in new tab) closed.",
             string.Join(
                 " ",
-                entry.GetElementByTestId("support-task-closed-message")?.TextContent.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries) ?? []));
+                entry.FindElementByTestId("support-task-closed-message")?.TextContent.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries) ?? []));
     }
 }

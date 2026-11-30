@@ -78,7 +78,8 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EmailAddress", "Enter a GOV.UK One Login email address");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EmailAddress", "Enter a GOV.UK One Login email address");
     }
 
     [Fact]
@@ -103,7 +104,8 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EmailAddress", "Email address is not valid.");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EmailAddress", "Email address is not valid.");
     }
 
     [Fact]
@@ -129,7 +131,8 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EmailAddress", "The email address you entered is not linked to a GOV.UK One Login record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EmailAddress", "The email address you entered is not linked to a GOV.UK One Login record");
     }
 
     [Fact]
@@ -156,7 +159,8 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EmailAddress", "The email address you entered is already connected to this record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EmailAddress", "The email address you entered is already connected to this record");
     }
 
     [Fact]
@@ -184,7 +188,8 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EmailAddress", "The email address you entered is already connected to another record");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EmailAddress", "The email address you entered is already connected to another record");
     }
 
     [Fact]
@@ -214,8 +219,7 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/connect-one-login/match?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/connect-one-login/match?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -228,17 +232,13 @@ public class IndexTests(HostFixture hostFixture) : ConnectOneLoginTestBase(hostF
             person.PersonId,
             new ConnectOneLoginState());
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/connect-one-login?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/persons/{person.PersonId}/connect-one-login?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

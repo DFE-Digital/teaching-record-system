@@ -61,13 +61,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var key = new string('a', 20);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUser.UserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", key }
-            }
-        };
+            { "Key", key }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -84,13 +81,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var key = new string('a', 20);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", key }
-            }
-        };
+            { "Key", key }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -107,19 +101,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var key = new string('a', ApiKey.KeyMaxLength + 1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUser.UserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", key }
-            }
-        };
+            { "Key", key }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Key", "Key must be 100 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Key", "Key must be 100 characters or less");
     }
 
     [Fact]
@@ -130,19 +122,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var key = new string('a', ApiKey.KeyMinLength - 1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUser.UserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", key }
-            }
-        };
+            { "Key", key }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Key", "Key must be at least 16 characters");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Key", "Key must be at least 16 characters");
     }
 
     [Fact]
@@ -152,19 +142,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var applicationUser = await TestData.CreateApplicationUserAsync();
         var anotherKey = await TestData.CreateApiKeyAsync(applicationUser.UserId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUser.UserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", anotherKey.Key }
-            }
-        };
+            { "Key", anotherKey.Key }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Key", "Key is already in use");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Key", "Key is already in use");
     }
 
     [Fact]
@@ -177,13 +165,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // between runs, so a hardcoded value collides with a key inserted by a previous run.
         var key = Guid.NewGuid().ToString("N");
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api-keys/add?applicationUserId={applicationUser.UserId}")
+        var request = new FormSubmission($"/api-keys/add?applicationUserId={applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Key", key }
-            }
-        };
+            { "Key", key }
+        }.ToRequest();
 
         Events.Clear();
 
@@ -191,8 +176,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/application-users/{applicationUser.UserId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/application-users/{applicationUser.UserId}");
 
         var apiKey = await WithDbContextAsync(async dbContext =>
         {
@@ -220,7 +204,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "API key added");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "API key added");
     }
 }

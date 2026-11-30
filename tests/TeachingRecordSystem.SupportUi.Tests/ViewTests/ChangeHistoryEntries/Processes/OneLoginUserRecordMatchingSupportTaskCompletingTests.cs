@@ -22,11 +22,9 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
         AssertTitle(entry, "GOV.UK One Login record matching task completed");
 
         var outcomeTag = entry.GetElementByTestId("outcome-tag");
-        Assert.NotNull(outcomeTag);
         Assert.Contains("Identity verified", outcomeTag!.TextContent);
 
         var matchedMessage = entry.GetElementByTestId("one-login-matched-message");
-        Assert.NotNull(matchedMessage);
         Assert.Contains(oneLoginUser.EmailAddress!, matchedMessage!.TextContent);
     }
 
@@ -46,11 +44,9 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
         AssertTitle(entry, "GOV.UK One Login record matching task completed");
 
         var outcomeTag = entry.GetElementByTestId("outcome-tag");
-        Assert.NotNull(outcomeTag);
         Assert.Contains("Record not connected", outcomeTag!.TextContent);
 
         var notConnectedMessage = entry.GetElementByTestId("not-connected-message");
-        Assert.NotNull(notConnectedMessage);
         Assert.Contains("could not be connected", notConnectedMessage!.TextContent);
     }
 
@@ -70,11 +66,9 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
         AssertTitle(entry, "GOV.UK One Login record matching task completed");
 
         var outcomeTag = entry.GetElementByTestId("outcome-tag");
-        Assert.NotNull(outcomeTag);
         Assert.Contains("No matches found", outcomeTag!.TextContent);
 
         var noMatchesMessage = entry.GetElementByTestId("no-matches-message");
-        Assert.NotNull(noMatchesMessage);
         Assert.Contains("No matches were found", noMatchesMessage!.TextContent);
     }
 
@@ -119,7 +113,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var trnRequestMessage = entry.GetElementByTestId("trn-request-resolved-message");
-        Assert.NotNull(trnRequestMessage);
         Assert.Contains("TRN request matched to an existing record", trnRequestMessage!.TextContent);
     }
 
@@ -164,7 +157,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var trnRequestMessage = entry.GetElementByTestId("trn-request-resolved-message");
-        Assert.NotNull(trnRequestMessage);
         Assert.Contains("request resolved", trnRequestMessage!.TextContent);
     }
 
@@ -183,7 +175,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var personCreatedMessage = entry.GetElementByTestId("person-created-message");
-        Assert.NotNull(personCreatedMessage);
         Assert.Contains("Record created for", personCreatedMessage!.TextContent);
         Assert.Contains(person.FirstName, personCreatedMessage.TextContent);
         Assert.Contains(person.LastName, personCreatedMessage.TextContent);
@@ -205,7 +196,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var supportTaskCreatedMessage = entry.GetElementByTestId("support-task-created-message");
-        Assert.NotNull(supportTaskCreatedMessage);
         Assert.Contains("TRN request support task", supportTaskCreatedMessage!.TextContent);
     }
 
@@ -225,7 +215,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var supportTaskCreatedMessage = entry.GetElementByTestId("support-task-created-message");
-        Assert.NotNull(supportTaskCreatedMessage);
         Assert.Contains("TRN request manual checks needed support task", supportTaskCreatedMessage!.TextContent);
     }
 
@@ -244,7 +233,6 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
 
         // Assert
         var emailMessage = entry.GetElementByTestId("email-sent-message");
-        Assert.NotNull(emailMessage);
         Assert.Contains("email", emailMessage!.TextContent);
     }
 
@@ -272,7 +260,7 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
             supportTaskReference: contextType == "supportTask" ? supportTask.SupportTaskReference : null);
 
         // Assert
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -283,7 +271,7 @@ public class OneLoginUserRecordMatchingSupportTaskCompletingTests(HostFixture ho
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);

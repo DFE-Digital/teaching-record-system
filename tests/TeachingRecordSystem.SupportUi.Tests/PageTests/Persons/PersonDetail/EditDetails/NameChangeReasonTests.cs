@@ -37,7 +37,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var caption = doc.GetElementByTestId("edit-details-caption");
+        var caption = doc.FindElementByTestId("edit-details-caption");
         Assert.Equal("Change name - Alfred The Great", caption!.TrimmedText());
     }
 
@@ -66,7 +66,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").OfType<IHtmlButtonElement>();
         Assert.Collection(buttons,
@@ -118,15 +118,13 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoiceSelection = doc.GetChildElementsOfTestId<IHtmlInputElement>("change-reason-options", "input[type='radio']")
-            .Single(i => i.IsChecked).Value;
+        var reasonChoiceSelection = doc.GetFieldByName<Radios>("Reason").Value;
         Assert.Equal(reasonChoice.ToString(), reasonChoiceSelection);
 
-        var uploadEvidenceChoices = doc.GetChildElementsOfTestId<IHtmlInputElement>("upload-evidence-options", "input[type='radio']")
-            .Single(i => i.IsChecked).Value;
+        var uploadEvidenceChoices = doc.GetFieldByName<Radios>("Evidence.UploadEvidence").Value;
         Assert.Equal(true.ToString(), uploadEvidenceChoices);
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("evidence.jpg (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -163,17 +161,17 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoicesLegend = doc.GetElementByTestId("change-reason-options-legend");
+        var reasonChoicesLegend = doc.FindElementByTestId("change-reason-options-legend");
         Assert.Equal("Why are you changing the name on this record?", reasonChoicesLegend!.TrimmedText());
-        var reasonChoices = doc.GetElementByTestId("change-reason-options")!
+        var reasonChoices = doc.GetElementByTestId("change-reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
         Assert.Equal(expectedChoices, reasonChoices);
 
-        var uploadEvidenceChoicesLegend = doc.GetElementByTestId("upload-evidence-options-legend");
+        var uploadEvidenceChoicesLegend = doc.FindElementByTestId("upload-evidence-options-legend");
         Assert.Equal("Do you want to upload evidence?", uploadEvidenceChoicesLegend!.TrimmedText());
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
@@ -198,18 +196,16 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, nameof(NameChangeReasonModel.Reason), "Select a reason");
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.UploadEvidence)}", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, nameof(NameChangeReasonModel.Reason), "Select a reason");
+        Assert.FieldHasError(doc, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.UploadEvidence)}", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -230,19 +226,17 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithReason(PersonNameChangeReason.CorrectingAnError)
-                .WithUploadEvidence(true)
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithReason(PersonNameChangeReason.CorrectingAnError)
+            .WithUploadEvidence(true)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "Select a file");
     }
 
     [Fact]
@@ -263,20 +257,17 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithReason(PersonNameChangeReason.CorrectingAnError)
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "invalidfile.cs"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithReason(PersonNameChangeReason.CorrectingAnError)
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "invalidfile.cs"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, $"{nameof(NameChangeReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -297,26 +288,22 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
-        var evidenceFileId = await FileServiceMock.AssertFileWasUploadedAsync();
+        var evidenceFileId = await Assert.FileWasUploadedAsync(FileServiceMock);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/validfile.png?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("validfile.png (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -345,25 +332,21 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/testfile.jpg?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("testfile.jpg (3 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -392,13 +375,10 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -406,7 +386,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -429,12 +409,9 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithUploadEvidence(false, evidenceFileId, "testfile.jpg", "3 KB")
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithUploadEvidence(false, evidenceFileId, "testfile.jpg", "3 KB")
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -442,7 +419,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -463,13 +440,10 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithReason(PersonNameChangeReason.CorrectingAnError)
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "evidence.pdf"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithReason(PersonNameChangeReason.CorrectingAnError)
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "evidence.pdf"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -500,20 +474,17 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithReason(PersonNameChangeReason.CorrectingAnError)
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithReason(PersonNameChangeReason.CorrectingAnError)
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        await FileServiceMock.AssertFileWasUploadedAsync();
+        await Assert.FileWasUploadedAsync(FileServiceMock);
     }
 
     [Fact]
@@ -535,13 +506,10 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
                 s.LastName = "Stallion";
             }));
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditDetailsPostRequestContentBuilder()
-                .WithReason(PersonNameChangeReason.CorrectingAnError)
-                .WithUploadEvidence(false, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditDetailsPostRequestSubmissionBuilder()
+            .WithReason(PersonNameChangeReason.CorrectingAnError)
+            .WithUploadEvidence(false, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -549,7 +517,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasNotUploaded();
+        Assert.FileWasNotUploaded(FileServiceMock);
 
         Assert.Equal(PersonNameChangeReason.CorrectingAnError, journeyInstance.State.NameChangeReason);
         Assert.False(journeyInstance.State.NameChangeEvidence.UploadEvidence);
@@ -679,9 +647,8 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         Assert.Contains($"/persons/{person.PersonId}{expectedBackPage}", backlink.Href);
     }
@@ -749,7 +716,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
             state.OtherDetailsChangeEvidence = new() { UploadEvidence = false };
         }
 
-        var content = new EditDetailsPostRequestContentBuilder()
+        var content = new EditDetailsPostRequestSubmissionBuilder()
             .WithFirstName(firstName)
             .WithMiddleName(middleName)
             .WithLastName(lastName)
@@ -763,10 +730,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
             .WithUploadEvidence(false);
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-details/name-change-reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = content.BuildFormUrlEncoded()
-        };
+        var request = content.ToFormSubmission($"/persons/{person.PersonId}/edit-details/name-change-reason?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -812,15 +776,12 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var cancelButton = doc.GetElementByTestId("cancel-button") as IHtmlButtonElement;
+        var cancelButton = doc.FindElementByTestId("cancel-button") as IHtmlButtonElement;
         Assert.NotNull(cancelButton);
         Assert.Equal("Cancel", cancelButton.Name);
 
         // Act
-        var redirectRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var redirectRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var redirectResponse = await HttpClient.SendAsync(redirectRequest);
 
         // Assert
@@ -874,15 +835,12 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         // Act
-        var redirectRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var redirectRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var redirectResponse = await HttpClient.SendAsync(redirectRequest);
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)redirectResponse.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -941,9 +899,8 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}{expectedBackPage}", backlink!.Href);
     }
 
@@ -1008,7 +965,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
             state.OtherDetailsChangeEvidence = new() { UploadEvidence = false };
         }
 
-        var content = new EditDetailsPostRequestContentBuilder()
+        var content = new EditDetailsPostRequestSubmissionBuilder()
             .WithFirstName(newFirstName)
             .WithMiddleName(newMiddleName)
             .WithLastName(newLastName)
@@ -1023,10 +980,7 @@ public class NameChangeReasonTests(HostFixture hostFixture) : EditDetailsTestBas
 
         var journeyInstance = await CreateJourneyInstanceAsync(person.PersonId, state);
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-details/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-details/name-change-reason?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = content.BuildFormUrlEncoded()
-        };
+        var request = content.ToFormSubmission($"/persons/{person.PersonId}/edit-details/name-change-reason?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

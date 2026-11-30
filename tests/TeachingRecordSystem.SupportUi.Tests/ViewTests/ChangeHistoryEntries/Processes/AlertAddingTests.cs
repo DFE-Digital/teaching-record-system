@@ -37,7 +37,7 @@ public class AlertAddingTests(HostFixture hostFixture) : ChangeHistoryEntryTestB
 
         // Assert
         AssertTitle(entry, "Alert added");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class AlertAddingTests(HostFixture hostFixture) : ChangeHistoryEntryTestB
 
         // Assert
         AssertTitle(entry, "Alert added");
-        Assert.Null(entry.GetElementByTestId("change-reason"));
+        Assert.Null(entry.FindElementByTestId("change-reason"));
     }
 
     [Theory]
@@ -86,12 +86,11 @@ public class AlertAddingTests(HostFixture hostFixture) : ChangeHistoryEntryTestB
         AssertTitle(entry, "Alert added");
 
         var changeReasonDetails = entry.GetElementByTestId("change-reason");
-        Assert.NotNull(changeReasonDetails);
 
         var changeReasonDetailsSummary = changeReasonDetails.GetElementsByTagName("summary").SingleOrDefault();
         Assert.Equal("Reason for adding alert", changeReasonDetailsSummary?.TrimmedText());
 
-        changeReasonDetails.AssertSummaryListRowValueContentMatches("Reason", expectedReasonDetails);
+        Assert.SummaryListHasRow(changeReasonDetails, "Reason", expectedReasonDetails);
     }
 
     [Fact]

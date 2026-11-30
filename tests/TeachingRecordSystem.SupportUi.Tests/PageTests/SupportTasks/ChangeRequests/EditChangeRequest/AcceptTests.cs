@@ -92,10 +92,7 @@ public class AcceptTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
             person.PersonId,
             b => b.WithDateOfBirth(TestData.GenerateChangedDateOfBirth(person.DateOfBirth!.Value)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/accept")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/accept").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -131,10 +128,7 @@ public class AcceptTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
         EventObserver.Clear();
         Events.Clear();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/accept")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/accept").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -227,7 +221,7 @@ public class AcceptTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
 
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "The request has been accepted");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "The request has been accepted");
     }
 }

@@ -92,16 +92,15 @@ public class ChangeOfNameRequestApprovingTests(HostFixture hostFixture) : Change
         AssertTitle(entry, "Change of Name request accepted");
         Assert.Equal(
             $"Name changed from {oldName} to {newName}.",
-            entry.GetElementByTestId("change-request-context")?.TrimmedText());
+            entry.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = entry.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink?.GetAttribute("href"));
         Assert.Equal("Task (opens in new tab)", supportTaskLink?.TrimmedText());
         Assert.Equal(
             "Task (opens in new tab) closed.",
             string.Join(
                 " ",
-                entry.GetElementByTestId("support-task-closed-message")?.TextContent.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries) ?? []));
+                entry.FindElementByTestId("support-task-closed-message")?.TextContent.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries) ?? []));
     }
 }

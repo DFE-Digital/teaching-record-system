@@ -84,7 +84,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var firstName = doc.GetElementsByName("FirstNameSource");
         var lastName = doc.GetElementsByName("LastNameSource");
         var niNumber = doc.GetElementsByName("NationalInsuranceNumberSource");
@@ -172,10 +172,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             PersonId = duplicatePerson1.PersonId
         };
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "True" } }
-        };
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "True" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -220,20 +217,17 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             PersonId = duplicatePerson1.PersonId
         };
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -275,12 +269,12 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "FirstNameSource", "Select a First name");
-        await Assert.HtmlResponseHasErrorAsync(response, "LastNameSource", "Select a Last name");
-        await Assert.HtmlResponseHasErrorAsync(response, "DateOfBirthSource", "Select a date of birth");
-        await Assert.HtmlResponseHasErrorAsync(response, "NationalInsuranceNumberSource", "Select a National Insurance number");
-        await Assert.HtmlResponseHasErrorAsync(response, "GenderSource", "Select a gender");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "FirstNameSource", "Select a First name");
+        Assert.FieldHasError(doc, "LastNameSource", "Select a Last name");
+        Assert.FieldHasError(doc, "DateOfBirthSource", "Select a date of birth");
+        Assert.FieldHasError(doc, "NationalInsuranceNumberSource", "Select a National Insurance number");
+        Assert.FieldHasError(doc, "GenderSource", "Select a gender");
     }
 
     [Fact]
@@ -317,19 +311,16 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             PersonId = duplicatePerson1.PersonId
         };
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "DateOfBirthSource", PersonAttributeSource.ExistingRecord },
-                { "NationalInsuranceNumberSource", PersonAttributeSource.ExistingRecord },
-                { "GenderSource", PersonAttributeSource.ExistingRecord },
-                { "FirstNameSource", PersonAttributeSource.ExistingRecord },
-                { "LastNameSource", PersonAttributeSource.ExistingRecord },
-                { "Evidence.UploadEvidence", false },
-                { "MergeComments", mergeComments }
-            }
-        };
+            { "DateOfBirthSource", PersonAttributeSource.ExistingRecord },
+            { "NationalInsuranceNumberSource", PersonAttributeSource.ExistingRecord },
+            { "GenderSource", PersonAttributeSource.ExistingRecord },
+            { "FirstNameSource", PersonAttributeSource.ExistingRecord },
+            { "LastNameSource", PersonAttributeSource.ExistingRecord },
+            { "Evidence.UploadEvidence", false },
+            { "MergeComments", mergeComments }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -383,19 +374,16 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             PersonId = duplicatePerson1.PersonId
         };
         var journeyInstance = await CreateJourneyInstanceAsync(supportTask.SupportTaskReference, state);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                uploadEvidence: true,
-                dateOfBirthSource: PersonAttributeSource.TrnRequest,
-                NationalInsuranceNumberSource: PersonAttributeSource.TrnRequest,
-                FirstNameSource: PersonAttributeSource.TrnRequest,
-                LastNameSource: PersonAttributeSource.ExistingRecord,
-                GenderSource: PersonAttributeSource.TrnRequest,
-                MergeComments: mergeComments,
-                evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFile)
-            )
-        };
+        var request = CreatePostRequest(
+            $"/support-tasks/teacher-pensions/{supportTask.SupportTaskReference}/resolve/merge?{journeyInstance.GetUniqueIdQueryParameter()}",
+            uploadEvidence: true,
+            dateOfBirthSource: PersonAttributeSource.TrnRequest,
+            NationalInsuranceNumberSource: PersonAttributeSource.TrnRequest,
+            FirstNameSource: PersonAttributeSource.TrnRequest,
+            LastNameSource: PersonAttributeSource.ExistingRecord,
+            GenderSource: PersonAttributeSource.TrnRequest,
+            MergeComments: mergeComments,
+            evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFile));
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -415,7 +403,8 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
         Assert.Equal(evidenceFile, journeyState!.Evidence.UploadedEvidenceFile!.FileName);
     }
 
-    private static MultipartFormDataContentBuilder CreatePostContent(
+    private static HttpRequestMessage CreatePostRequest(
+            string url,
             bool? uploadEvidence = null,
             PersonAttributeSource? dateOfBirthSource = null,
             PersonAttributeSource? NationalInsuranceNumberSource = null,
@@ -425,7 +414,7 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             string? MergeComments = null,
             (HttpContent Content, string FileName)? evidenceFile = null)
     {
-        return new MultipartFormDataContentBuilder
+        var submission = new FormSubmission(url)
         {
             { "dateOfBirthSource", dateOfBirthSource },
             { "NationalInsuranceNumberSource", NationalInsuranceNumberSource },
@@ -433,9 +422,15 @@ public class MergeTests(HostFixture hostFixture) : ResolveTeacherPensionsPotenti
             { "LastNameSource", LastNameSource },
             { "GenderSource", GenderSource },
             { "MergeComments", MergeComments },
-            { "Evidence.UploadEvidence", uploadEvidence },
-            { "Evidence.EvidenceFile", evidenceFile }
+            { "Evidence.UploadEvidence", uploadEvidence }
         };
+
+        if (evidenceFile is { } file)
+        {
+            submission.AddFile("Evidence.EvidenceFile", file.Content, file.FileName);
+        }
+
+        return submission.ToRequest();
     }
 
     private async Task<ResolveTeacherPensionsPotentialDuplicateJourneyCoordinator> CreateJourneyInstance(SupportTask supportTask, Guid? personId)

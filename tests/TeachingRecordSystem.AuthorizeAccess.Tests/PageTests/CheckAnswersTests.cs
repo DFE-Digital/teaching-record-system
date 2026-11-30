@@ -37,11 +37,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 // Assert
                 var doc = await Assert.HtmlResponseAsync(response);
-                Assert.Equal(nationalInsuranceNumber, doc.GetSummaryListValueByKey("National Insurance number"));
-                Assert.Equal(trn, doc.GetSummaryListValueByKey("TRN"));
-                Assert.Equal(TimeProvider.UtcNow.Year.ToString(), doc.GetSummaryListValueByKey("Year received"));
-                Assert.Equal(trainingProvider.Name, doc.GetSummaryListValueByKey("Provider"));
-                Assert.Equal(subject.Name, doc.GetSummaryListValueByKey("Subject"));
+                Assert.SummaryListHasRow(doc, "National Insurance number", nationalInsuranceNumber);
+                Assert.SummaryListHasRow(doc, "TRN", trn);
+                Assert.SummaryListHasRow(doc, "Year received", TimeProvider.UtcNow.Year.ToString());
+                Assert.SummaryListHasRow(doc, "Provider", trainingProvider.Name);
+                Assert.SummaryListHasRow(doc, "Subject", subject.Name);
             });
 
     [Fact]
@@ -84,14 +84,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 // Assert
                 var doc = await Assert.HtmlResponseAsync(response);
-                Assert.Equal($"{firstName} {lastName}", doc.GetSummaryListValueByKey("Name"));
-                Assert.Equal(dateOfBirth.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Date of birth"));
-                Assert.Equal(nationalInsuranceNumber, doc.GetSummaryListValueByKey("National Insurance number"));
-                Assert.Equal(trn, doc.GetSummaryListValueByKey("TRN"));
-                Assert.Equal(proofOfIdentityFileName, doc.GetSummaryListValueByKey("Proof of identity"));
-                Assert.Equal(TimeProvider.UtcNow.Year.ToString(), doc.GetSummaryListValueByKey("Year received"));
-                Assert.Equal(trainingProvider.Name, doc.GetSummaryListValueByKey("Provider"));
-                Assert.Equal(subject.Name, doc.GetSummaryListValueByKey("Subject"));
+                Assert.SummaryListHasRow(doc, "Name", $"{firstName} {lastName}");
+                Assert.SummaryListHasRow(doc, "Date of birth", dateOfBirth.ToString(WebConstants.DateDisplayFormat));
+                Assert.SummaryListHasRow(doc, "National Insurance number", nationalInsuranceNumber);
+                Assert.SummaryListHasRow(doc, "TRN", trn);
+                Assert.SummaryListHasRow(doc, "Proof of identity", proofOfIdentityFileName);
+                Assert.SummaryListHasRow(doc, "Year received", TimeProvider.UtcNow.Year.ToString());
+                Assert.SummaryListHasRow(doc, "Provider", trainingProvider.Name);
+                Assert.SummaryListHasRow(doc, "Subject", subject.Name);
             });
 
     [Fact]
@@ -112,9 +112,9 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 // Assert
                 var doc = await Assert.HtmlResponseAsync(response);
-                Assert.Null(doc.GetSummaryListValueByKey("Year received"));
-                Assert.Null(doc.GetSummaryListValueByKey("Provider"));
-                Assert.Null(doc.GetSummaryListValueByKey("Subject"));
+                Assert.Null(doc.FindSummaryListRowByKey("Year received"));
+                Assert.Null(doc.FindSummaryListRowByKey("Provider"));
+                Assert.Null(doc.FindSummaryListRowByKey("Subject"));
             });
 
     [Fact]
@@ -154,8 +154,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.RequestSubmitted(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.RequestSubmitted(coordinator.InstanceId));
 
                 Assert.NotNull(coordinator.State.CreatedSupportTaskReference);
                 Assert.Collection(
@@ -239,8 +238,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.RequestSubmitted(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.RequestSubmitted(coordinator.InstanceId));
 
                 Assert.NotNull(coordinator.State.CreatedSupportTaskReference);
                 Assert.Collection(
@@ -317,8 +315,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.RequestSubmitted(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.RequestSubmitted(coordinator.InstanceId));
 
                 Assert.NotNull(coordinator.State.AuthenticationTicket);
                 var trnRequestIdClaim = coordinator.State.AuthenticationTicket.Principal.FindFirst(AuthorizeAccessClaimTypes.TrnRequestId);
@@ -423,8 +420,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Connect(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Connect(coordinator.InstanceId));
 
                 Assert.True(coordinator.State.IdentityVerified);
                 Assert.Null(coordinator.State.CreatedSupportTaskReference);
@@ -453,8 +449,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(redirectUri, response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, redirectUri);
 
                 Assert.NotNull(coordinator.State.AuthenticationTicket);
                 Assert.Null(coordinator.State.CreatedSupportTaskReference);

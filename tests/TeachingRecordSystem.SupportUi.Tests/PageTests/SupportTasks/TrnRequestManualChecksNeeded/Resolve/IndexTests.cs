@@ -1,5 +1,3 @@
-using AngleSharp.Dom;
-using AngleSharp.Html.Dom;
 using TeachingRecordSystem.Core.DataStore.Postgres.Models;
 
 namespace TeachingRecordSystem.SupportUi.Tests.PageTests.SupportTasks.TrnRequestManualChecksNeeded.Resolve;
@@ -46,16 +44,15 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal("an alert, QTS and EYTS", doc.GetElementByTestId("flags-description")?.TextContent);
+        Assert.Equal("an alert, QTS and EYTS", doc.FindElementByTestId("flags-description")?.TextContent);
         var trnRequestMetadata = supportTask.TrnRequestMetadata!;
-        var cardActions = doc.QuerySelectorAll<IHtmlAnchorElement>(".govuk-summary-card__actions>*");
-        Assert.Single(cardActions);
-        Assert.Equal(string.JoinNonEmpty(' ', trnRequestMetadata.FirstName, trnRequestMetadata.MiddleName, trnRequestMetadata.LastName), doc.GetSummaryListValueByKey("Name"));
-        Assert.Equal(trnRequestMetadata.DateOfBirth.ToString(WebConstants.DateDisplayFormat), doc.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(trnRequestMetadata.EmailAddress, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(trnRequestMetadata.NationalInsuranceNumber, doc.GetSummaryListValueByKey("National insurance number"));
+        Assert.Single(doc.SummaryCards.SelectMany(c => c.Actions));
+        Assert.SummaryListHasRow(doc, "Name", string.JoinNonEmpty(' ', trnRequestMetadata.FirstName, trnRequestMetadata.MiddleName, trnRequestMetadata.LastName));
+        Assert.SummaryListHasRow(doc, "Date of birth", trnRequestMetadata.DateOfBirth.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Email address", trnRequestMetadata.EmailAddress);
+        Assert.SummaryListHasRowOrFallback(doc, "National Insurance number", trnRequestMetadata.NationalInsuranceNumber);
         Assert.Collection(
-            doc.GetSummaryListValueByKey("Flags")!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            doc.GetSummaryListRowByKey("Flags").ValueLines,
             f => Assert.Equal("1 open alert", f),
             f => Assert.Equal("Holds QTS", f),
             f => Assert.Equal("Holds EYTS", f));
@@ -95,13 +92,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await CreateSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve")
+        var request = new FormSubmission($"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ChecksCompleted", "true" }
-            }
-        };
+            { "ChecksCompleted", "true" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -117,16 +111,14 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await CreateSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChecksCompleted", "You must complete all checks before confirming");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChecksCompleted", "You must complete all checks before confirming");
     }
 
     [Fact]
@@ -135,13 +127,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await CreateSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve")
+        var request = new FormSubmission($"/support-tasks/manual-checks-needed/{supportTask.SupportTaskReference}/resolve")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "ChecksCompleted", "false" }
-            }
-        };
+            { "ChecksCompleted", "false" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

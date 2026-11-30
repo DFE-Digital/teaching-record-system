@@ -38,7 +38,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var resultOptions = doc.GetElementByTestId("result-options");
+        var resultOptions = doc.FindElementByTestId("result-options");
         var radioButtons = resultOptions!.GetElementsByTagName("input");
         var selectedResult = radioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedResult);
@@ -72,7 +72,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var resultOptions = doc.GetElementByTestId("result-options");
+        var resultOptions = doc.FindElementByTestId("result-options");
         var radioButtons = resultOptions!.GetElementsByTagName("input");
         var selectedResult = radioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedResult);
@@ -89,10 +89,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var qualificationId = Guid.NewGuid();
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -109,16 +106,14 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Status", "Select a status");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Status", "Select a status");
     }
 
     [Fact]
@@ -130,19 +125,17 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
         var status = MandatoryQualificationStatus.Passed;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Status", status.ToString() }
-            }
-        };
+            { "Status", status.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "Enter an end date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "Enter an end date");
     }
 
     [Theory]
@@ -158,22 +151,20 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Status", newStatus.ToString() },
-                { "EndDate.Day", $"{newEndDate:%d}" },
-                { "EndDate.Month", $"{newEndDate:%M}" },
-                { "EndDate.Year", $"{newEndDate:yyyy}" }
-            }
-        };
+            { "Status", newStatus.ToString() },
+            { "EndDate.Day", $"{newEndDate:%d}" },
+            { "EndDate.Month", $"{newEndDate:%M}" },
+            { "EndDate.Year", $"{newEndDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "End date must be after start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "End date must be after start date");
     }
 
     [Fact]
@@ -187,23 +178,19 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Status", newStatus },
-                { "EndDate.Day", $"{newEndDate:%d}" },
-                { "EndDate.Month", $"{newEndDate:%M}" },
-                { "EndDate.Year", $"{newEndDate:yyyy}" }
-            }
-        };
+            { "Status", newStatus },
+            { "EndDate.Day", $"{newEndDate:%d}" },
+            { "EndDate.Month", $"{newEndDate:%M}" },
+            { "EndDate.Year", $"{newEndDate:yyyy}" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualificationId}/status/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -214,10 +201,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqStatusTestBase(hostFixt
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

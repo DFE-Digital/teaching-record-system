@@ -125,7 +125,6 @@ public class TeacherSigningInTests(HostFixture hostFixture) : ChangeHistoryEntry
 
         // Assert
         var supportTaskLink = entry.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink!.GetAttribute("href"));
     }
 
@@ -160,7 +159,7 @@ public class TeacherSigningInTests(HostFixture hostFixture) : ChangeHistoryEntry
             supportTaskReference: contextType == "supportTask" ? supportTask.SupportTaskReference : null);
 
         // Assert
-        var supportTaskLink = entry.GetElementByTestId("support-task-link");
+        var supportTaskLink = entry.FindElementByTestId("support-task-link");
         if (expectSupportTaskLink)
         {
             Assert.NotNull(supportTaskLink);
@@ -171,7 +170,7 @@ public class TeacherSigningInTests(HostFixture hostFixture) : ChangeHistoryEntry
             Assert.Null(supportTaskLink);
         }
 
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -232,7 +231,7 @@ public class TeacherSigningInTests(HostFixture hostFixture) : ChangeHistoryEntry
             Assert.Null(message);
         }
 
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -243,7 +242,7 @@ public class TeacherSigningInTests(HostFixture hostFixture) : ChangeHistoryEntry
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);

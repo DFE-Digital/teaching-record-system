@@ -199,7 +199,7 @@ public partial class ChangeHistoryTests
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var entry = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var entry = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
 
         if (shouldDisplay)
         {

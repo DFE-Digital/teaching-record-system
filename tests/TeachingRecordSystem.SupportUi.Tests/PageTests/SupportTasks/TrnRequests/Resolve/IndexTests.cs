@@ -44,17 +44,13 @@ public class IndexTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         var returnUrl = "/support-tasks/active?keyword=test";
         var matchesUrl = await StartJourneyAsync(returnUrl);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, matchesUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = new FormSubmission(matchesUrl) { { "action", "Cancel" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, returnUrl);
     }
 
     [Fact]
@@ -63,17 +59,13 @@ public class IndexTests(HostFixture hostFixture) : ResolveApiTrnRequestTestBase(
         // Arrange
         var matchesUrl = await StartJourneyAsync("https://evil.example.com/");
 
-        var request = new HttpRequestMessage(HttpMethod.Post, matchesUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder { { "action", "Cancel" } }
-        };
+        var request = new FormSubmission(matchesUrl) { { "action", "Cancel" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(DefaultCompletionUrl, response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, DefaultCompletionUrl);
     }
 
     /// <summary>

@@ -36,17 +36,17 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")!
+        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(deleteRouteState.ChangeReason.ToString(), reasonChoiceSelection);
 
-        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(ProvideMoreInformationOption.Yes.ToString(), additionalDetailChoices);
 
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(false.ToString(), uploadEvidenceChoices);
@@ -55,7 +55,7 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
             doc.GetElementById("ChangeReasonDetail") as IHtmlInputElement;
         Assert.Equal(deleteRouteState.ChangeReasonDetail.ChangeReasonDetail, reasonDetailTextbox!.Value);
 
-        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail")!.GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
+        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail").GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
         Assert.Equal(deleteRouteState.ChangeReasonDetail.AdditionalInformation, additionalDetailTextArea!.Value);
     }
 
@@ -89,19 +89,19 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoicesLegend = doc.GetElementByTestId("reason-options-legend");
+        var reasonChoicesLegend = doc.FindElementByTestId("reason-options-legend");
         Assert.Equal("Why are you deleting this route?", reasonChoicesLegend!.TrimmedText());
-        var reasonChoices = doc.GetElementByTestId("reason-options")!
+        var reasonChoices = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
              .Select(i => i.Value);
         Assert.Equal(expectedChoices, reasonChoices);
 
-        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Select(i => i.Value);
         Assert.Equal([ProvideMoreInformationOption.Yes.ToString(), ProvideMoreInformationOption.No.ToString()], additionalDetailChoices);
 
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Select(i => i.Value);
         Assert.Equal(["True", "False"], uploadEvidenceChoices);
@@ -127,7 +127,7 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", doc.GetElementByTestId("back-link")!.GetAttribute("href"));
+        Assert.Equal($"/persons/{person.PersonId}/qualifications", doc.GetElementByTestId("back-link").GetAttribute("href"));
     }
 
     [Fact]
@@ -146,16 +146,13 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
-                { "ChangeReasonDetail", changeReasonDetails },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
+            { "ChangeReasonDetail", changeReasonDetails },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -164,8 +161,7 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
         var state = GetJourneyInstanceState(journeyInstance);
         Assert.Equal(changeReason.GetDisplayName(), state!.ChangeReason!.GetDisplayName());
         Assert.Equal(changeReasonDetails, state.ChangeReasonDetail.ChangeReasonDetail);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -181,21 +177,19 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReason", "Select a reason");
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re deleting this route");
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReason", "Select a reason");
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re deleting this route");
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -212,21 +206,19 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ProvideAdditionalInformation", ProvideMoreInformationOption.Yes },
-                { "Evidence.UploadEvidence", false }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ProvideAdditionalInformation", ProvideMoreInformationOption.Yes },
+            { "Evidence.UploadEvidence", false }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalInformation", "Enter details");
     }
 
     [Fact]
@@ -244,21 +236,19 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
-                { "Evidence.UploadEvidence", true }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
+            { "Evidence.UploadEvidence", true }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -276,16 +266,12 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(), evidenceFileName) }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ProvideAdditionalInformation", ProvideMoreInformationOption.No },
+            { "Evidence.UploadEvidence", true }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(), evidenceFileName).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -310,17 +296,13 @@ public class ReasonTests(HostFixture hostFixture) : DeleteRouteTestBase(hostFixt
 
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationId}/delete/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 

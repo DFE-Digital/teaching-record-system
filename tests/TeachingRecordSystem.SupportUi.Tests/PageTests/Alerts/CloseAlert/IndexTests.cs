@@ -106,10 +106,7 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(JourneySteps.New, alert);
         var endDate = alert.StartDate!.Value.AddDays(5);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(endDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}", endDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -163,7 +160,8 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "Enter an end date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "Enter an end date");
     }
 
     [Fact]
@@ -174,16 +172,14 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var futureDate = TimeProvider.Today.AddDays(2);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(futureDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}", futureDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "End date cannot be in the future");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "End date cannot be in the future");
     }
 
     [Fact]
@@ -194,16 +190,14 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = alert.StartDate!.Value.AddDays(-2);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "EndDate", "End date must be after the start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "EndDate", "End date must be after the start date");
     }
 
     [Fact]
@@ -214,10 +208,7 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
         var newEndDate = alert.StartDate!.Value.AddDays(2);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(newEndDate)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}", newEndDate);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -236,10 +227,7 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateEmptyJourneyInstanceAsync(alert.AlertId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/close?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -274,9 +262,9 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(DateOnly? endDate)
+    private static HttpRequestMessage CreatePostRequest(string url, DateOnly? endDate)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
 
         if (endDate is not null)
         {
@@ -285,6 +273,6 @@ public class IndexTests(HostFixture hostFixture) : CloseAlertTestBase(hostFixtur
             builder.Add("EndDate.Year", $"{endDate:yyyy}");
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

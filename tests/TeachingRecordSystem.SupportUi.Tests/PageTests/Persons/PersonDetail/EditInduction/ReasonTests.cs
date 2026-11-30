@@ -37,22 +37,22 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")!
+        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(reasonChoice.ToString(), reasonChoiceSelection);
 
-        var additionalDetailChoices = doc.GetElementByTestId("has-additional-reason_detail-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("has-additional-reason_detail-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(true.ToString(), additionalDetailChoices);
 
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(false.ToString(), uploadEvidenceChoices);
 
-        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail")!.GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
+        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail").GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
         Assert.Equal(reasonDetail, additionalDetailTextArea!.Value);
     }
 
@@ -80,25 +80,25 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoicesLegend = doc.GetElementByTestId("reason-options-legend");
+        var reasonChoicesLegend = doc.FindElementByTestId("reason-options-legend");
         Assert.Equal("Why are you changing the induction details?", reasonChoicesLegend!.TrimmedText());
-        var reasonChoices = doc.GetElementByTestId("reason-options")!
+        var reasonChoices = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
         Assert.Equal(expectedChoices, reasonChoices);
 
-        var additionalDetailLegend = doc.GetElementByTestId("has-additional-reason_detail-options-legend");
+        var additionalDetailLegend = doc.FindElementByTestId("has-additional-reason_detail-options-legend");
         Assert.Equal("Do you want to provide more information?", additionalDetailLegend!.TrimmedText());
-        var additionalDetailChoices = doc.GetElementByTestId("has-additional-reason_detail-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("has-additional-reason_detail-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
         Assert.Equal(["True", "False"], additionalDetailChoices);
 
-        var uploadEvidenceChoicesLegend = doc.GetElementByTestId("upload-evidence-options-legend");
+        var uploadEvidenceChoicesLegend = doc.FindElementByTestId("upload-evidence-options-legend");
         Assert.Equal("Do you want to upload evidence?", uploadEvidenceChoicesLegend!.TrimmedText());
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
@@ -123,14 +123,11 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(changeReason, changeReasonDetails)
-                .WithProvideAdditionalInformation(true, additionalInformation)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(changeReason, changeReasonDetails)
+            .WithProvideAdditionalInformation(true, additionalInformation)
+            .WithUploadEvidence(false)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -156,21 +153,19 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReason", "Select a reason");
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re changing the induction details");
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReason", "Select a reason");
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re changing the induction details");
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -187,19 +182,17 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.AnotherReason, "some reason")
-                .WithProvideAdditionalInformation(true, null)
-                .BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.AnotherReason, "some reason")
+            .WithProvideAdditionalInformation(true, null)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalInformation", "Enter details");
     }
 
     [Fact]
@@ -217,20 +210,18 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(changeReason)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(true)
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(changeReason)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(true)
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -247,28 +238,24 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.AnotherReason, "some reason")
-                .WithProvideAdditionalInformation(true, "")
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.AnotherReason, "some reason")
+            .WithProvideAdditionalInformation(true, "")
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
-        var evidenceFileId = await FileServiceMock.AssertFileWasUploadedAsync();
+        var evidenceFileId = await Assert.FileWasUploadedAsync(FileServiceMock);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/validfile.png?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("validfile.png (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -292,27 +279,23 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
             });
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.AnotherReason, null)
-                .WithProvideAdditionalInformation(true, null)
-                .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.AnotherReason, null)
+            .WithProvideAdditionalInformation(true, null)
+            .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/testfile.jpg?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("testfile.jpg (3 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -336,15 +319,12 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
             });
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.AnotherReason)
-                .WithProvideAdditionalInformation(true, "")
-                .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.AnotherReason)
+            .WithProvideAdditionalInformation(true, "")
+            .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB")
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -352,7 +332,7 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -370,14 +350,11 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
             });
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.AnotherReason, "reason details")
-                .WithProvideAdditionalInformation(true, "")
-                .WithUploadEvidence(false, evidenceFileId, "testfile.jpg", "3 KB")
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.AnotherReason, "reason details")
+            .WithProvideAdditionalInformation(true, "")
+            .WithUploadEvidence(false, evidenceFileId, "testfile.jpg", "3 KB")
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -385,7 +362,7 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Fact]
@@ -405,14 +382,11 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(changeReason)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), evidenceFileName))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(changeReason)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), evidenceFileName))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -441,20 +415,17 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(changeReason)
-                .WithProvideAdditionalInformation(true, changeReasonDetails)
-                .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), evidenceFileName))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(changeReason)
+            .WithProvideAdditionalInformation(true, changeReasonDetails)
+            .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), evidenceFileName))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await FileServiceMock.AssertFileWasUploadedAsync();
+        await Assert.FileWasUploadedAsync(FileServiceMock);
     }
 
     [Fact]
@@ -472,14 +443,11 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
             });
         var evidenceFileId = Guid.NewGuid();
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, journeyInstance))
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithChangeReason(PersonInductionChangeReason.NewInformation)
-                .WithProvideAdditionalInformation(false, "A description about why the change typed into the box")
-                .WithUploadEvidence(false, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
-                .BuildMultipartFormData()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder()
+            .WithChangeReason(PersonInductionChangeReason.NewInformation)
+            .WithProvideAdditionalInformation(false, "A description about why the change typed into the box")
+            .WithUploadEvidence(false, (CreateEvidenceFileBinaryContent(), "evidence.pdf"))
+            .ToFormSubmission(GetRequestPath(person, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -487,7 +455,7 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasNotUploaded();
+        Assert.FileWasNotUploaded(FileServiceMock);
 
         var state = GetJourneyInstanceState(journeyInstance)!;
         Assert.Equal(PersonInductionChangeReason.NewInformation, state.ChangeReason);
@@ -524,27 +492,21 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
                 StartDate = TimeProvider.Today.AddYears(-2)
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(TimeProvider.Today.AddDays(-1))
-                .WithCompletedDate(TimeProvider.Today)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(TimeProvider.Today.AddDays(-1))
+            .WithCompletedDate(TimeProvider.Today)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -573,16 +535,10 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         // Act
         // Cancelling is a field on the form rather than a handler of its own: a distinct URL would be
         // an invalid step for the journey.
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/induction", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/induction");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -611,16 +567,11 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
             });
 
         // Act
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -652,8 +603,8 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/{expectedBackPage}", backlink!.Href);
     }
 
@@ -687,8 +638,8 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/edit-induction/check-answers", backlink!.Href);
     }
 
@@ -719,28 +670,20 @@ public class ReasonTests(HostFixture hostFixture) : EditInductionTestBase(hostFi
 
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/reason?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(startDate)
-                .WithCompletedDate(completedDate)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(startDate)
+            .WithCompletedDate(completedDate)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/reason?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 }

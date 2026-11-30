@@ -57,7 +57,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.NotNull(resultRows);
@@ -98,7 +98,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.NotNull(resultRows);
@@ -157,7 +157,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.NotNull(resultRows);
@@ -238,7 +238,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.NotNull(resultRows);
@@ -277,7 +277,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.Equal(expectedNumberOfResults, resultRows?.Length);
@@ -305,7 +305,7 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.QuerySelector(".govuk-pagination"));
+        Assert.NotNull(doc.Pagination);
     }
 
     [Fact]
@@ -323,11 +323,11 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var resultRows = doc.GetElementByTestId("results")?
+        var resultRows = doc.FindElementByTestId("results")?
             .QuerySelectorAll("tbody > tr");
 
         Assert.NotNull(resultRows);
-        var nameLink = resultRows[0].GetElementByTestId("task-name-and-id")!.GetElementsByTagName("a").FirstOrDefault() as IHtmlAnchorElement;
+        var nameLink = resultRows[0].GetElementByTestId("task-name-and-id").GetElementsByTagName("a").FirstOrDefault() as IHtmlAnchorElement;
         Assert.Contains($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve", nameLink!.Href);
     }
 
@@ -363,8 +363,8 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(
             expected,
-            doc.GetElementByTestId("results")!
-                .GetAllElementsByTestId("task-name")
+            doc.GetElementByTestId("results")
+                .GetElementsByTestId("task-name")
                 .Select(e => e.TrimmedText()));
     }
 
@@ -392,8 +392,8 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(
             [supportTasksList[0].SupportTaskReference],
-            doc.GetElementByTestId("results")!
-                .GetAllElementsByTestId("task-reference")
+            doc.GetElementByTestId("results")
+                .GetElementsByTestId("task-reference")
                 .Select(e => e.TrimmedText()));
     }
 
@@ -415,10 +415,10 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("results"));
-        Assert.Null(doc.QuerySelector(".govuk-pagination"));
-        Assert.NotNull(doc.GetElementByTestId("search"));
-        Assert.NotNull(doc.GetElementByTestId("no-results-message"));
+        Assert.Null(doc.FindElementByTestId("results"));
+        Assert.Null(doc.Pagination);
+        Assert.NotNull(doc.FindElementByTestId("search"));
+        Assert.NotNull(doc.FindElementByTestId("no-results-message"));
     }
 
     [Fact]
@@ -433,16 +433,15 @@ public class RecordMatchingTests(HostFixture hostFixture) : TestBase(hostFixture
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.Null(doc.GetElementByTestId("search"));
-        Assert.Null(doc.GetElementByTestId("results"));
-        Assert.Null(doc.QuerySelector(".govuk-pagination"));
-        Assert.NotNull(doc.GetElementByTestId("no-tasks-message"));
+        Assert.Null(doc.FindElementByTestId("search"));
+        Assert.Null(doc.FindElementByTestId("results"));
+        Assert.Null(doc.Pagination);
+        Assert.NotNull(doc.FindElementByTestId("no-tasks-message"));
     }
 
     private static void AssertRowHasContent(IElement row, string testId, string expectedText)
     {
         var column = row.GetElementByTestId(testId);
-        Assert.NotNull(column);
         Assert.Contains(expectedText, column.GetTextContentWithNormalizedWhitespace());
     }
 }

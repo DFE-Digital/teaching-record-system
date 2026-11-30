@@ -36,7 +36,7 @@ public abstract class ChangeHistoryEntryTestBase(HostFixture hostFixture) : Test
 
         var response = await HttpClient.GetAsync(url);
         response.EnsureSuccessStatusCode();
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         return doc.QuerySelector(".moj-timeline__item") as IHtmlElement ?? throw new InvalidOperationException("Element not found.");
     }
 

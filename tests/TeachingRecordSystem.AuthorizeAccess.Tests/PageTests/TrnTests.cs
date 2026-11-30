@@ -50,16 +50,14 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceForVerifiedUserStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "HaveTrn", "Select yes if you have a teacher reference number");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "HaveTrn", "Select yes if you have a teacher reference number");
             });
 
     [Fact]
@@ -75,16 +73,14 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = "";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "Trn", "Enter your teacher reference number");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "Trn", "Enter your teacher reference number");
             });
 
     [Fact]
@@ -100,16 +96,14 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = "xxx";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "Trn", "Your teacher reference number should contain 7 digits");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "Trn", "Your teacher reference number should contain 7 digits");
             });
 
     [Fact]
@@ -125,16 +119,14 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = "0000000";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "Trn", "Enter a valid teacher reference number");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "Trn", "Enter a valid teacher reference number");
             });
 
     [Fact]
@@ -151,17 +143,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceForVerifiedUserStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.NoTrn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.NoTrn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveTrn);
@@ -184,17 +172,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceForVerifiedUserStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.TrnDeferred(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.TrnDeferred(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveTrn);
@@ -221,17 +205,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = "9999999";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.NotFound(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.NotFound(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveTrn);
@@ -261,17 +241,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = person.Trn;
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Found(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Found(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveTrn);
@@ -298,17 +274,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceForUnverifiedUserStateAsync(coordinator, oneLoginUser, person.NationalInsuranceNumber!);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.NoTrn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.NoTrn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveTrn);
@@ -332,17 +304,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceForUnverifiedUserStateAsync(coordinator, oneLoginUser, person.NationalInsuranceNumber!);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.ProofOfIdentity(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.ProofOfIdentity(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveTrn);
@@ -370,17 +338,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trn = person.Trn;
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.ProofOfIdentity(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.ProofOfIdentity(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveTrn);
@@ -411,17 +375,13 @@ public class TrnTests(HostFixture hostFixture) : TestBase(hostFixture)
                 await SetOneLoginUserConnectedAsync(oneLoginUser.Subject, connectedPerson.PersonId);
 
                 var redirectUri = coordinator.State.RedirectUri;
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.Trn(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveTrn", bool.TrueString }, { "Trn", person.Trn } }
-                };
+                var request = new FormSubmission(JourneyUrls.Trn(coordinator.InstanceId)) { { "HaveTrn", bool.TrueString }, { "Trn", person.Trn } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(redirectUri, response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, redirectUri);
 
                 Assert.NotNull(coordinator.State.AuthenticationTicket);
 

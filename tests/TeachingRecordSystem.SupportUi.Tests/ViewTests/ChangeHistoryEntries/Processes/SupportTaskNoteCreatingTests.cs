@@ -17,14 +17,9 @@ public class SupportTaskNoteCreatingTests(HostFixture hostFixture) : ChangeHisto
         // Assert
         AssertTitle(entry, "Noted added");
 
-        var details = entry.QuerySelector("[data-testid='note-content']");
-        Assert.NotNull(details);
-
-        var detailsSummary = details.QuerySelector(".govuk-details__summary-text")?.TextContent?.Trim();
-        Assert.Equal("Note", detailsSummary);
-
-        var detailsText = details.QuerySelector(".govuk-details__text")?.TextContent?.Trim();
-        Assert.Equal(noteContent, detailsText);
+        var details = Assert.Single(entry.GetElementByTestId("note-content").AllDetails);
+        Assert.Equal("Note", details.Summary);
+        Assert.Equal(noteContent, details.Text);
     }
 
     private async Task<IHtmlElement> PublishSupportTaskNoteCreatedEventAsync(

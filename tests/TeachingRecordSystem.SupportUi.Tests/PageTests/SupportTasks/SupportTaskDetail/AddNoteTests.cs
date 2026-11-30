@@ -23,19 +23,17 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", "" }
-            }
-        };
+            { "Content", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Content", "Enter text for the note");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Content", "Enter text for the note");
     }
 
     [Fact]
@@ -46,19 +44,17 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = new string('a', 4001);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", content }
-            }
-        };
+            { "Content", content }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Content", "Note must be 4000 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Content", "Note must be 4000 characters or less");
     }
 
     [Fact]
@@ -70,13 +66,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = Faker.Lorem.Paragraph();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", content }
-            }
-        };
+            { "Content", content }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -110,13 +103,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync(configure: t => t.WithStatus(SupportTaskStatus.Open));
         var supportTaskReference = supportTask.SupportTask.SupportTaskReference;
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", Faker.Lorem.Paragraph() }
-            }
-        };
+            { "Content", Faker.Lorem.Paragraph() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -150,13 +140,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", Faker.Lorem.Paragraph() }
-            }
-        };
+            { "Content", Faker.Lorem.Paragraph() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -170,8 +157,8 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Contains("xpandNotes=True", location);
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, "Note added");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "Note added");
     }
 
     [Fact]
@@ -181,15 +168,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask = await TestData.CreateTrnRequestSupportTaskAsync();
         var returnUrl = "/support-tasks/active?sortBy=Source";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add?returnUrl={Uri.EscapeDataString(returnUrl)}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add?returnUrl={Uri.EscapeDataString(returnUrl)}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", Faker.Lorem.Paragraph() }
-            }
-        };
+            { "Content", Faker.Lorem.Paragraph() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -203,8 +185,8 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Contains($"returnUrl={Uri.EscapeDataString(returnUrl)}", location);
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.Equal(returnUrl, nextPageDoc.GetElementsByClassName("govuk-back-link").Single().GetAttribute("href"));
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.Equal(returnUrl, nextPageDoc.BackLink?.Href);
     }
 
     [Fact]
@@ -215,13 +197,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = new string('a', 4000);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", content }
-            }
-        };
+            { "Content", content }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -245,10 +224,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
         var request = new HttpRequestMessage(httpMethod, $"/support-tasks/{supportTask.SupportTask.SupportTaskReference}/notes/add");
         if (httpMethod == HttpMethod.Post)
         {
-            request.Content = new FormUrlEncodedContentBuilder
+            request.Content = new FormSubmission(request.RequestUri!.ToString())
             {
                 { "Content", Faker.Lorem.Paragraph() }
-            };
+            }.ToContent();
         }
 
         // Act
@@ -267,13 +246,10 @@ public class AddNoteTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var content = Faker.Lorem.Paragraph();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask1.SupportTask.SupportTaskReference}/notes/add")
+        var request = new FormSubmission($"/support-tasks/{supportTask1.SupportTask.SupportTaskReference}/notes/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Content", content }
-            }
-        };
+            { "Content", content }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -33,7 +33,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("no-open-alerts"));
+        Assert.NotNull(doc.FindElementByTestId("no-open-alerts"));
     }
 
     [Fact]
@@ -54,16 +54,15 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         Assert.Collection(
-            doc.GetAllElementsByTestId("open-alert"),
+            doc.GetElementsByTestId("open-alert"),
             card =>
             {
-                var title = card.GetElementsByClassName("govuk-summary-card__title").SingleOrDefault();
-                Assert.Equal(alert.AlertType!.Name, title?.TrimmedText());
+                Assert.Equal(alert.AlertType!.Name, Assert.Single(card.SummaryCards).Title);
 
-                Assert.Equal(alert.Details, card.GetSummaryListValueByKey("Details"));
-                Assert.Equal(alert.ExternalLink, card.GetSummaryListValueElementByKey("Link")?.GetElementsByTagName("a").FirstOrDefault()?.TrimmedText());
-                Assert.Equal(alert.StartDate?.ToString(WebConstants.DateDisplayFormat), card.GetSummaryListValueByKey("Start date"));
-                Assert.Equal(WebConstants.EmptyFallbackContent, card.GetSummaryListValueByKey("End date"));
+                Assert.SummaryListHasRow(card, "Details", alert.Details);
+                Assert.Equal(alert.ExternalLink, card.FindSummaryListValueElementByKey("Link")?.GetElementsByTagName("a").FirstOrDefault()?.TrimmedText());
+                Assert.SummaryListHasRow(card, "Start date", alert.StartDate?.ToString(WebConstants.DateDisplayFormat));
+                Assert.SummaryListHasRow(card, "End date", WebConstants.EmptyFallbackContent);
             });
     }
 
@@ -81,7 +80,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("no-closed-alerts"));
+        Assert.NotNull(doc.FindElementByTestId("no-closed-alerts"));
     }
 
     [Fact]
@@ -102,7 +101,6 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var closedAlertsTable = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlertsTable);
 
         Assert.Collection(
             closedAlertsTable.GetElementsByTagName("tbody").Single().GetElementsByTagName("tr"),
@@ -129,7 +127,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("AddAnAlertBtn"));
+        Assert.Null(doc.FindElementByTestId("AddAnAlertBtn"));
     }
 
     [Fact]
@@ -147,7 +145,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("AddAnAlertBtn"));
+        Assert.NotNull(doc.FindElementByTestId("AddAnAlertBtn"));
     }
 
     [Fact]
@@ -165,7 +163,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("AddAnAlertBtn"));
+        Assert.NotNull(doc.FindElementByTestId("AddAnAlertBtn"));
     }
 
     [Fact]
@@ -184,7 +182,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("open-alert"));
+        Assert.Null(doc.FindElementByTestId("open-alert"));
     }
 
     [Fact]
@@ -203,7 +201,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("open-alert"));
+        Assert.NotNull(doc.FindElementByTestId("open-alert"));
     }
 
     [Fact]
@@ -223,10 +221,9 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var card = doc.GetElementByTestId("open-alert");
-        Assert.NotNull(card);
-        var cardActions = card.QuerySelectorAll(".govuk-summary-card__actions>*");
+        var cardActions = Assert.Single(card.SummaryCards).Actions;
         Assert.Empty(cardActions);
-        var changeActions = card.QuerySelectorAll(".govuk-summary-list__actions>*");
+        var changeActions = card.SummaryLists.SelectMany(l => l.Rows).SelectMany(r => r.Actions);
         Assert.Empty(changeActions);
     }
 
@@ -247,10 +244,9 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var card = doc.GetElementByTestId("open-alert");
-        Assert.NotNull(card);
-        var cardActions = card.QuerySelectorAll(".govuk-summary-card__actions>*");
+        var cardActions = Assert.Single(card.SummaryCards).Actions;
         Assert.NotEmpty(cardActions);
-        var changeActions = card.QuerySelectorAll(".govuk-summary-list__actions>*");
+        var changeActions = card.SummaryLists.SelectMany(l => l.Rows).SelectMany(r => r.Actions);
         Assert.NotEmpty(changeActions);
     }
 
@@ -272,10 +268,9 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var card = doc.GetElementByTestId("open-alert");
-        Assert.NotNull(card);
-        var cardActions = card.QuerySelectorAll(".govuk-summary-card__actions>*");
+        var cardActions = Assert.Single(card.SummaryCards).Actions;
         Assert.Empty(cardActions);
-        var changeActions = card.QuerySelectorAll(".govuk-summary-list__actions>*");
+        var changeActions = card.SummaryLists.SelectMany(l => l.Rows).SelectMany(r => r.Actions);
         Assert.Empty(changeActions);
     }
 
@@ -297,10 +292,9 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var card = doc.GetElementByTestId("open-alert");
-        Assert.NotNull(card);
-        var cardActions = card.QuerySelectorAll(".govuk-summary-card__actions>*");
+        var cardActions = Assert.Single(card.SummaryCards).Actions;
         Assert.NotEmpty(cardActions);
-        var changeActions = card.QuerySelectorAll(".govuk-summary-list__actions>*");
+        var changeActions = card.SummaryLists.SelectMany(l => l.Rows).SelectMany(r => r.Actions);
         Assert.NotEmpty(changeActions);
     }
 
@@ -320,7 +314,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("closed-alerts"));
+        Assert.Null(doc.FindElementByTestId("closed-alerts"));
     }
 
     [Fact]
@@ -339,7 +333,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("closed-alerts"));
+        Assert.NotNull(doc.FindElementByTestId("closed-alerts"));
     }
 
     [Fact]
@@ -359,7 +353,6 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var closedAlerts = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlerts);
         var row = closedAlerts.QuerySelectorAll("tbody>tr").First();
         var actionColumn = row.QuerySelectorAll("td").Last();
         Assert.Equal("", actionColumn.TrimmedText());
@@ -382,7 +375,6 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var closedAlerts = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlerts);
         var row = closedAlerts.QuerySelectorAll("tbody>tr").First();
         var actionColumn = row.QuerySelectorAll("td").Last();
         Assert.Equal("Delete alert", actionColumn.TrimmedText());
@@ -406,7 +398,6 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var closedAlerts = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlerts);
         var row = closedAlerts.QuerySelectorAll("tbody>tr").First();
         var actionColumn = row.QuerySelectorAll("td").Last();
         Assert.Equal("", actionColumn.TrimmedText());
@@ -430,7 +421,6 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var closedAlerts = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlerts);
         var row = closedAlerts.QuerySelectorAll("tbody>tr").First();
         var actionColumn = row.QuerySelectorAll("td").Last();
         Assert.Equal("Delete alert", actionColumn.TrimmedText());
@@ -452,7 +442,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("OpenAlertFlag"));
+        Assert.NotNull(doc.FindElementByTestId("OpenAlertFlag"));
     }
 
     [Fact]
@@ -471,7 +461,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("OpenAlertFlag"));
+        Assert.Null(doc.FindElementByTestId("OpenAlertFlag"));
     }
 
     [Fact]
@@ -490,7 +480,7 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("OpenAlertFlag"));
+        Assert.Null(doc.FindElementByTestId("OpenAlertFlag"));
     }
 
     [Theory]
@@ -522,12 +512,10 @@ public class AlertsTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var openAlert = doc.GetElementByTestId("open-alert");
-        Assert.NotNull(openAlert);
-        var openAlertCardActions = openAlert.QuerySelectorAll(".govuk-summary-card__actions>*");
-        var openAlertChangeActions = openAlert.QuerySelectorAll(".govuk-summary-list__actions>*");
+        var openAlertCardActions = Assert.Single(openAlert.SummaryCards).Actions;
+        var openAlertChangeActions = openAlert.SummaryLists.SelectMany(l => l.Rows).SelectMany(r => r.Actions);
 
         var closedAlerts = doc.GetElementByTestId("closed-alerts");
-        Assert.NotNull(closedAlerts);
         var closedAlertActions = closedAlerts.QuerySelectorAll("tbody>tr>td:last-child>a");
 
         if (canSeeEditLinks)

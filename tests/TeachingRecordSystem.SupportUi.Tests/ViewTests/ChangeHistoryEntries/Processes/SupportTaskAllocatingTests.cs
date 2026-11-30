@@ -19,7 +19,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser.Name, message!.TextContent);
         Assert.Contains($"{person.FirstName} {person.LastName}", message.TextContent);
         Assert.Null(message.QuerySelector("[data-testid='person-link']"));
@@ -39,7 +38,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Null(message!.QuerySelector("[data-testid='support-task-link']"));
         Assert.Contains(assignedToUser.Name, message.TextContent);
 
@@ -62,7 +60,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains(assignedToUser.Name, message!.TextContent);
         Assert.Contains(oneLoginUser.EmailAddress!, message.TextContent);
         Assert.Null(message.QuerySelector("[data-testid='one-login-link']"));
@@ -81,7 +78,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         var oneLoginLink = message!.QuerySelector("[data-testid='one-login-link']") as IHtmlAnchorElement;
         Assert.NotNull(oneLoginLink);
         Assert.Contains(oneLoginUser.EmailAddress!, oneLoginLink!.TextContent);
@@ -100,7 +96,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
         // Assert
         AssertTitle(entry, "Support task assigned");
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
         Assert.Contains("unassigned", message!.TextContent);
     }
 
@@ -118,7 +113,6 @@ public class SupportTaskAllocatingTests(HostFixture hostFixture) : ChangeHistory
 
         // Assert
         var message = entry.GetElementByTestId("task-assigned-message");
-        Assert.NotNull(message);
 
         var personLink = message!.QuerySelector("[data-testid='person-link']") as IHtmlAnchorElement;
         Assert.NotNull(personLink);

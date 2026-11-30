@@ -57,7 +57,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var supportTasks = doc.GetElementByTestId($"support-tasks-panel");
+        var supportTasks = doc.FindElementByTestId($"support-tasks-panel");
         Assert.Null(supportTasks);
     }
 
@@ -75,9 +75,9 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var myTasks = doc.GetElementByTestId($"my-tasks-count");
-        var unassignedTasks = doc.GetElementByTestId($"unassigned-task-count");
-        var inProgressTasks = doc.GetElementByTestId($"in-progress-tasks-count");
+        var myTasks = doc.FindElementByTestId($"my-tasks-count");
+        var unassignedTasks = doc.FindElementByTestId($"unassigned-task-count");
+        var inProgressTasks = doc.FindElementByTestId($"in-progress-tasks-count");
         Assert.NotNull(myTasks);
         Assert.NotNull(unassignedTasks);
         Assert.NotNull(inProgressTasks);
@@ -118,8 +118,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var myTasks = doc.GetElementByTestId($"my-tasks-count");
-        var inProgressTasks = doc.GetElementByTestId($"in-progress-tasks-count");
+        var myTasks = doc.FindElementByTestId($"my-tasks-count");
+        var inProgressTasks = doc.FindElementByTestId($"in-progress-tasks-count");
         Assert.NotNull(myTasks);
         Assert.Equal("2", myTasks.TextContent);
         Assert.NotNull(inProgressTasks);
@@ -157,7 +157,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var unassignedTasks = doc.GetElementByTestId($"unassigned-task-count");
-        Assert.NotNull(unassignedTasks);
         Assert.Equal("2", unassignedTasks.TextContent);
     }
 

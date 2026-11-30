@@ -46,16 +46,14 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 await SetupInstanceStateForVerifiedUserAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { }
-                };
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId)) { }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "HaveNationalInsuranceNumber", "Select yes if you have a National Insurance number");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "HaveNationalInsuranceNumber", "Select yes if you have a National Insurance number");
             });
 
     [Fact]
@@ -71,19 +69,17 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 var nationalInsuranceNumber = "";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
-                    }
-                };
+                    { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "NationalInsuranceNumber", "Enter a National Insurance number");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "NationalInsuranceNumber", "Enter a National Insurance number");
             });
 
     [Fact]
@@ -99,19 +95,17 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 var nationalInsuranceNumber = "xxx";
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
-                    }
-                };
+                    { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "NationalInsuranceNumber", "Enter a National Insurance number in the correct format");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "NationalInsuranceNumber", "Enter a National Insurance number in the correct format");
             });
 
     [Fact]
@@ -125,17 +119,13 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 await SetupInstanceStateForVerifiedUserAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveNationalInsuranceNumber", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId)) { { "HaveNationalInsuranceNumber", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Trn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Trn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveNationalInsuranceNumber);
@@ -155,20 +145,16 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 var nationalInsuranceNumber = Faker.Identification.UkNationalInsuranceNumber();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
-                    }
-                };
+                    { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Trn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Trn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveNationalInsuranceNumber);
@@ -192,20 +178,16 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 var nationalInsuranceNumber = person.NationalInsuranceNumber!;
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
-                    }
-                };
+                    { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Found(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Found(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveNationalInsuranceNumber);
@@ -227,17 +209,13 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 await SetupInstanceForUnverifiedUserStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveNationalInsuranceNumber", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId)) { { "HaveNationalInsuranceNumber", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Trn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Trn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveNationalInsuranceNumber);
@@ -257,20 +235,16 @@ public class NationalInsuranceNumberTests(HostFixture hostFixture) : TestBase(ho
 
                 var nationalInsuranceNumber = Faker.Identification.UkNationalInsuranceNumber();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.NationalInsuranceNumber(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
-                    }
-                };
+                    { "HaveNationalInsuranceNumber", bool.TrueString }, { "NationalInsuranceNumber", nationalInsuranceNumber }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.Trn(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.Trn(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveNationalInsuranceNumber);

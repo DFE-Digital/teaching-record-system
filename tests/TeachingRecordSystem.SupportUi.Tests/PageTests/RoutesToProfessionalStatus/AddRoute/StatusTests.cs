@@ -30,7 +30,7 @@ public class StatusTests(HostFixture hostFixture) : AddRouteTestBase(hostFixture
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var statusChoice = doc.GetElementByTestId("status")!
+        var statusChoice = doc.GetElementByTestId("status")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(status.ToString(), statusChoice);
@@ -54,21 +54,17 @@ public class StatusTests(HostFixture hostFixture) : AddRouteTestBase(hostFixture
                 Status = status
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), status }
-            }
-        };
+            { nameof(StatusModel.Status), status }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
         Assert.Equal(status, GetJourneyInstanceState(journeyInstance)!.Status);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/{expected}?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/{expected}?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -89,7 +85,8 @@ public class StatusTests(HostFixture hostFixture) : AddRouteTestBase(hostFixture
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Status", "Select a route status");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Status", "Select a route status");
     }
 
     [Fact]
@@ -115,32 +112,23 @@ public class StatusTests(HostFixture hostFixture) : AddRouteTestBase(hostFixture
 
         var checkAnswersUrl = GetCheckAnswersReturnUrl(journeyInstance, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/status?personId={person.PersonId}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/status?personId={person.PersonId}&returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { nameof(StatusModel.Status), RouteToProfessionalStatusStatus.InTraining }
-            }
-        };
+            { nameof(StatusModel.Status), RouteToProfessionalStatusStatus.InTraining }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/routes/add/start-and-end-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/start-and-end-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
 
         // The questions after this one are no longer part of the journey, so the user can't skip back
         // to check answers without working through them.
         var checkAnswersRequest = new HttpRequestMessage(HttpMethod.Get, checkAnswersUrl);
         var checkAnswersResponse = await HttpClient.SendAsync(checkAnswersRequest);
 
-        Assert.Equal(StatusCodes.Status302Found, (int)checkAnswersResponse.StatusCode);
-        Assert.Equal(
-            $"/routes/add/start-and-end-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}",
-            checkAnswersResponse.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(checkAnswersResponse, $"/routes/add/start-and-end-date?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -155,17 +143,13 @@ public class StatusTests(HostFixture hostFixture) : AddRouteTestBase(hostFixture
             person.PersonId,
             new AddRouteState { RouteToProfessionalStatusId = route.RouteToProfessionalStatusTypeId });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/status?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/qualifications", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/qualifications");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 

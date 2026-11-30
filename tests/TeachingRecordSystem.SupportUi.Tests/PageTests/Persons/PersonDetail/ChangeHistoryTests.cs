@@ -37,7 +37,7 @@ internal static class ChangeHistoryTestExtensions
         IReadOnlyCollection<(string Key, string? Value)> expectedSummaryListRows,
         IReadOnlyCollection<(string Key, string? Value)> expectedPreviousDataSummaryListRows)
     {
-        var changeHistoryItem = doc.GetElementByDataAttribute("data-process-id", processId.ToString());
+        var changeHistoryItem = doc.FindElementByDataAttribute("data-process-id", processId.ToString());
         if (changeHistoryItem is null)
         {
             throw new XunitException($"Element with data-process-id=\"{processId}\" not found.");
@@ -58,20 +58,12 @@ internal static class ChangeHistoryTestExtensions
                 throw new XunitException("Element with class=\"moj-timeline__description\" not found.");
             }
 
-            description.AssertSummaryListHasRows(
-                expectedSummaryListRows.Select(e => e with { Value = e.Value ?? WebConstants.EmptyFallbackContent }).ToArray());
+            Assert.SummaryListHasRowsOrFallback(description, [.. expectedSummaryListRows]);
         }
 
         if (expectedPreviousDataSummaryListRows.Count > 0)
         {
-            var previousDetails = changeHistoryItem.GetElementByTestId("previous-data")?.GetElementsByClassName("govuk-summary-list").SingleOrDefault();
-            if (previousDetails is null)
-            {
-                throw new XunitException("Cannot find Previous Details summary list.");
-            }
-
-            previousDetails.AssertSummaryListHasRows(
-                expectedPreviousDataSummaryListRows.Select(e => e with { Value = e.Value ?? WebConstants.EmptyFallbackContent }).ToArray());
+            Assert.SummaryListHasRowsOrFallback(changeHistoryItem.GetElementByTestId("previous-data"), [.. expectedPreviousDataSummaryListRows]);
         }
     }
 }

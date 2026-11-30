@@ -52,7 +52,7 @@ public class UsersTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         var doc = await Assert.HtmlResponseAsync(response);
-        var element = doc.GetElementByTestId($"user-{user.UserId}")!.InnerHtml;
+        var element = doc.GetElementByTestId($"user-{user.UserId}").InnerHtml;
         Assert.NotNull(element);
         Assert.Contains(user.Name, element);
         Assert.Contains(user.Email!, element);
@@ -76,8 +76,8 @@ public class UsersTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(team.Name, GetTeamValue(doc.GetElementByTestId($"user-{userWithTeam.UserId}")!));
-        Assert.Equal("Not assigned", GetTeamValue(doc.GetElementByTestId($"user-{userWithoutTeam.UserId}")!));
+        Assert.Equal(team.Name, GetTeamValue(doc.GetElementByTestId($"user-{userWithTeam.UserId}")));
+        Assert.Equal("Not assigned", GetTeamValue(doc.GetElementByTestId($"user-{userWithoutTeam.UserId}")));
 
         static string GetTeamValue(IElement userElement) =>
             userElement.QuerySelectorAll("dt").Single(dt => dt.TextContent.Trim() == "Team").NextElementSibling!.TextContent.Trim();

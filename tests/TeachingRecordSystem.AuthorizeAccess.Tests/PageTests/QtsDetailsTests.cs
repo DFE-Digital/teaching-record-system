@@ -49,7 +49,7 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 Assert.Equal(existingSubjectId?.ToString(), doc.QuerySelector("#SubjectId option[selected]")?.GetAttribute("value"));
                 Assert.Equal(existingTrainingProviderText, doc.QuerySelector("#TrainingProviderId option[selected]")?.TextContent);
                 Assert.Equal(existingSubjectText, doc.QuerySelector("#SubjectId option[selected]")?.TextContent);
-                Assert.Equal("Why are we asking this?", doc.QuerySelector(".govuk-details__summary-text")?.TextContent.Trim());
+                Assert.NotNull(doc.FindDetailsBySummary("Why are we asking this?"));
             });
 
     [Fact]
@@ -62,17 +62,13 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var oneLoginUser = await TestData.CreateOneLoginUserAsync(verified: true);
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { }
-                };
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId)) { }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.Null(state.YearQtsReceived);
@@ -90,21 +86,19 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var oneLoginUser = await TestData.CreateOneLoginUserAsync(verified: true);
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", "abcd" },
-                        { "TrainingProviderId", (await GetTrainingProviderAsync()).TrainingProviderId.ToString() },
-                        { "SubjectId", (await GetTrainingSubjectAsync()).TrainingSubjectId.ToString() }
-                    }
-                };
+                    { "YearQtsReceived", "abcd" },
+                    { "TrainingProviderId", (await GetTrainingProviderAsync()).TrainingProviderId.ToString() },
+                    { "SubjectId", (await GetTrainingSubjectAsync()).TrainingSubjectId.ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "YearQtsReceived", "Year QTS was received must be 4 digits");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "YearQtsReceived", "Year QTS was received must be 4 digits");
             });
 
     [Fact]
@@ -121,21 +115,19 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var trainingProvider = await GetTrainingProviderAsync();
                 var subject = await GetTrainingSubjectAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", futureYear },
-                        { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
-                        { "SubjectId", subject.TrainingSubjectId.ToString() }
-                    }
-                };
+                    { "YearQtsReceived", futureYear },
+                    { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
+                    { "SubjectId", subject.TrainingSubjectId.ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "YearQtsReceived", "Year QTS was received cannot be in the future");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "YearQtsReceived", "Year QTS was received cannot be in the future");
             });
 
     [Fact]
@@ -151,22 +143,18 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var subject = await GetTrainingSubjectAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", qtsReceived },
-                        { "TrainingProviderId", "" },
-                        { "SubjectId", subject.TrainingSubjectId.ToString() }
-                    }
-                };
+                    { "YearQtsReceived", qtsReceived },
+                    { "TrainingProviderId", "" },
+                    { "SubjectId", subject.TrainingSubjectId.ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.Equal(qtsReceived, state.YearQtsReceived);
@@ -187,22 +175,18 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 var trainingProvider = await GetTrainingProviderAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", qtsReceived },
-                        { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
-                        { "SubjectId", "" }
-                    }
-                };
+                    { "YearQtsReceived", qtsReceived },
+                    { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
+                    { "SubjectId", "" }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.Equal(qtsReceived, state.YearQtsReceived);
@@ -222,21 +206,19 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var qtsReceived = (TimeProvider.UtcNow.AddDays(-10)).ToString("yyyy");
                 var subject = await GetTrainingSubjectAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", qtsReceived },
-                        { "TrainingProviderId", Guid.NewGuid().ToString() },
-                        { "SubjectId", subject.TrainingSubjectId.ToString() }
-                    }
-                };
+                    { "YearQtsReceived", qtsReceived },
+                    { "TrainingProviderId", Guid.NewGuid().ToString() },
+                    { "SubjectId", subject.TrainingSubjectId.ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "TrainingProviderId", "Select a training provider");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "TrainingProviderId", "Select a training provider");
             });
 
     [Fact]
@@ -251,21 +233,19 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var qtsReceived = (TimeProvider.UtcNow.AddDays(-10)).ToString("yyyy");
                 var trainingProvider = await GetTrainingProviderAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", qtsReceived },
-                        { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
-                        { "SubjectId", Guid.NewGuid().ToString() }
-                    }
-                };
+                    { "YearQtsReceived", qtsReceived },
+                    { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
+                    { "SubjectId", Guid.NewGuid().ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "SubjectId", "Select a subject");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "SubjectId", "Select a subject");
             });
 
     [Fact]
@@ -281,22 +261,18 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var trainingProvider = await GetTrainingProviderAsync();
                 var subject = await GetTrainingSubjectAsync();
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "YearQtsReceived", TimeProvider.UtcNow.Year.ToString() },
-                        { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
-                        { "SubjectId", subject.TrainingSubjectId.ToString() }
-                    }
-                };
+                    { "YearQtsReceived", TimeProvider.UtcNow.Year.ToString() },
+                    { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString() },
+                    { "SubjectId", subject.TrainingSubjectId.ToString() }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.Equal(TimeProvider.UtcNow.Year.ToString(), state.YearQtsReceived);
@@ -314,20 +290,16 @@ public class QtsDetailsTests(HostFixture hostFixture) : TestBase(hostFixture)
                 var oneLoginUser = await TestData.CreateOneLoginUserAsync(verified: true);
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsDetails(coordinator.InstanceId))
+                var request = new FormSubmission(JourneyUrls.QtsDetails(coordinator.InstanceId))
                 {
-                    Content = new FormUrlEncodedContentBuilder
-                    {
-                        { "Skip", bool.TrueString }
-                    }
-                };
+                    { "Skip", bool.TrueString }
+                }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.Null(state.YearQtsReceived);

@@ -31,10 +31,10 @@ public class ConfirmRejectTests(HostFixture hostFixture) : ResolveOneLoginUserMa
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        Assert.Equal(oneLoginUser.EmailAddress, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(rejectReason.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        Assert.Equal(additionalDetails, doc.GetSummaryListValueByKey("Additional details"));
+        var doc = await Assert.HtmlResponseAsync(response);
+        Assert.SummaryListHasRow(doc, "Email address", oneLoginUser.EmailAddress);
+        Assert.SummaryListHasRow(doc, "Reason", rejectReason.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Additional details", additionalDetails);
     }
 
     [Fact]
@@ -77,14 +77,11 @@ public class ConfirmRejectTests(HostFixture hostFixture) : ResolveOneLoginUserMa
         Events.AssertProcessesCreated(p => Assert.Equal(ProcessType.OneLoginUserIdVerificationSupportTaskCompleting, p.ProcessContext.ProcessType));
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "GOV.UK One Login verification request rejected",
-            $"Request closed for {supportTaskData.StatedFirstName} {supportTaskData.StatedLastName}. We’ve sent them an email confirming we could not verify their identity.");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login verification request rejected");
+        Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {supportTaskData.StatedFirstName} {supportTaskData.StatedLastName}. We’ve sent them an email confirming we could not verify their identity.");
 
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/one-login-user-matching/id-verification", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/id-verification");
     }
 
     [Fact]
@@ -106,24 +103,16 @@ public class ConfirmRejectTests(HostFixture hostFixture) : ResolveOneLoginUserMa
                 s.RejectionAdditionalDetails = additionalDetails;
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-reject?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "cancel", "true" }
-            }
-        };
+            { "cancel", "true" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            "/support-tasks/one-login-user-matching/id-verification",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/id-verification");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

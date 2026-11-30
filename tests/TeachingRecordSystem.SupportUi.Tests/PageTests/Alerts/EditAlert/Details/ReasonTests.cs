@@ -120,7 +120,6 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         AssertCheckedRadioOption("Evidence.UploadEvidence", bool.TrueString);
 
         var uploadedEvidenceLink = doc.GetElementByTestId("uploaded-evidence-file-link");
-        Assert.NotNull(uploadedEvidenceLink);
         Assert.Equal($"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} ({journeyInstance.State.Evidence.UploadedEvidenceFile!.FileSizeDescription})", uploadedEvidenceLink!.TrimmedText());
 
         void AssertCheckedRadioOption(string name, string expectedCheckedValue)
@@ -140,10 +139,7 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(JourneySteps.New, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreateMinimumValidPostContent()
-        };
+        var request = CreateMinimumValidPostRequest($"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -191,10 +187,7 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(JourneySteps.New, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreateMinimumValidPostContent()
-        };
+        var request = CreateMinimumValidPostRequest($"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -211,16 +204,14 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(changeReason: null, provideAdditionalInformation: false, uploadEvidence: false)
-        };
+        var request = CreatePostRequest($"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}", changeReason: null, provideAdditionalInformation: false, uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReason", "Select a reason");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReason", "Select a reason");
     }
 
     [Fact]
@@ -230,18 +221,17 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: AlertChangeDetailsReasonOption.AnotherReason,
-                uploadEvidence: false)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: AlertChangeDetailsReasonOption.AnotherReason,
+            uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information");
     }
 
     [Fact]
@@ -251,21 +241,20 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: AlertChangeDetailsReasonOption.AnotherReason,
-                provideAdditionalInformation: true,
-                additionalInformation: null,
-                changeReasonDetail: "some change reason",
-                uploadEvidence: false)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: AlertChangeDetailsReasonOption.AnotherReason,
+            provideAdditionalInformation: true,
+            additionalInformation: null,
+            changeReasonDetail: "some change reason",
+            uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AdditionalInformation", "Enter details");
     }
 
     [Fact]
@@ -275,20 +264,19 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: AlertChangeDetailsReasonOption.AnotherReason,
-                provideAdditionalInformation: false,
-                uploadEvidence: true,
-                evidenceFile: null)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: AlertChangeDetailsReasonOption.AnotherReason,
+            provideAdditionalInformation: false,
+            uploadEvidence: true,
+            evidenceFile: null);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -298,20 +286,19 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: AlertChangeDetailsReasonOption.AnotherReason,
-                provideAdditionalInformation: false,
-                uploadEvidence: true,
-                evidenceFile: (CreateEvidenceFileBinaryContent(), "badevidence.exe"))
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: AlertChangeDetailsReasonOption.AnotherReason,
+            provideAdditionalInformation: false,
+            uploadEvidence: true,
+            evidenceFile: (CreateEvidenceFileBinaryContent(), "badevidence.exe"));
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Fact]
@@ -325,14 +312,12 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var provideAdditionlInformation = true;
         var additionalInformation = "Additional Information";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: reason,
-                provideAdditionalInformation: provideAdditionlInformation,
-                additionalInformation: additionalInformation,
-                uploadEvidence: false)
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: reason,
+            provideAdditionalInformation: provideAdditionlInformation,
+            additionalInformation: additionalInformation,
+            uploadEvidence: false);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -360,16 +345,14 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var evidenceFileName = "evidence.pdf";
         var changeReasonDetail = "this is a change reason detail";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(
-                changeReason: reason,
-                changeReasonDetail: changeReasonDetail,
-                provideAdditionalInformation: provideAdditionalInformation,
-                additionalInformation: null,
-                uploadEvidence: true,
-                evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFileName))
-        };
+        var request = CreatePostRequest(
+            $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}",
+            changeReason: reason,
+            changeReasonDetail: changeReasonDetail,
+            provideAdditionalInformation: provideAdditionalInformation,
+            additionalInformation: null,
+            uploadEvidence: true,
+            evidenceFile: (CreateEvidenceFileBinaryContent(), evidenceFileName));
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -393,10 +376,7 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, alert);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new MultipartFormDataContentBuilder { { "Cancel", bool.TrueString } }
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/details/reason?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", bool.TrueString } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -431,14 +411,16 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static MultipartFormDataContentBuilder CreateMinimumValidPostContent() =>
-        CreatePostContent(
+    private static HttpRequestMessage CreateMinimumValidPostRequest(string url) =>
+        CreatePostRequest(
+            url,
             changeReason: AlertChangeDetailsReasonOption.AnotherReason,
             changeReasonDetail: "some change reason",
             provideAdditionalInformation: false,
             uploadEvidence: false);
 
-    private static MultipartFormDataContentBuilder CreatePostContent(
+    private static HttpRequestMessage CreatePostRequest(
+        string url,
         AlertChangeDetailsReasonOption? changeReason = null,
         bool? provideAdditionalInformation = null,
         string? additionalInformation = null,
@@ -446,14 +428,20 @@ public class ReasonTests(HostFixture hostFixture) : DetailsTestBase(hostFixture)
         bool? uploadEvidence = null,
         (HttpContent Content, string FileName)? evidenceFile = null)
     {
-        return new MultipartFormDataContentBuilder
+        var submission = new FormSubmission(url)
         {
             { "ChangeReason", changeReason },
             { "ProvideAdditionalInformation", provideAdditionalInformation },
             { "AdditionalInformation", additionalInformation },
             { "ChangeReasonDetail", changeReasonDetail },
-            { "Evidence.UploadEvidence", uploadEvidence },
-            { "Evidence.EvidenceFile", evidenceFile }
+            { "Evidence.UploadEvidence", uploadEvidence }
         };
+
+        if (evidenceFile is { } file)
+        {
+            submission.AddFile("Evidence.EvidenceFile", file.Content, file.FileName);
+        }
+
+        return submission.ToRequest();
     }
 }

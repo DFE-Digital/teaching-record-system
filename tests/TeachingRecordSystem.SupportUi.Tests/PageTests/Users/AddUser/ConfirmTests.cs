@@ -172,14 +172,11 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "Role", role }
-            }
-        };
+            { "Name", newName },
+            { "Role", role }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -201,14 +198,11 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         ConfigureUserServiceMock(userId, null);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "Role", role }
-            }
-        };
+            { "Name", newName },
+            { "Role", role }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -236,20 +230,17 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Role", role }
-            }
-        };
+            { "Role", role }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a name");
     }
 
     [Fact]
@@ -270,20 +261,18 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name }
-            }
-        };
+            { "Name", name }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, "Role", "Select a role");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        // The role options are radios in a table rather than a single radios component, so the error is checked in the summary
+        Assert.ErrorSummaryContains(doc, "Select a role");
     }
 
     [Fact]
@@ -304,14 +293,11 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "Role", "XXXXXX" }
-            }
-        };
+            { "Name", name },
+            { "Role", "XXXXXX" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -338,14 +324,11 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "Role", UserRoles.Administrator }
-            }
-        };
+            { "Name", name },
+            { "Role", UserRoles.Administrator }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -371,15 +354,12 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "Role", UserRoles.RecordManager },
-                { "TeamId", Guid.NewGuid() }
-            }
-        };
+            { "Name", name },
+            { "Role", UserRoles.RecordManager },
+            { "TeamId", Guid.NewGuid() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -406,14 +386,11 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "Role", UserRoles.Administrator }
-            }
-        };
+            { "Name", name },
+            { "Role", UserRoles.Administrator }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -443,15 +420,12 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
             UserId = userId
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/users/add/confirm?userId={userId}")
+        var request = new FormSubmission($"/users/add/confirm?userId={userId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "Role", role },
-                { "TeamId", team.TeamId }
-            }
-        };
+            { "Name", newName },
+            { "Role", role },
+            { "TeamId", team.TeamId }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -485,8 +459,8 @@ public class ConfirmTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, $"{newName} has been added as a record manager.");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, $"{newName} has been added as a record manager.");
     }
 
     private void ConfigureUserServiceMock(string userId, User? user) =>

@@ -135,10 +135,7 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(false, null)
-        };
+        var request = CreatePostRequest($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", false, null);
         // Act
         var response = await HttpClient.SendAsync(request);
 
@@ -157,16 +154,14 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(journeyInstance.State.AddLink, journeyInstance.State.Link)
-        };
+        var request = CreatePostRequest($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", journeyInstance.State.AddLink, journeyInstance.State.Link);
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "AddLink", "Select yes if you want to add a link to a panel outcome");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "AddLink", "Select yes if you want to add a link to a panel outcome");
     }
 
     [Fact]
@@ -176,16 +171,14 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(true, "invalid url")
-        };
+        var request = CreatePostRequest($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", true, "invalid url");
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Link", "Enter a valid URL");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Link", "Enter a valid URL");
     }
 
     [Fact]
@@ -196,10 +189,7 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
         var link = "http://example.com";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(true, link)
-        };
+        var request = CreatePostRequest($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", true, link);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -219,10 +209,7 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = CreatePostContent(false, null)
-        };
+        var request = CreatePostRequest($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", false, null);
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -242,10 +229,7 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         var person = await TestData.CreatePersonAsync();
         var journeyInstance = await CreateJourneyInstanceForCompletedStepAsync(PreviousStep, person.PersonId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/add/link?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -279,9 +263,9 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
     }
 
-    private static FormUrlEncodedContentBuilder CreatePostContent(bool? addLink, string? newLink)
+    private static HttpRequestMessage CreatePostRequest(string url, bool? addLink, string? newLink)
     {
-        var builder = new FormUrlEncodedContentBuilder();
+        var builder = new FormSubmission(url);
 
         if (addLink is not null)
         {
@@ -293,6 +277,6 @@ public class LinkTests(HostFixture hostFixture) : AddAlertTestBase(hostFixture),
             builder.Add("Link", newLink);
         }
 
-        return builder;
+        return builder.ToRequest();
     }
 }

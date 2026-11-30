@@ -48,10 +48,9 @@ public class ChangeOfNameRequestCancellingTests(HostFixture hostFixture) : Chang
         AssertTitle(entry, "Change of Name request cancelled");
         Assert.Equal(
             "Request to change name cancelled as no longer required.",
-            entry.GetElementByTestId("change-request-context")?.TrimmedText());
+            entry.FindElementByTestId("change-request-context")?.TrimmedText());
 
         var supportTaskLink = entry.GetElementByTestId("support-task-link");
-        Assert.NotNull(supportTaskLink);
         Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", supportTaskLink?.GetAttribute("href"));
         Assert.Equal("Task (opens in new tab)", supportTaskLink?.TrimmedText());
     }

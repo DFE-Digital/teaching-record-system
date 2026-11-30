@@ -50,7 +50,7 @@ public partial class ChangeHistoryTests
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var changeHistoryItem = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var changeHistoryItem = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(changeHistoryItem);
 
         var title = changeHistoryItem.GetElementsByClassName("moj-timeline__title").SingleOrDefault();
@@ -120,7 +120,7 @@ public partial class ChangeHistoryTests
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
 
         if (shouldDisplay)
         {
@@ -187,7 +187,7 @@ public partial class ChangeHistoryTests
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var changeHistoryItem = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var changeHistoryItem = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(changeHistoryItem);
 
         var title = changeHistoryItem.GetElementsByClassName("moj-timeline__title").SingleOrDefault();
@@ -269,7 +269,7 @@ public partial class ChangeHistoryTests
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
 
         if (shouldDisplay)
         {
@@ -326,7 +326,7 @@ public partial class ChangeHistoryTests
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var changeHistoryItem = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var changeHistoryItem = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(changeHistoryItem);
 
         var title = changeHistoryItem.GetElementsByClassName("moj-timeline__title").SingleOrDefault();
@@ -396,7 +396,7 @@ public partial class ChangeHistoryTests
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var item = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var item = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
 
         if (shouldDisplay)
         {

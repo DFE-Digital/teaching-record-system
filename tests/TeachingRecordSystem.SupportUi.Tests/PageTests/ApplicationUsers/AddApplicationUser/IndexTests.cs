@@ -40,13 +40,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var name = TestData.GenerateApplicationUserName();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name }
-            }
-        };
+            { "Name", name }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -61,19 +58,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var name = "";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name }
-            }
-        };
+            { "Name", name }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a name");
     }
 
     [Fact]
@@ -82,20 +77,18 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var existingApplicationUser = await TestData.CreateApplicationUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", existingApplicationUser.Name },
-                { "ShortName", TestData.GenerateApplicationUserShortName() }
-            }
-        };
+            { "Name", existingApplicationUser.Name },
+            { "ShortName", TestData.GenerateApplicationUserShortName() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Name must be unique");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Name must be unique");
     }
 
     [Fact]
@@ -109,14 +102,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
                 .Where(u => u.UserId == inactiveApplicationUser.UserId)
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.Active, false)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", inactiveApplicationUser.Name },
-                { "ShortName", TestData.GenerateApplicationUserShortName() }
-            }
-        };
+            { "Name", inactiveApplicationUser.Name },
+            { "ShortName", TestData.GenerateApplicationUserShortName() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -136,19 +126,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var name = new string('a', UserBase.NameMaxLength + 1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name }
-            }
-        };
+            { "Name", name }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Name must be 200 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Name must be 200 characters or less");
     }
 
     [Fact]
@@ -158,20 +146,18 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var name = Faker.Name.First();
         var shortName = new string('a', ApplicationUser.ShortNameMaxLength + 1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "ShortName", shortName }
-            }
-        };
+            { "Name", name },
+            { "ShortName", shortName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ShortName", "Short name must be 25 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ShortName", "Short name must be 25 characters or less");
     }
 
     [Fact]
@@ -181,14 +167,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var name = TestData.GenerateApplicationUserName();
         var shortName = TestData.GenerateApplicationUserShortName();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "/application-users/add")
+        var request = new FormSubmission("/application-users/add")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", name },
-                { "ShortName", shortName }
-            }
-        };
+            { "Name", name },
+            { "ShortName", shortName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -220,7 +203,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Application user added");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Application user added");
     }
 }

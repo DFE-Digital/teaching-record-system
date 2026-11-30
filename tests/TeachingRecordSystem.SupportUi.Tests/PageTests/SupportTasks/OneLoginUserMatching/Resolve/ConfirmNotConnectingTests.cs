@@ -38,10 +38,10 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var doc = await response.GetDocumentAsync();
-        Assert.Equal(oneLoginUser.EmailAddress, doc.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(notConnectingReason.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        Assert.Equal(additionalDetails, doc.GetSummaryListValueByKey("Additional details"));
+        var doc = await Assert.HtmlResponseAsync(response);
+        Assert.SummaryListHasRow(doc, "Email address", oneLoginUser.EmailAddress);
+        Assert.SummaryListHasRow(doc, "Reason", notConnectingReason.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Additional details", additionalDetails);
     }
 
     [Fact]
@@ -106,14 +106,11 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
         Events.AssertProcessesCreated(p => Assert.Equal(ProcessType.OneLoginUserIdVerificationSupportTaskCompleting, p.ProcessContext.ProcessType));
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "GOV.UK One Login not connected to a record",
-            $"Request closed for {supportTaskData.StatedFirstName} {supportTaskData.StatedLastName}.");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login not connected to a record");
+        Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {supportTaskData.StatedFirstName} {supportTaskData.StatedLastName}.");
 
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/one-login-user-matching/id-verification", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/id-verification");
     }
 
     [Fact]
@@ -180,14 +177,11 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
         Events.AssertProcessesCreated(p => Assert.Equal(ProcessType.OneLoginUserRecordMatchingSupportTaskCompleting, p.ProcessContext.ProcessType));
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "GOV.UK One Login not connected to a record",
-            $"Request closed for {firstName} {lastName}.");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login not connected to a record");
+        Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {firstName} {lastName}.");
 
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/one-login-user-matching/record-matching", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/record-matching");
     }
 
     [Theory]
@@ -210,12 +204,7 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
                 s.NotConnectingReason = OneLoginUserNotConnectingReason.NoMatchingRecord;
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-not-connecting?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "cancel", "true" } }
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-not-connecting?{journeyInstance.GetUniqueIdQueryParameter()}") { { "cancel", "true" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -296,21 +285,17 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
 
         // Assert
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
         if (isRecordMatchingOnlySupportTask)
         {
-            Assert.HtmlDocumentHasFlashNotificationBanner(
-                nextPageDoc,
-                "Email sent",
-                string.Format(customFlashMessage, $"{firstName} {lastName}"));
+            Assert.NotificationBannerContains(nextPageDoc, "Email sent");
+            Assert.NotificationBannerContains(nextPageDoc, string.Format(customFlashMessage, $"{firstName} {lastName}"));
         }
         else
         {
             // Id verification support tasks do not report an email as sent, so the default banner is shown.
-            Assert.HtmlDocumentHasFlashNotificationBanner(
-                nextPageDoc,
-                "GOV.UK One Login not connected to a record",
-                $"Request closed for {firstName} {lastName}.");
+            Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login not connected to a record");
+            Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {firstName} {lastName}.");
         }
     }
 
@@ -370,21 +355,17 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
 
         // Assert
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
         if (isRecordMatchingOnlySupportTask)
         {
-            Assert.HtmlDocumentHasFlashNotificationBanner(
-                nextPageDoc,
-                "Email sent",
-                $"Request closed for {firstName} {lastName}. We’ve sent them an email confirming their GOV.UK One Login is not connected to a teaching record.");
+            Assert.NotificationBannerContains(nextPageDoc, "Email sent");
+            Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {firstName} {lastName}. We’ve sent them an email confirming their GOV.UK One Login is not connected to a teaching record.");
         }
         else
         {
             // Id verification support tasks do not report an email as sent, so the default banner is shown.
-            Assert.HtmlDocumentHasFlashNotificationBanner(
-                nextPageDoc,
-                "GOV.UK One Login not connected to a record",
-                $"Request closed for {firstName} {lastName}.");
+            Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login not connected to a record");
+            Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {firstName} {lastName}.");
         }
     }
 
@@ -440,10 +421,8 @@ public class ConfirmNotConnectingTests(HostFixture hostFixture) : ResolveOneLogi
 
         // Assert
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            "GOV.UK One Login not connected to a record",
-            $"Request closed for {firstName} {lastName}.");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "GOV.UK One Login not connected to a record");
+        Assert.NotificationBannerContains(nextPageDoc, $"Request closed for {firstName} {lastName}.");
     }
 }

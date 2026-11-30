@@ -36,7 +36,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var form = doc.GetElementByTestId("submit-form") as IHtmlFormElement;
+        var form = doc.FindElementByTestId("submit-form") as IHtmlFormElement;
         Assert.NotNull(form);
         var buttons = form.GetElementsByTagName("button").OfType<IHtmlButtonElement>();
         Assert.Collection(buttons,
@@ -74,11 +74,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Full name", v => Assert.Equal("Alfred The Great", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Date of birth", v => Assert.Equal("1 February 1980", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Email address", v => Assert.Equal("test@test.com", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("National Insurance number", v => Assert.Equal("AB 12 34 56 C", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Gender", v => Assert.Equal("Other", v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Full name", "Alfred The Great");
+        Assert.SummaryListHasRow(doc, "Date of birth", "1 February 1980");
+        Assert.SummaryListHasRow(doc, "Email address", "test@test.com");
+        Assert.SummaryListHasRow(doc, "National Insurance number", "AB 12 34 56 C");
+        Assert.SummaryListHasRow(doc, "Gender", "Other");
     }
 
     [Fact]
@@ -107,10 +107,10 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Full name", v => Assert.Equal("Alfred Great", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Email address", v => Assert.Equal("Not provided", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("National Insurance number", v => Assert.Equal("Not provided", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Gender", v => Assert.Equal("Not provided", v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Full name", "Alfred Great");
+        Assert.SummaryListHasRow(doc, "Email address", "Not provided");
+        Assert.SummaryListHasRow(doc, "National Insurance number", "Not provided");
+        Assert.SummaryListHasRow(doc, "Gender", "Not provided");
     }
 
     [Fact]
@@ -145,17 +145,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Reason", v => Assert.Equal("Another reason", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Reason details", v => Assert.Equal(ChangeReasonDetails, v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Reason", "Another reason");
+        Assert.SummaryListHasRow(doc, "Reason details", ChangeReasonDetails);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/evidence.pdf?fileUrl={expectedBlobStorageFileUrl}";
-        doc.AssertSummaryListRowValue("Evidence", v =>
-        {
-            var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(v.QuerySelector("a"));
-            Assert.Equal("evidence.pdf (opens in new tab)", link.TrimmedText());
-            Assert.Equal(expectedFileUrl, link.Href);
-        });
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetSummaryListRowByKey("Evidence").ValueElement?.QuerySelector("a"));
+        Assert.Equal("evidence.pdf (opens in new tab)", link.TrimmedText());
+        Assert.Equal(expectedFileUrl, link.Href);
     }
 
     [Fact]
@@ -183,9 +180,9 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Reason", v => Assert.Equal("They were awarded a mandatory qualification", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Reason details", v => Assert.Equal("Not provided", v.TrimmedText()));
-        doc.AssertSummaryListRowValues("Evidence", v => Assert.Equal("Not provided", v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Reason", "They were awarded a mandatory qualification");
+        Assert.SummaryListHasRow(doc, "Reason details", "Not provided");
+        Assert.SummaryListHasRow(doc, "Evidence", "Not provided");
     }
 
     [Fact]
@@ -241,8 +238,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         var personId = Guid.Parse(match.Groups[1].ToString());
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedHeading: "Record created for Alfred The Great");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Record created for Alfred The Great");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -349,9 +346,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.NotNull(backlink);
         Assert.Contains("/persons/add/reason", backlink.Href);
     }
@@ -385,20 +381,16 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var cancelButton = doc.GetElementByTestId("cancel-button") as IHtmlButtonElement;
+        var cancelButton = doc.FindElementByTestId("cancel-button") as IHtmlButtonElement;
         Assert.NotNull(cancelButton);
         Assert.Equal("Cancel", cancelButton.Name);
 
         // Act
-        var cancelRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var cancelRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var cancelResponse = await HttpClient.SendAsync(cancelRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)cancelResponse.StatusCode);
-        Assert.Equal("/persons/add", cancelResponse.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(cancelResponse, "/persons/add");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
@@ -439,14 +431,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : AddPersonTestBase(host
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
 
         // Act
-        var cancelRequest = new HttpRequestMessage(HttpMethod.Post, pageUrl)
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var cancelRequest = new FormSubmission(pageUrl).Add("Cancel", bool.TrueString).ToRequest();
         var cancelResponse = await HttpClient.SendAsync(cancelRequest);
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)cancelResponse.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 }

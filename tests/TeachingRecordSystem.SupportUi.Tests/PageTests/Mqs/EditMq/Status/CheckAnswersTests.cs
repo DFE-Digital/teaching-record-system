@@ -90,35 +90,33 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqStatusTestBase(h
         var doc = await Assert.HtmlResponseAsync(response);
 
         var changeSummary = doc.GetElementByTestId("change-summary");
-        Assert.NotNull(changeSummary);
 
         if (isStatusChange)
         {
-            Assert.Equal(oldStatus.HasValue ? oldStatus.Value.GetTitle() : "None", changeSummary.GetElementByTestId("current-status")!.TrimmedText());
-            Assert.Equal(newStatus.GetTitle(), changeSummary.GetElementByTestId("new-status")!.TrimmedText());
+            Assert.Equal(oldStatus.HasValue ? oldStatus.Value.GetTitle() : "None", changeSummary.GetElementByTestId("current-status").TrimmedText());
+            Assert.Equal(newStatus.GetTitle(), changeSummary.GetElementByTestId("new-status").TrimmedText());
         }
         else
         {
-            Assert.Null(changeSummary.GetElementByTestId("current-status"));
-            Assert.Null(changeSummary.GetElementByTestId("new-status"));
+            Assert.Null(changeSummary.FindElementByTestId("current-status"));
+            Assert.Null(changeSummary.FindElementByTestId("new-status"));
         }
 
         if (isEndDateChange)
         {
-            Assert.Equal(oldEndDate.HasValue ? oldEndDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", changeSummary.GetElementByTestId("current-end-date")!.TrimmedText());
-            Assert.Equal(newEndDate.HasValue ? newEndDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", changeSummary.GetElementByTestId("new-end-date")!.TrimmedText());
+            Assert.Equal(oldEndDate.HasValue ? oldEndDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", changeSummary.GetElementByTestId("current-end-date").TrimmedText());
+            Assert.Equal(newEndDate.HasValue ? newEndDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", changeSummary.GetElementByTestId("new-end-date").TrimmedText());
         }
         else
         {
-            Assert.Null(changeSummary.GetElementByTestId("current-end-date"));
-            Assert.Null(changeSummary.GetElementByTestId("new-end-date"));
+            Assert.Null(changeSummary.FindElementByTestId("current-end-date"));
+            Assert.Null(changeSummary.FindElementByTestId("new-end-date"));
         }
 
         var changeReasonSummary = doc.GetElementByTestId("change-reason-summary");
-        Assert.NotNull(changeReasonSummary);
-        Assert.Equal(changeReason, changeReasonSummary.GetElementByTestId("change-reason")!.TrimmedText());
-        Assert.Equal(!string.IsNullOrEmpty(changeReasonDetail) ? changeReasonDetail : "None", changeReasonSummary.GetElementByTestId("change-reason-detail")!.TrimmedText());
-        var uploadedEvidenceLink = changeReasonSummary.GetElementByTestId("uploaded-evidence-file-link");
+        Assert.Equal(changeReason, changeReasonSummary.GetElementByTestId("change-reason").TrimmedText());
+        Assert.Equal(!string.IsNullOrEmpty(changeReasonDetail) ? changeReasonDetail : "None", changeReasonSummary.GetElementByTestId("change-reason-detail").TrimmedText());
+        var uploadedEvidenceLink = changeReasonSummary.FindElementByTestId("uploaded-evidence-file-link");
         if (uploadEvidence)
         {
             Assert.NotNull(uploadedEvidenceLink);
@@ -219,10 +217,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqStatusTestBase(h
                 AdditionalInformation = additionalInformation
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -230,8 +225,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqStatusTestBase(h
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Mandatory qualification changed");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Mandatory qualification changed");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
 
@@ -292,10 +287,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : EditMqStatusTestBase(h
                 StatusChangeReason = MqChangeStatusReasonOption.ChangeOfStatus
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/status/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

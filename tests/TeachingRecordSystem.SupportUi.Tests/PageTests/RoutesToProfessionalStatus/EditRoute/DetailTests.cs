@@ -29,10 +29,7 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/detail?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -74,10 +71,7 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/routes/{qualificationid}/edit/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationid}/edit/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -132,21 +126,21 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Route", route.Name);
-        doc.AssertSummaryListRowValueContentMatches("Status", status.GetDisplayName()!);
-        doc.AssertSummaryListRowValueContentMatches("Start date", startDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertChangeLinkExists("Start date");
-        doc.AssertSummaryListRowValueContentMatches("End date", endDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertChangeLinkExists("End date");
-        doc.AssertSummaryListRowValueContentMatches("Held since", awardDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("Induction exemption", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches("Training provider", trainingProvider.Name);
-        doc.AssertChangeLinkExists("Training provider");
-        doc.AssertSummaryListRowValueContentMatches("Degree type", degreeType.Name);
-        doc.AssertChangeLinkExists("Degree type");
-        doc.AssertSummaryListRowValueContentMatches("Country of training", country.Name);
-        doc.AssertSummaryListRowValueContentMatches("Age range", ageRange.GetDisplayName()!);
-        doc.AssertSummaryListRowValueContentMatches("Subjects", subjects.Select(s => $"{s.Reference} - {s.Name}"));
+        Assert.SummaryListHasRow(doc, "Route", route.Name);
+        Assert.SummaryListHasRow(doc, "Status", status.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Start date", startDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("Start date").Actions);
+        Assert.SummaryListHasRow(doc, "End date", endDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("End date").Actions);
+        Assert.SummaryListHasRow(doc, "Held since", awardDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Induction exemption", "Not provided");
+        Assert.SummaryListHasRow(doc, "Training provider", trainingProvider.Name);
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("Training provider").Actions);
+        Assert.SummaryListHasRow(doc, "Degree type", degreeType.Name);
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("Degree type").Actions);
+        Assert.SummaryListHasRow(doc, "Country of training", country.Name);
+        Assert.SummaryListHasRow(doc, "Age range", ageRange.GetDisplayName());
+        Assert.Equal(subjects.Select(s => $"{s.Reference} - {s.Name}"), doc.GetSummaryListRowByKey("Subjects").ValueLines);
     }
 
     [Fact]
@@ -180,15 +174,15 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Route", route.Name);
-        doc.AssertSummaryListRowValueContentMatches("Status", status.Title);
-        doc.AssertSummaryListRowValueContentMatches("Start date", startDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("End date", endDate.ToString(WebConstants.DateDisplayFormat));
-        doc.AssertSummaryListRowValueContentMatches("Training provider", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches("Degree type", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches("Country of training", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches("Age range", "Not provided");
-        doc.AssertSummaryListRowValueContentMatches("Subjects", "Not provided");
+        Assert.SummaryListHasRow(doc, "Route", route.Name);
+        Assert.SummaryListHasRow(doc, "Status", status.Title);
+        Assert.SummaryListHasRow(doc, "Start date", startDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "End date", endDate.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Training provider", "Not provided");
+        Assert.SummaryListHasRow(doc, "Degree type", "Not provided");
+        Assert.SummaryListHasRow(doc, "Country of training", "Not provided");
+        Assert.SummaryListHasRow(doc, "Age range", "Not provided");
+        Assert.SummaryListHasRow(doc, "Subjects", "Not provided");
     }
 
     [Theory]
@@ -229,7 +223,7 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.DoesNotContain(doc.QuerySelectorAll(".govuk-summary-list__key"), e => e.TrimmedText() == elementText);
+        Assert.Null(doc.FindSummaryListRowByKey(elementText));
     }
 
     [Theory]
@@ -276,8 +270,8 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Induction exemption", expectedContent);
-        doc.AssertChangeLinkExists("Induction exemption");
+        Assert.SummaryListHasRow(doc, "Induction exemption", expectedContent);
+        Assert.NotEmpty(doc.GetSummaryListRowByKey("Induction exemption").Actions);
     }
 
     [Fact]
@@ -326,8 +320,8 @@ public class DetailTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValueContentMatches("Induction exemption", "Yes");
-        doc.AssertNoChangeLink("Induction exemption");
+        Assert.SummaryListHasRow(doc, "Induction exemption", "Yes");
+        Assert.Empty(doc.GetSummaryListRowByKey("Induction exemption").Actions);
     }
 
     [Theory]

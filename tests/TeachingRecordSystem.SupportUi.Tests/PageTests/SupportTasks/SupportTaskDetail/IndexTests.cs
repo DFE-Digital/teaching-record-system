@@ -223,13 +223,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
         await AssignToUserAsync(supportTask, administrator.UserId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
                 .Add("AssignedToUserId", administrator.UserId)
                 .Add("Status", SupportTaskStatus.InProgress)
-                .Build()
-        };
+                .ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -265,8 +262,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
         var bodyText = doc.Body!.TextContent;
 
-        Assert.Null(doc.GetElementByTestId("no-notes"));
-        Assert.NotNull(doc.GetElementByTestId("notes"));
+        Assert.Null(doc.FindElementByTestId("no-notes"));
+        Assert.NotNull(doc.FindElementByTestId("notes"));
         Assert.Contains(olderContent, bodyText);
         Assert.Contains(newerContent, bodyText);
         Assert.True(bodyText.IndexOf(newerContent, StringComparison.Ordinal) < bodyText.IndexOf(olderContent, StringComparison.Ordinal));
@@ -287,9 +284,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var noNotesMessage = doc.GetElementByTestId("no-notes");
-        Assert.NotNull(noNotesMessage);
         Assert.Equal("There are no notes associated with this task.", noNotesMessage.TrimmedText());
-        Assert.Null(doc.GetElementByTestId("notes"));
+        Assert.Null(doc.FindElementByTestId("notes"));
     }
 
     [Theory]
@@ -310,7 +306,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var details = doc.GetElementByTestId("notes");
-        Assert.NotNull(details);
         Assert.Equal(expandNotes, details.HasAttribute("open"));
     }
 
@@ -332,7 +327,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var details = doc.GetElementByTestId("zendesk-tickets");
-        Assert.NotNull(details);
         Assert.Equal(expandZendeskTickets, details.HasAttribute("open"));
     }
 
@@ -352,7 +346,6 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
 
         var details = doc.GetElementByTestId("zendesk-tickets");
-        Assert.NotNull(details);
         Assert.Contains("/agent/#/tickets/692354", details.TextContent);
     }
 
@@ -372,8 +365,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByTestId("no-notes"));
-        Assert.Null(doc.GetElementByTestId("notes"));
+        Assert.NotNull(doc.FindElementByTestId("no-notes"));
+        Assert.Null(doc.FindElementByTestId("notes"));
     }
 
     [Fact]
@@ -397,12 +390,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Null(doc.GetElementById("Status"));
         Assert.Null(doc.GetElementById("AssignedToUserId"));
 
-        var summaryList = doc.QuerySelector(".govuk-summary-list");
-        Assert.NotNull(summaryList);
-        Assert.Equal("Approved", summaryList.GetSummaryListValueByKey("Outcome"));
-        Assert.Equal(supportTask.SupportTaskType.GetTitle(), summaryList.GetSummaryListValueByKey("Type"));
-        Assert.Equal(completedOn.ToString(WebConstants.DateDisplayFormat), summaryList.GetSummaryListValueByKey("Completed on"));
-        Assert.Equal(completedByUser.Name, summaryList.GetSummaryListValueByKey("Completed by"));
+        var summaryList = Assert.Single(doc.SummaryLists).Element;
+        Assert.SummaryListHasRow(summaryList, "Outcome", "Approved");
+        Assert.SummaryListHasRow(summaryList, "Type", supportTask.SupportTaskType.GetTitle());
+        Assert.SummaryListHasRow(summaryList, "Completed on", completedOn.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(summaryList, "Completed by", completedByUser.Name);
     }
 
     [Fact]
@@ -412,21 +404,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var user = await TestData.CreateUserAsync(role: UserRoles.RecordManager);
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", user.UserId.ToString() },
-                { "Status", SupportTaskStatus.InProgress.ToString() }
-            }
-        };
+            { "AssignedToUserId", user.UserId.ToString() },
+            { "Status", SupportTaskStatus.InProgress.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/{supportTask.SupportTaskReference}");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -450,8 +438,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(nextPageDoc, "Task updated");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, "Task updated");
     }
 
     [Fact]
@@ -462,14 +450,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         SetCurrentUser(currentUser);
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", currentUser.UserId.ToString() },
-                { "Status", SupportTaskStatus.InProgress.ToString() }
-            }
-        };
+            { "AssignedToUserId", currentUser.UserId.ToString() },
+            { "Status", SupportTaskStatus.InProgress.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -498,14 +483,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
             await dbContext.SaveChangesAsync();
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", SupportTaskSearchService.UnassignedUserId.ToString() },
-                { "Status", SupportTaskStatus.InProgress.ToString() }
-            }
-        };
+            { "AssignedToUserId", SupportTaskSearchService.UnassignedUserId.ToString() },
+            { "Status", SupportTaskStatus.InProgress.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -537,21 +519,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", "" },
-                { "Status", SupportTaskStatus.Open.ToString() }
-            }
-        };
+            { "AssignedToUserId", "" },
+            { "Status", SupportTaskStatus.Open.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/support-tasks/{supportTask.SupportTaskReference}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/support-tasks/{supportTask.SupportTaskReference}");
 
         Events.AssertNoEventsPublished();
     }
@@ -562,14 +540,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var (supportTask, _) = await CreateClosedSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", "" },
-                { "Status", SupportTaskStatus.InProgress.ToString() }
-            }
-        };
+            { "AssignedToUserId", "" },
+            { "Status", SupportTaskStatus.InProgress.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -585,14 +560,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", "" },
-                { "Status", SupportTaskStatus.Closed.ToString() }
-            }
-        };
+            { "AssignedToUserId", "" },
+            { "Status", SupportTaskStatus.Closed.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -608,14 +580,11 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var supportTask = await TestData.CreateChangeNameRequestSupportTaskAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/{supportTask.SupportTaskReference}")
+        var request = new FormSubmission($"/support-tasks/{supportTask.SupportTaskReference}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "AssignedToUserId", Guid.NewGuid().ToString() },
-                { "Status", SupportTaskStatus.InProgress.ToString() }
-            }
-        };
+            { "AssignedToUserId", Guid.NewGuid().ToString() },
+            { "Status", SupportTaskStatus.InProgress.ToString() }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

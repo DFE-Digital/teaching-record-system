@@ -49,19 +49,14 @@ public class ProofOfIdentityTests(HostFixture hostFixture) : TestBase(hostFixtur
                 };
                 content.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.ProofOfIdentity(coordinator.InstanceId))
-                {
-                    Content = new MultipartFormDataContentBuilder
-                    {
-                        { "File", (content, fileName) }
-                    }
-                };
+                var request = new FormSubmission(JourneyUrls.ProofOfIdentity(coordinator.InstanceId)).AddFile("File", content, fileName).ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "File", "The file must be a PDF, JPG, or PNG");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "File", "The file must be a PDF, JPG, or PNG");
             });
 
     [Fact]
@@ -86,19 +81,14 @@ public class ProofOfIdentityTests(HostFixture hostFixture) : TestBase(hostFixtur
                 };
                 content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.ProofOfIdentity(coordinator.InstanceId))
-                {
-                    Content = new MultipartFormDataContentBuilder
-                    {
-                        { "File", (content, fileName) }
-                    }
-                };
+                var request = new FormSubmission(JourneyUrls.ProofOfIdentity(coordinator.InstanceId)).AddFile("File", content, fileName).ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "File", "The file must be no larger than 10MB");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "File", "The file must be no larger than 10MB");
             });
 
     [Fact]
@@ -131,19 +121,14 @@ public class ProofOfIdentityTests(HostFixture hostFixture) : TestBase(hostFixtur
                 };
                 content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.ProofOfIdentity(coordinator.InstanceId))
-                {
-                    Content = new MultipartFormDataContentBuilder
-                    {
-                        { "File", (content, fileName) }
-                    }
-                };
+                var request = new FormSubmission(JourneyUrls.ProofOfIdentity(coordinator.InstanceId)).AddFile("File", content, fileName).ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "File", "The selected file contains a virus");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "File", "The selected file contains a virus");
             });
 
     [Fact]
@@ -167,20 +152,13 @@ public class ProofOfIdentityTests(HostFixture hostFixture) : TestBase(hostFixtur
                 };
                 content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.ProofOfIdentity(coordinator.InstanceId))
-                {
-                    Content = new MultipartFormDataContentBuilder
-                    {
-                        { "File", (content, fileName) }
-                    }
-                };
+                var request = new FormSubmission(JourneyUrls.ProofOfIdentity(coordinator.InstanceId)).AddFile("File", content, fileName).ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.NotNull(state.ProofOfIdentityFileId);

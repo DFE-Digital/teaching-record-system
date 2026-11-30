@@ -127,8 +127,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectPersonTestBa
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        doc.AssertSummaryListRowValue("Why are you disconnecting this record from GOV.UK One Login?", v => Assert.Contains(reason!.GetDisplayName()!, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Should this GOV.UK One Login stay verified?", v => Assert.Contains(stayVerified!.GetDisplayName()!, v.TrimmedText()));
+        Assert.Contains(reason!.GetDisplayName()!, doc.GetSummaryListRowByKey("Why are you disconnecting this record from GOV.UK One Login?").Value);
+        Assert.Contains(stayVerified!.GetDisplayName()!, doc.GetSummaryListRowByKey("Should this GOV.UK One Login stay verified?").Value);
     }
 
     [Theory]
@@ -152,7 +152,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectPersonTestBa
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        doc.GetElementByTestId("disconnect-reason-detail");
+        doc.FindElementByTestId("disconnect-reason-detail");
     }
 
     [Fact]
@@ -176,8 +176,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectPersonTestBa
         var response = await PostCancelAsync(pageUrl);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/one-logins/{oneLogin.Subject}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/one-logins/{oneLogin.Subject}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

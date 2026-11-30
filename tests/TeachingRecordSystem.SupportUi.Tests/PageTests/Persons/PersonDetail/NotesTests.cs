@@ -33,7 +33,6 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var noNotesMessage = doc.GetElementByTestId("no-notes");
-        Assert.NotNull(noNotesMessage);
         Assert.Equal("There are no notes associated with this record", noNotesMessage.TrimmedText());
     }
 
@@ -61,10 +60,10 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var notes = doc.GetAllElementsByTestId("note");
+        var notes = doc.GetElementsByTestId("note");
         Assert.Collection(notes,
-            n => Assert.Equal(expectedNoteText, n.GetElementByTestId($"{note2.NoteId}-note-text")?.TrimmedText()),
-            n => Assert.Equal(expectedNoteText, n.GetElementByTestId($"{note1.NoteId}-note-text")?.TrimmedText()));
+            n => Assert.Equal(expectedNoteText, n.FindElementByTestId($"{note2.NoteId}-note-text")?.TrimmedText()),
+            n => Assert.Equal(expectedNoteText, n.FindElementByTestId($"{note1.NoteId}-note-text")?.TrimmedText()));
     }
 
     [Fact]
@@ -92,8 +91,8 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var flag = doc.GetElementByTestId("no-notes-permission");
-        var notes = doc.GetAllElementsByTestId("note");
+        var flag = doc.FindElementByTestId("no-notes-permission");
+        var notes = doc.GetElementsByTestId("note");
         Assert.NotNull(flag);
         Assert.Empty(notes);
     }
@@ -115,18 +114,15 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var noNotesMessage = doc.GetElementByTestId("no-notes");
+        var noNotesMessage = doc.FindElementByTestId("no-notes");
         Assert.Null(noNotesMessage);
         var createdBy = doc.GetElementByTestId($"{note.NoteId}-note-created-by");
-        Assert.NotNull(createdBy);
         Assert.Equal(expectedCreatedBy, createdBy.TrimmedText());
         var createdDate = doc.GetElementByTestId($"{note.NoteId}-note-created-on");
-        Assert.NotNull(createdDate);
         Assert.Equal(note.CreatedOn.ToString($"{WebConstants.DateDisplayFormat} 'at' HH:mm"), createdDate.TrimmedText());
         var noteText = doc.GetElementByTestId($"{note.NoteId}-note-text");
-        Assert.NotNull(noteText);
         Assert.Equal(expectedNoteText, noteText.TrimmedText());
-        var originalFileName = doc.GetElementByTestId($"{note.NoteId}-note-file-name");
+        var originalFileName = doc.FindElementByTestId($"{note.NoteId}-note-file-name");
         Assert.Null(originalFileName);
     }
 
@@ -148,19 +144,15 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var noNotesMessage = doc.GetElementByTestId("no-notes");
+        var noNotesMessage = doc.FindElementByTestId("no-notes");
         Assert.Null(noNotesMessage);
         var createdBy = doc.GetElementByTestId($"{note.NoteId}-note-created-by");
-        Assert.NotNull(createdBy);
         Assert.Equal(expectedCreatedBy, createdBy.TrimmedText());
         var createdDate = doc.GetElementByTestId($"{note.NoteId}-note-created-on");
-        Assert.NotNull(createdDate);
         Assert.Equal(note.CreatedOn.ToString($"{WebConstants.DateDisplayFormat} 'at' HH:mm"), createdDate.TrimmedText());
         var noteText = doc.GetElementByTestId($"{note.NoteId}-note-text");
-        Assert.NotNull(noteText);
         Assert.Equal(expectedNoteText, noteText.TrimmedText());
         var originalFileName = doc.GetElementByTestId($"{note.NoteId}-note-file-name");
-        Assert.NotNull(originalFileName);
         Assert.Equal(expectedOriginalFileName, originalFileName.TrimmedText());
     }
 
@@ -184,7 +176,6 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var noteText = doc.GetElementByTestId($"{note.NoteId}-note-text");
-        Assert.NotNull(noteText);
         Assert.Equal(expectedNoteText, noteText.TrimmedText());
     }
 
@@ -212,36 +203,28 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var notes = doc.GetAllElementsByTestId("note");
+        var notes = doc.GetElementsByTestId("note");
         Assert.Collection(notes,
             item1 =>
             {
                 var createdBy = item1.GetElementByTestId($"{note2.NoteId}-note-created-by");
-                Assert.NotNull(createdBy);
                 Assert.Equal(expectedCreatedBy2, createdBy.TrimmedText());
                 var createdDate = item1.GetElementByTestId($"{note2.NoteId}-note-created-on");
-                Assert.NotNull(createdDate);
                 Assert.Equal(note2.CreatedOn.ToString($"{WebConstants.DateDisplayFormat} 'at' HH:mm"), createdDate.TrimmedText());
                 var noteText = item1.GetElementByTestId($"{note2.NoteId}-note-text");
-                Assert.NotNull(noteText);
                 Assert.Equal(expectedNoteText2, noteText.TrimmedText());
                 var originalFileName = item1.GetElementByTestId($"{note2.NoteId}-note-file-name");
-                Assert.NotNull(originalFileName);
                 Assert.Equal(expectedOriginalFileName2, originalFileName.TrimmedText());
             },
             item2 =>
             {
                 var createdBy = item2.GetElementByTestId($"{note1.NoteId}-note-created-by");
-                Assert.NotNull(createdBy);
                 Assert.Equal(expectedCreatedBy1, createdBy.TrimmedText());
                 var createdDate = item2.GetElementByTestId($"{note1.NoteId}-note-created-on");
-                Assert.NotNull(createdDate);
                 Assert.Equal(note1.CreatedOn.ToString($"{WebConstants.DateDisplayFormat} 'at' HH:mm"), createdDate.TrimmedText());
                 var noteText = item2.GetElementByTestId($"{note1.NoteId}-note-text");
-                Assert.NotNull(noteText);
                 Assert.Equal(expectedNoteText1, noteText.TrimmedText());
                 var originalFileName = item2.GetElementByTestId($"{note1.NoteId}-note-file-name");
-                Assert.NotNull(originalFileName);
                 Assert.Equal(expectedOriginalFileName1, originalFileName.TrimmedText());
             });
     }
@@ -270,7 +253,7 @@ public class NotesTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var button = doc.GetElementByTestId("add-note-button");
+        var button = doc.FindElementByTestId("add-note-button");
 
         if (canSeeAddButton)
         {

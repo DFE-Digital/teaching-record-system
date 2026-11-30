@@ -18,7 +18,6 @@ public class NotifyingTrnRecipientTests(HostFixture hostFixture) : ChangeHistory
         AssertTitle(entry, "TRN email sent");
 
         var emailSentMessage = entry.GetElementByTestId("email-sent-message");
-        Assert.NotNull(emailSentMessage);
         Assert.Equal("We’ve sent them an email confirming their TRN.", emailSentMessage!.TrimmedText());
     }
 

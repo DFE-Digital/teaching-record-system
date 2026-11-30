@@ -75,11 +75,11 @@ public class CheckAnswersTests(HostFixture hostFixture) : LinkTestBase(hostFixtu
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Link} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("New link"));
-        Assert.Equal(populateOptional ? WebConstants.EmptyFallbackContent : $"{alert.ExternalLink} (opens in new tab)", doc.GetSummaryListValueByKey("Previous link"));
-        Assert.Equal(journeyInstance.State.ChangeReason!.Value.GetDisplayName(), doc.GetSummaryListValueByKey("Reason"));
-        Assert.Equal(populateOptional ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Additional information"));
-        Assert.Equal(populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent, doc.GetSummaryListValueByKey("Evidence"));
+        Assert.SummaryListHasRow(doc, "New link", populateOptional ? $"{journeyInstance.State.Link} (opens in new tab)" : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Previous link", populateOptional ? WebConstants.EmptyFallbackContent : $"{alert.ExternalLink} (opens in new tab)");
+        Assert.SummaryListHasRow(doc, "Reason", journeyInstance.State.ChangeReason!.Value.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Additional information", populateOptional ? journeyInstance.State.ChangeReasonDetail : WebConstants.EmptyFallbackContent);
+        Assert.SummaryListHasRow(doc, "Evidence", populateOptional ? $"{journeyInstance.State.Evidence.UploadedEvidenceFile!.FileName} (opens in new tab)" : WebConstants.EmptyFallbackContent);
     }
 
     [Theory]
@@ -155,8 +155,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : LinkTestBase(hostFixtu
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Alert changed");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Alert changed");
 
         Events.AssertProcessesCreated(p =>
         {
@@ -179,10 +179,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : LinkTestBase(hostFixtu
         var (person, alert) = await CreatePersonWithOpenAlert();
         var journeyInstance = await CreateJourneyInstanceForAllStepsCompletedAsync(alert, populateOptional: true);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/alerts/{alert.AlertId}/link/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/alerts/{alert.AlertId}/link/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

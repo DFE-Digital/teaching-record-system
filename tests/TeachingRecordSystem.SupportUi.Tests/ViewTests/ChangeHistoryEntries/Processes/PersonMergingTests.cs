@@ -16,8 +16,8 @@ public class PersonMergingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
 
         // Assert
         AssertTitle(entry, $"Record merged with TRN {deactivatedPerson.Trn}");
-        Assert.NotNull(entry.GetElementByTestId("details"));
-        Assert.NotNull(entry.GetElementByTestId("previous-details"));
+        Assert.NotNull(entry.FindElementByTestId("details"));
+        Assert.NotNull(entry.FindElementByTestId("previous-details"));
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public class PersonMergingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
 
         // Assert
         AssertTitle(entry, $"Record merged into TRN {retainedPerson.Trn} and deactivated");
-        Assert.Null(entry.GetElementByTestId("details"));
-        Assert.Null(entry.GetElementByTestId("previous-details"));
+        Assert.Null(entry.FindElementByTestId("details"));
+        Assert.Null(entry.FindElementByTestId("previous-details"));
     }
 
     [Fact]
@@ -45,8 +45,8 @@ public class PersonMergingTests(HostFixture hostFixture) : ChangeHistoryEntryTes
         var entry = await GetEntryHtmlAsync(process.ProcessId, retainedPerson.PersonId);
 
         // Assert
-        Assert.Null(entry.GetElementByTestId("details"));
-        Assert.Null(entry.GetElementByTestId("previous-details"));
+        Assert.Null(entry.FindElementByTestId("details"));
+        Assert.Null(entry.FindElementByTestId("previous-details"));
     }
 
     [Fact]

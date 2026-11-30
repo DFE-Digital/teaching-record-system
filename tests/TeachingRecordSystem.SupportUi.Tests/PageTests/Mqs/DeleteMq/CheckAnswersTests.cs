@@ -62,19 +62,17 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteMqTestBase(hostF
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var deletionSummary = doc.GetElementByTestId("deletion-summary");
-        Assert.NotNull(deletionSummary);
-        Assert.Equal(provider?.Name ?? "None", deletionSummary.GetElementByTestId("provider")!.TrimmedText());
-        Assert.Equal(specialism?.GetTitle() ?? "None", deletionSummary.GetElementByTestId("specialism")!.TrimmedText());
-        Assert.Equal(status is not null ? status.Value.ToString() : "None", deletionSummary.GetElementByTestId("status")!.TrimmedText());
-        Assert.Equal(startDate is not null ? startDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", deletionSummary.GetElementByTestId("start-date")!.TrimmedText());
-        Assert.Equal(endDate is not null ? endDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", deletionSummary.GetElementByTestId("end-date")!.TrimmedText());
+        Assert.Equal(provider?.Name ?? "None", deletionSummary.GetElementByTestId("provider").TrimmedText());
+        Assert.Equal(specialism?.GetTitle() ?? "None", deletionSummary.GetElementByTestId("specialism").TrimmedText());
+        Assert.Equal(status is not null ? status.Value.ToString() : "None", deletionSummary.GetElementByTestId("status").TrimmedText());
+        Assert.Equal(startDate is not null ? startDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", deletionSummary.GetElementByTestId("start-date").TrimmedText());
+        Assert.Equal(endDate is not null ? endDate.Value.ToString(WebConstants.DateDisplayFormat) : "None", deletionSummary.GetElementByTestId("end-date").TrimmedText());
 
         var deletionReasonSummary = doc.GetElementByTestId("change-reason-summary");
-        Assert.NotNull(deletionReasonSummary);
-        Assert.Equal(deletionReason.GetDisplayName(), deletionReasonSummary.GetElementByTestId("deletion-reason")!.TrimmedText());
-        Assert.Equal(!string.IsNullOrEmpty(deletionReasonDetail) ? deletionReasonDetail : "None", deletionReasonSummary.GetElementByTestId("deletion-reason-detail")!.TrimmedText());
-        Assert.Equal(provideAdditionalInformation ? additionalInformation : "None", deletionReasonSummary.GetElementByTestId("additional-information")!.TrimmedText());
-        var uploadedEvidenceLink = deletionReasonSummary.GetElementByTestId("uploaded-evidence-file-link");
+        Assert.Equal(deletionReason.GetDisplayName(), deletionReasonSummary.GetElementByTestId("deletion-reason").TrimmedText());
+        Assert.Equal(!string.IsNullOrEmpty(deletionReasonDetail) ? deletionReasonDetail : "None", deletionReasonSummary.GetElementByTestId("deletion-reason-detail").TrimmedText());
+        Assert.Equal(provideAdditionalInformation ? additionalInformation : "None", deletionReasonSummary.GetElementByTestId("additional-information").TrimmedText());
+        var uploadedEvidenceLink = deletionReasonSummary.FindElementByTestId("uploaded-evidence-file-link");
         if (uploadEvidence)
         {
             Assert.NotNull(uploadedEvidenceLink);
@@ -130,10 +128,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteMqTestBase(hostF
                 ProvideAdditionalInformation = true
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -141,8 +136,8 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteMqTestBase(hostF
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Mandatory qualification deleted");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Mandatory qualification deleted");
 
         Events.AssertProcessesCreated(p =>
         {
@@ -190,10 +185,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DeleteMqTestBase(hostF
                 AdditionalInformation = null
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/delete/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

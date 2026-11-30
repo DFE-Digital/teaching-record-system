@@ -65,8 +65,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
 
         if (targetStatus == PersonStatus.Deactivated)
         {
-            var reasonChoiceSelection = doc.GetChildElementsOfTestId<IHtmlInputElement>("deactivate-reason-options", "input[type='radio']")
-                .Single(i => i.IsChecked).Value;
+            var reasonChoiceSelection = doc.GetFieldByName<Radios>("DeactivateReason").Value;
             Assert.Equal(PersonDeactivateReason.AnotherReason.ToString(), reasonChoiceSelection);
 
             var reasonDetailTextArea = doc.GetElementById("DeactivateReasonDetail") as IHtmlInputElement;
@@ -77,8 +76,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         }
         else
         {
-            var reasonChoiceSelection = doc.GetChildElementsOfTestId<IHtmlInputElement>("reactivate-reason-options", "input[type='radio']")
-                .Single(i => i.IsChecked).Value;
+            var reasonChoiceSelection = doc.GetFieldByName<Radios>("ReactivateReason").Value;
             Assert.Equal(PersonDeactivateReason.AnotherReason.ToString(), reasonChoiceSelection);
 
             var reasonDetailTextArea = doc.GetElementById("ReactivateReasonDetail") as IHtmlInputElement;
@@ -88,11 +86,10 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             Assert.Equal(expectedAdditionalInformation, additionalDetailTextArea!.Value);
         }
 
-        var uploadEvidenceChoices = doc.GetChildElementsOfTestId<IHtmlInputElement>("upload-evidence-options", "input[type='radio']")
-            .Single(i => i.IsChecked).Value;
+        var uploadEvidenceChoices = doc.GetFieldByName<Radios>("Evidence.UploadEvidence").Value;
         Assert.Equal(true.ToString(), uploadEvidenceChoices);
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("evidence.jpg (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -124,9 +121,9 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         if (targetStatus == PersonStatus.Deactivated)
         {
             var expectedChoices = Enum.GetValues<PersonDeactivateReason>().Select(s => s.ToString());
-            var reasonChoicesLegend = doc.GetElementByTestId("deactivate-reason-options-legend");
+            var reasonChoicesLegend = doc.FindElementByTestId("deactivate-reason-options-legend");
             Assert.Equal("Why are you deactivating this record?", reasonChoicesLegend!.TrimmedText());
-            var reasonChoices = doc.GetElementByTestId("deactivate-reason-options")!
+            var reasonChoices = doc.GetElementByTestId("deactivate-reason-options")
                 .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
                 .Where(i => i.IsChecked == false)
                 .Select(i => i.Value);
@@ -135,18 +132,18 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         else
         {
             var expectedChoices = Enum.GetValues<PersonReactivateReason>().Select(s => s.ToString());
-            var reasonChoicesLegend = doc.GetElementByTestId("reactivate-reason-options-legend");
+            var reasonChoicesLegend = doc.FindElementByTestId("reactivate-reason-options-legend");
             Assert.Equal("Why are you reactivating this record?", reasonChoicesLegend!.TrimmedText());
-            var reasonChoices = doc.GetElementByTestId("reactivate-reason-options")!
+            var reasonChoices = doc.GetElementByTestId("reactivate-reason-options")
                 .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
                 .Where(i => i.IsChecked == false)
                 .Select(i => i.Value);
             Assert.Equal(expectedChoices, reasonChoices);
         }
 
-        var uploadEvidenceChoicesLegend = doc.GetElementByTestId("upload-evidence-options-legend");
+        var uploadEvidenceChoicesLegend = doc.FindElementByTestId("upload-evidence-options-legend");
         Assert.Equal("Do you want to upload evidence?", uploadEvidenceChoicesLegend!.TrimmedText());
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Where(i => i.IsChecked == false)
             .Select(i => i.Value);
@@ -168,7 +165,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(false);
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -182,10 +179,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.Yes, additionalInformation);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -216,27 +210,25 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
+        var postRequest = new FormSubmission(GetRequestPath(person, targetStatus, journeyInstance))
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
+        var doc = await Assert.HtmlResponseAsync(response, 400);
         if (targetStatus == PersonStatus.Deactivated)
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(ReasonModel.DeactivateReason), "Select a reason");
+            Assert.FieldHasError(doc, nameof(ReasonModel.DeactivateReason), "Select a reason");
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(ReasonModel.ReactivateReason), "Select a reason");
+            Assert.FieldHasError(doc, nameof(ReasonModel.ReactivateReason), "Select a reason");
         }
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.UploadEvidence)}", "Select yes if you want to upload evidence");
+        Assert.FieldHasError(doc, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.UploadEvidence)}", "Select yes if you want to upload evidence");
     }
 
     [Theory]
@@ -251,7 +243,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true);
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -265,10 +257,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -276,11 +265,13 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         // Assert
         if (targetStatus == PersonStatus.Deactivated)
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(ReasonModel.DeactivateReasonDetail), "Enter a reason");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, nameof(ReasonModel.DeactivateReasonDetail), "Enter a reason");
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, nameof(ReasonModel.ReactivateReasonDetail), "Enter a reason");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, nameof(ReasonModel.ReactivateReasonDetail), "Enter a reason");
         }
     }
 
@@ -296,7 +287,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true);
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -310,16 +301,14 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "Select a file");
     }
 
     [Theory]
@@ -334,7 +323,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "invalidfile.cs"));
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -348,17 +337,14 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
-        await Assert.HtmlResponseHasErrorAsync(response, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, $"{nameof(ReasonModel.Evidence)}.{nameof(EvidenceUploadModel.EvidenceFile)}", "The selected file must be a BMP, CSV, DOC, DOCX, EML, JPEG, JPG, MBOX, MSG, ODS, ODT, PDF, PNG, TIF, TXT, XLS or XLSX");
     }
 
     [Theory]
@@ -373,7 +359,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"));
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -387,24 +373,20 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null); ;
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
-        var evidenceFileId = await FileServiceMock.AssertFileWasUploadedAsync();
+        var evidenceFileId = await Assert.FileWasUploadedAsync(FileServiceMock);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/validfile.png?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("validfile.png (1.2 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -427,7 +409,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
 
         var evidenceFileId = Guid.NewGuid();
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB");
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -441,23 +423,19 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null); ;
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response, 400);
 
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/testfile.jpg?fileUrl={expectedBlobStorageFileUrl}";
 
-        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetElementByTestId("uploaded-evidence-file-link"));
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.FindElementByTestId("uploaded-evidence-file-link"));
         Assert.Equal("testfile.jpg (3 KB)", link.TrimmedText());
         Assert.Equal(expectedFileUrl, link.Href);
 
@@ -480,7 +458,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
 
         var evidenceFileId = Guid.NewGuid();
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "validfile.png"))
             .WithUploadEvidence(true, evidenceFileId, "testfile.jpg", "3 KB");
 
@@ -495,10 +473,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -506,7 +481,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -523,7 +498,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
 
         var evidenceFileId = Guid.NewGuid();
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(false, evidenceFileId, "testfile.jpg", "3 KB");
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -537,10 +512,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, detail: null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildFormUrlEncoded()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -548,7 +520,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -563,7 +535,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(new byte[1230]), "evidence.pdf"));
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -577,10 +549,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithDeactivateProvideAdditionalInformation(ProvideMoreInformationOption.No);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -605,7 +574,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(true, (CreateEvidenceFileBinaryContent(), "evidence.pdf"));
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -619,17 +588,14 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithDeactivateProvideAdditionalInformation(ProvideMoreInformationOption.No);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        await FileServiceMock.AssertFileWasUploadedAsync();
+        await Assert.FileWasUploadedAsync(FileServiceMock);
     }
 
     [Theory]
@@ -646,7 +612,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
             targetStatus,
             new SetStatusState());
 
-        var contentBuilder = new SetStatusPostRequestContentBuilder()
+        var contentBuilder = new SetStatusPostRequestSubmissionBuilder()
             .WithUploadEvidence(false, (CreateEvidenceFileBinaryContent(), "unneccessary-evidence.pdf"));
 
         if (targetStatus == PersonStatus.Deactivated)
@@ -660,10 +626,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
                 .WithReactivateProvideAdditionalInformation(ProvideMoreInformationOption.No, null);
         }
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, GetRequestPath(person, targetStatus, journeyInstance))
-        {
-            Content = contentBuilder.BuildMultipartFormData()
-        };
+        var postRequest = contentBuilder.ToFormSubmission(GetRequestPath(person, targetStatus, journeyInstance)).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -671,7 +634,7 @@ public class ReasonTests(HostFixture hostFixture) : SetStatusTestBase(hostFixtur
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
 
-        FileServiceMock.AssertFileWasNotUploaded();
+        Assert.FileWasNotUploaded(FileServiceMock);
 
         if (targetStatus == PersonStatus.Deactivated)
         {

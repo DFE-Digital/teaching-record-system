@@ -53,22 +53,23 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        Assert.NotNull(doc.GetElementByLabel(ApiRoles.GetPerson)?.GetAttribute("checked"));
-        Assert.NotNull(doc.GetElementByLabel(ApiRoles.UpdatePerson)?.GetAttribute("checked"));
+        var apiRoles = doc.GetCheckboxesByLegend("API roles");
+        Assert.True(apiRoles.GetItemByLabel(ApiRoles.GetPerson).IsChecked);
+        Assert.True(apiRoles.GetItemByLabel(ApiRoles.UpdatePerson).IsChecked);
 
-        var apiKeysTable = doc.GetElementByTestId("ApiKeysTable")!;
+        var apiKeysTable = doc.GetElementByTestId("ApiKeysTable");
         var keyRows = apiKeysTable.GetElementsByTagName("tbody").Single().GetElementsByTagName("tr");
 
         Assert.Collection(
             keyRows,
             row =>
             {
-                var expiry = row.GetElementByTestId("Expiry")?.TrimmedText();
+                var expiry = row.FindElementByTestId("Expiry")?.TrimmedText();
                 Assert.Equal("No expiration", expiry);
             },
             row =>
             {
-                var expiry = row.GetElementByTestId("Expiry")?.TrimmedText();
+                var expiry = row.FindElementByTestId("Expiry")?.TrimmedText();
                 Assert.Equal(apiKeyExpired.Expires!.Value.ToString("dd/MM/yyyy HH:mm"), expiry);
             });
 
@@ -86,13 +87,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var originalName = applicationUser.Name;
         var newName = TestData.GenerateChangedApplicationUserName(originalName);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName }
-            }
-        };
+            { "Name", newName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -108,13 +106,10 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var applicationUserId = Guid.NewGuid();
         var newName = "name";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUserId}")
+        var request = new FormSubmission($"/application-users/{applicationUserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName }
-            }
-        };
+            { "Name", newName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -130,19 +125,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var applicationUser = await TestData.CreateApplicationUserAsync(apiRoles: []);
         var newName = "";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName }
-            }
-        };
+            { "Name", newName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Enter a name");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Enter a name");
     }
 
     [Fact]
@@ -152,19 +145,17 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var applicationUser = await TestData.CreateApplicationUserAsync(apiRoles: []);
         var newName = new string('x', UserBase.NameMaxLength + 1);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName }
-            }
-        };
+            { "Name", newName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Name", "Name must be 200 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Name", "Name must be 200 characters or less");
     }
 
     [Fact]
@@ -176,20 +167,18 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var newShortName = new string('x', ApplicationUser.ShortNameMaxLength + 1);
 
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "ShortName", newShortName }
-            }
-        };
+            { "Name", newName },
+            { "ShortName", newShortName }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ShortName", "Short name must be 25 characters or less");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ShortName", "Short name must be 25 characters or less");
     }
 
     [Theory]
@@ -216,33 +205,31 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Arrange
         var applicationUser = await TestData.CreateApplicationUserAsync();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", applicationUser.Name },
-                { "ApiRoles", applicationUser.ApiRoles ?? [] },
-                { "IsOidcClient", bool.TrueString },
-                { "ClientId", clientId },
-                { "ClientSecret", clientSecret },
-                { "RedirectUris", redirectUris },
-                { "PostLogoutRedirectUris", postLogoutRedirectUris },
-                { "OneLoginClientId", oneLoginClientId },
-                { "UseSharedOneLoginSigningKeys", "false" },
-                { "OneLoginClientKeyPem", oneLoginClientKeyPem },
-                { "OneLoginAuthenticationSchemeName", oneLoginAuthenticationSchemeName },
-                { "OneLoginRedirectUriPath", oneLoginRedirectUriPath },
-                { "OneLoginPostLogoutRedirectUriPath", oneLoginPostLogoutRedirectUriPath },
-                { "SupportEmailAddressNotifyId", supportEmailAddressNotifyId },
-                { "SupportEmailAddress", supportEmailAddress }
-            }
-        };
+            { "Name", applicationUser.Name },
+            { "ApiRoles", applicationUser.ApiRoles ?? [] },
+            { "IsOidcClient", bool.TrueString },
+            { "ClientId", clientId },
+            { "ClientSecret", clientSecret },
+            { "RedirectUris", redirectUris },
+            { "PostLogoutRedirectUris", postLogoutRedirectUris },
+            { "OneLoginClientId", oneLoginClientId },
+            { "UseSharedOneLoginSigningKeys", "false" },
+            { "OneLoginClientKeyPem", oneLoginClientKeyPem },
+            { "OneLoginAuthenticationSchemeName", oneLoginAuthenticationSchemeName },
+            { "OneLoginRedirectUriPath", oneLoginRedirectUriPath },
+            { "OneLoginPostLogoutRedirectUriPath", oneLoginPostLogoutRedirectUriPath },
+            { "SupportEmailAddressNotifyId", supportEmailAddressNotifyId },
+            { "SupportEmailAddress", supportEmailAddress }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, expectedErrorField, expectedErrorMessage);
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, expectedErrorField, expectedErrorMessage);
     }
 
     [Fact]
@@ -264,28 +251,25 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var oneLoginRedirectUriPath = $"/_onelogin/{oneLoginAuthenticationSchemeName}/callback";
         var oneLoginPostLogoutRedirectUriPath = $"/_onelogin/{oneLoginAuthenticationSchemeName}/logout-callback";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "ShortName", newShortName },
-                { "ApiRoles", newRoles },
-                { "IsOidcClient", bool.TrueString },
-                { "ClientId", clientId },
-                { "ClientSecret", clientSecret },
-                { "RedirectUris", redirectUris },
-                { "PostLogoutRedirectUris", postLogoutRedirectUris },
-                { "OneLoginClientId", oneLoginClientId },
-                { "UseSharedOneLoginSigningKeys", "false" },
-                { "UseSharedOneLoginSigningKeys", "false" },
-                { "OneLoginPrivateKeyPem", oneLoginPrivateKeyPem },
-                { "OneLoginAuthenticationSchemeName", oneLoginAuthenticationSchemeName },
-                { "OneLoginRedirectUriPath", oneLoginRedirectUriPath },
-                { "OneLoginPostLogoutRedirectUriPath", oneLoginPostLogoutRedirectUriPath },
-                { "RecordMatchingPolicy", RecordMatchingPolicy.Deferred.ToString() }
-            }
-        };
+            { "Name", newName },
+            { "ShortName", newShortName },
+            { "ApiRoles", newRoles },
+            { "IsOidcClient", bool.TrueString },
+            { "ClientId", clientId },
+            { "ClientSecret", clientSecret },
+            { "RedirectUris", redirectUris },
+            { "PostLogoutRedirectUris", postLogoutRedirectUris },
+            { "OneLoginClientId", oneLoginClientId },
+            { "UseSharedOneLoginSigningKeys", "false" },
+            { "UseSharedOneLoginSigningKeys", "false" },
+            { "OneLoginPrivateKeyPem", oneLoginPrivateKeyPem },
+            { "OneLoginAuthenticationSchemeName", oneLoginAuthenticationSchemeName },
+            { "OneLoginRedirectUriPath", oneLoginRedirectUriPath },
+            { "OneLoginPostLogoutRedirectUriPath", oneLoginPostLogoutRedirectUriPath },
+            { "RecordMatchingPolicy", RecordMatchingPolicy.Deferred.ToString() }
+        }.ToRequest();
 
         Events.Clear();
 
@@ -293,8 +277,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/application-users", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/application-users");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -359,8 +342,8 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "Application user updated");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "Application user updated");
     }
 
     [Fact]
@@ -376,32 +359,29 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var supportEmailAddressNotifyId = Guid.NewGuid().ToString();
         var supportEmailAddress = "support@example.com";
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "ApiRoles", applicationUser.ApiRoles ?? [] },
-                { "IsOidcClient", bool.TrueString },
-                { "ClientId", applicationUser.ClientId! },
-                { "ClientSecret", applicationUser.ClientSecret! },
-                { "RedirectUris", applicationUser.RedirectUris ?? [] },
-                { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
-                { "OneLoginClientId", applicationUser.OneLoginClientId! },
-                { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
-                { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
-                { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
-                { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
-                { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
-                { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
-                { "OneLoginCannotFindRecordEmailTemplateId", emailTemplateId },
-                { "OneLoginNoMatchesPageContentHtml", pageContent },
-                { "OneLoginNoMatchesEmailSentFlashMessage", flashMessage },
-                { "OneLoginFoundPageLinkText", foundPageLinkText },
-                { "SupportEmailAddressNotifyId", supportEmailAddressNotifyId },
-                { "SupportEmailAddress", supportEmailAddress }
-            }
-        };
+            { "Name", newName },
+            { "ApiRoles", applicationUser.ApiRoles ?? [] },
+            { "IsOidcClient", bool.TrueString },
+            { "ClientId", applicationUser.ClientId! },
+            { "ClientSecret", applicationUser.ClientSecret! },
+            { "RedirectUris", applicationUser.RedirectUris ?? [] },
+            { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
+            { "OneLoginClientId", applicationUser.OneLoginClientId! },
+            { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
+            { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
+            { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
+            { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
+            { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
+            { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
+            { "OneLoginCannotFindRecordEmailTemplateId", emailTemplateId },
+            { "OneLoginNoMatchesPageContentHtml", pageContent },
+            { "OneLoginNoMatchesEmailSentFlashMessage", flashMessage },
+            { "OneLoginFoundPageLinkText", foundPageLinkText },
+            { "SupportEmailAddressNotifyId", supportEmailAddressNotifyId },
+            { "SupportEmailAddress", supportEmailAddress }
+        }.ToRequest();
 
         Events.Clear();
 
@@ -460,28 +440,25 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         var newName = TestData.GenerateChangedApplicationUserName(originalName);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", newName },
-                { "ApiRoles", applicationUser.ApiRoles ?? [] },
-                { "IsOidcClient", bool.TrueString },
-                { "ClientId", applicationUser.ClientId! },
-                { "ClientSecret", applicationUser.ClientSecret! },
-                { "RedirectUris", applicationUser.RedirectUris ?? [] },
-                { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
-                { "OneLoginClientId", applicationUser.OneLoginClientId! },
-                { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
-                { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
-                { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
-                { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
-                { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
-                { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
-                { "OneLoginCannotFindRecordEmailTemplateId", emailTemplateId },
-                { "OneLoginNoMatchesPageContentHtml", pageContent }
-            }
-        };
+            { "Name", newName },
+            { "ApiRoles", applicationUser.ApiRoles ?? [] },
+            { "IsOidcClient", bool.TrueString },
+            { "ClientId", applicationUser.ClientId! },
+            { "ClientSecret", applicationUser.ClientSecret! },
+            { "RedirectUris", applicationUser.RedirectUris ?? [] },
+            { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
+            { "OneLoginClientId", applicationUser.OneLoginClientId! },
+            { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
+            { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
+            { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
+            { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
+            { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
+            { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
+            { "OneLoginCannotFindRecordEmailTemplateId", emailTemplateId },
+            { "OneLoginNoMatchesPageContentHtml", pageContent }
+        }.ToRequest();
 
         Events.Clear();
 
@@ -516,28 +493,25 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
                 OneLoginNoMatchesPageContentHtml = "<p>Old content</p>"
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/application-users/{applicationUser.UserId}")
+        var request = new FormSubmission($"/application-users/{applicationUser.UserId}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Name", applicationUser.Name },
-                { "ApiRoles", applicationUser.ApiRoles ?? [] },
-                { "IsOidcClient", bool.TrueString },
-                { "ClientId", applicationUser.ClientId! },
-                { "ClientSecret", applicationUser.ClientSecret! },
-                { "RedirectUris", applicationUser.RedirectUris ?? [] },
-                { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
-                { "OneLoginClientId", applicationUser.OneLoginClientId! },
-                { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
-                { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
-                { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
-                { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
-                { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
-                { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
-                { "OneLoginCannotFindRecordEmailTemplateId", "" },
-                { "OneLoginNoMatchesPageContentHtml", "" }
-            }
-        };
+            { "Name", applicationUser.Name },
+            { "ApiRoles", applicationUser.ApiRoles ?? [] },
+            { "IsOidcClient", bool.TrueString },
+            { "ClientId", applicationUser.ClientId! },
+            { "ClientSecret", applicationUser.ClientSecret! },
+            { "RedirectUris", applicationUser.RedirectUris ?? [] },
+            { "PostLogoutRedirectUris", applicationUser.PostLogoutRedirectUris ?? [] },
+            { "OneLoginClientId", applicationUser.OneLoginClientId! },
+            { "UseSharedOneLoginSigningKeys", applicationUser.UseSharedOneLoginSigningKeys!.Value.ToString() },
+            { "OneLoginPrivateKeyPem", applicationUser.OneLoginPrivateKeyPem! },
+            { "OneLoginAuthenticationSchemeName", applicationUser.OneLoginAuthenticationSchemeName! },
+            { "OneLoginRedirectUriPath", applicationUser.OneLoginRedirectUriPath! },
+            { "OneLoginPostLogoutRedirectUriPath", applicationUser.OneLoginPostLogoutRedirectUriPath! },
+            { "RecordMatchingPolicy", applicationUser.RecordMatchingPolicy.ToString() },
+            { "OneLoginCannotFindRecordEmailTemplateId", "" },
+            { "OneLoginNoMatchesPageContentHtml", "" }
+        }.ToRequest();
 
         Events.Clear();
 

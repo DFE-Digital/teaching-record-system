@@ -63,18 +63,15 @@ public class CheckAnswersTests(HostFixture hostFixture) : SetStatusTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Reason", v => Assert.Equal("Another reason", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Reason details", v => Assert.Equal(ChangeReasonDetails, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Additional information", v => Assert.Equal(additionalInformation, v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Reason", "Another reason");
+        Assert.SummaryListHasRow(doc, "Reason details", ChangeReasonDetails);
+        Assert.SummaryListHasRow(doc, "Additional information", additionalInformation);
         var urlEncoder = UrlEncoder.Default;
         var expectedBlobStorageFileUrl = urlEncoder.Encode($"{TestScopedServices.FakeBlobStorageFileUrlBase}{evidenceFileId}");
         var expectedFileUrl = $"http://localhost/files/evidence.pdf?fileUrl={expectedBlobStorageFileUrl}";
-        doc.AssertSummaryListRowValue("Evidence", v =>
-        {
-            var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(v.QuerySelector("a"));
-            Assert.Equal("evidence.pdf (opens in new tab)", link.TrimmedText());
-            Assert.Equal(expectedFileUrl, link.Href);
-        });
+        var link = Assert.IsAssignableFrom<IHtmlAnchorElement>(doc.GetSummaryListRowByKey("Evidence").ValueElement?.QuerySelector("a"));
+        Assert.Equal("evidence.pdf (opens in new tab)", link.TrimmedText());
+        Assert.Equal(expectedFileUrl, link.Href);
     }
 
     [Theory]
@@ -129,12 +126,12 @@ public class CheckAnswersTests(HostFixture hostFixture) : SetStatusTestBase(host
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        doc.AssertSummaryListRowValue("Name", v => Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Date of birth", v => Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Gender", v => Assert.Equal(person.Gender!.GetDisplayName(), v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Status", v => Assert.Equal(person.Status.GetDisplayName(), v.TrimmedText()));
-        doc.AssertSummaryListRowValue("National insurance number", v => Assert.Equal(person.NationalInsuranceNumber, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Email address", v => Assert.Equal(person.EmailAddress, v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        Assert.SummaryListHasRow(doc, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(doc, "Gender", person.Gender!.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "Status", person.Status.GetDisplayName());
+        Assert.SummaryListHasRow(doc, "National insurance number", person.NationalInsuranceNumber);
+        Assert.SummaryListHasRow(doc, "Email address", person.EmailAddress);
     }
 
     [Theory]
@@ -180,14 +177,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : SetStatusTestBase(host
 
         if (targetStatus == PersonStatus.Deactivated)
         {
-            doc.AssertSummaryListRowValue("Reason", v => Assert.Equal("The record holder died", v.TrimmedText()));
+            Assert.SummaryListHasRow(doc, "Reason", "The record holder died");
         }
         else
         {
-            doc.AssertSummaryListRowValue("Reason", v => Assert.Equal("The record was deactivated by mistake", v.TrimmedText()));
+            Assert.SummaryListHasRow(doc, "Reason", "The record was deactivated by mistake");
         }
-        doc.AssertSummaryListRowValue("Additional information", v => Assert.Equal("Not provided", v.TrimmedText()));
-        doc.AssertSummaryListRowValues("Evidence", v => Assert.Equal("Not provided", v.TrimmedText()));
+        Assert.SummaryListHasRow(doc, "Additional information", "Not provided");
+        Assert.SummaryListHasRow(doc, "Evidence", "Not provided");
     }
 
     [Theory]
@@ -242,15 +239,14 @@ public class CheckAnswersTests(HostFixture hostFixture) : SetStatusTestBase(host
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
         var expectedMessage = targetStatus == PersonStatus.Deactivated
             ? "Lily The Pink\u2019s record has been deactivated"
             : "Lily The Pink\u2019s record has been reactivated";
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, expectedMessage);
+        Assert.NotificationBannerContains(redirectDoc, expectedMessage);
 
         await WithDbContextAsync(async dbContext =>
         {

@@ -52,8 +52,8 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var message = doc.GetElementByTestId("no-integration-transaction-records-message");
-        var interfaceType = doc.GetElementByTestId("integration-transaction-interface-type");
+        var message = doc.FindElementByTestId("no-integration-transaction-records-message");
+        var interfaceType = doc.FindElementByTestId("integration-transaction-interface-type");
         Assert.NotNull(message);
         Assert.NotNull(interfaceType);
         Assert.Contains("No integration transaction records", message.TextContent);
@@ -107,9 +107,9 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
     }
 
     [Theory]
-    [InlineData(IntegrationTransactionRecordStatus.Success, "govuk-tag--green", IntegrationTransactionImportStatus.Success)]
-    [InlineData(IntegrationTransactionRecordStatus.Failure, "govuk-tag--red", IntegrationTransactionImportStatus.Failed)]
-    public async Task Get_ValidIntegrationTransactionWithRecordsWithStatus_RendersRowExpectedCssClass(IntegrationTransactionRecordStatus recordStatus, string expectedCssClass, IntegrationTransactionImportStatus importStatus)
+    [InlineData(IntegrationTransactionRecordStatus.Success, "green", IntegrationTransactionImportStatus.Success)]
+    [InlineData(IntegrationTransactionRecordStatus.Failure, "red", IntegrationTransactionImportStatus.Failed)]
+    public async Task Get_ValidIntegrationTransactionWithRecordsWithStatus_RendersRowExpectedTagColour(IntegrationTransactionRecordStatus recordStatus, string expectedTagColour, IntegrationTransactionImportStatus importStatus)
     {
         // Arrange
         var person1 = await TestData.CreatePersonAsync();
@@ -152,16 +152,15 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         doc.AssertResultsContainsIntegrationTransactionRecord(itr1.IntegrationTransactionRecordId);
-        var rowItrId = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:id");
-        var rowContact = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:personid");
-        var rowDuplicate = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:duplicate");
-        var rowStatus = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:status");
+        var rowItrId = doc.FindElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:id");
+        var rowContact = doc.FindElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:personid");
+        var rowDuplicate = doc.FindElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:duplicate");
+        var rowStatus = doc.FindElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:status");
         Assert.NotNull(rowItrId);
         Assert.NotNull(rowContact);
         Assert.NotNull(rowDuplicate);
         Assert.NotNull(rowStatus);
-        var statusElement = rowStatus.Children.FirstOrDefault(child => child.ClassList.Contains(expectedCssClass));
-        Assert.NotNull(statusElement);
+        Assert.Equal(expectedTagColour, Assert.Single(rowStatus.Tags).Colour);
     }
 
     [Fact]
@@ -207,13 +206,11 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var unknownPerson = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:personid");
-        Assert.NotNull(unknownPerson);
         Assert.Contains("Unknown", unknownPerson.TextContent);
         var rowStatus = doc.GetElementByTestId($"integration-transaction-record:{itr1.IntegrationTransactionRecordId}:status");
-        Assert.NotNull(rowStatus);
-        var statusElement = rowStatus.Children.FirstOrDefault(child => child.ClassList.Contains("govuk-tag--red"));
-        Assert.NotNull(statusElement);
-        Assert.Contains("Failure", statusElement.TextContent);
+        var statusTag = Assert.Single(rowStatus.Tags);
+        Assert.Equal("red", statusTag.Colour);
+        Assert.Contains("Failure", statusTag.Text);
     }
 
     [Fact]
@@ -260,7 +257,6 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var exportFailuresButton = doc.GetElementByTestId("export-integration-record-failures");
-        Assert.NotNull(exportFailuresButton);
     }
 
     [Fact]
@@ -308,7 +304,7 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
-        var exportFailuresButton = doc.GetElementByTestId("export-integration-record-failures");
+        var exportFailuresButton = doc.FindElementByTestId("export-integration-record-failures");
         Assert.Null(exportFailuresButton);
     }
 
@@ -442,21 +438,20 @@ public class DetailTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         response.EnsureSuccessStatusCode();
-        var doc = await response.GetDocumentAsync();
+        var doc = await Assert.HtmlResponseAsync(response);
         var integrationSummary = doc.GetElementByTestId("integration-record");
-        Assert.NotNull(integrationSummary);
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Date and time"), createdOn1.ToString(WebConstants.DateAndTimeDisplayFormat));
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("File name"), fileName1);
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Interface ID"), id.ToString());
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Total count"), totalCount1.ToString());
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Successes"), successCount1.ToString());
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Failures"), failureCount1.ToString());
-        Assert.Equal(integrationSummary.GetSummaryListValueByKey("Duplicates"), duplicateCount1.ToString());
+        Assert.SummaryListHasRow(integrationSummary, "Date and time", createdOn1.ToString(WebConstants.DateAndTimeDisplayFormat));
+        Assert.SummaryListHasRow(integrationSummary, "File name", fileName1);
+        Assert.SummaryListHasRow(integrationSummary, "Interface ID", id.ToString());
+        Assert.SummaryListHasRow(integrationSummary, "Total count", totalCount1.ToString());
+        Assert.SummaryListHasRow(integrationSummary, "Successes", successCount1.ToString());
+        Assert.SummaryListHasRow(integrationSummary, "Failures", failureCount1.ToString());
+        Assert.SummaryListHasRow(integrationSummary, "Duplicates", duplicateCount1.ToString());
     }
 }
 
 file static class Extensions
 {
     public static void AssertResultsContainsIntegrationTransactionRecord(this IHtmlDocument document, long integrationTransactionRecordId) =>
-        Assert.NotNull(document.GetElementByTestId($"integration-transaction-record:{integrationTransactionRecordId}"));
+        Assert.NotNull(document.FindElementByTestId($"integration-transaction-record:{integrationTransactionRecordId}"));
 }

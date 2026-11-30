@@ -44,12 +44,11 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, expectedTitle);
-        Assert.Equal(expectedSummary, entry.GetElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Equal(expectedSummary, entry.FindElementByTestId("trn-request-summary")?.TrimmedText());
 
-        entry.AssertSummaryListRowValue("details", "Name", v =>
-            Assert.Equal($"{person.FirstName} {person.MiddleName} {person.LastName}", v.TrimmedText()));
-        entry.AssertSummaryListRowValue("details", "Date of birth", v =>
-            Assert.Equal(person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat), v.TrimmedText()));
+        var detailsSection = entry.GetElementByTestId("details");
+        Assert.SummaryListHasRow(detailsSection, "Name", $"{person.FirstName} {person.MiddleName} {person.LastName}");
+        Assert.SummaryListHasRow(detailsSection, "Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat));
     }
 
     [Fact]
@@ -78,10 +77,10 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request received");
-        Assert.Null(entry.GetElementByTestId("trn-request-summary"));
-        Assert.Contains("TRN request support task", entry.GetElementByTestId("support-task-created-message")?.TextContent);
-        Assert.Null(entry.GetElementByTestId("created-task-link"));
-        Assert.Null(entry.GetElementByTestId("details"));
+        Assert.Null(entry.FindElementByTestId("trn-request-summary"));
+        Assert.Contains("TRN request support task", entry.FindElementByTestId("support-task-created-message")?.TextContent);
+        Assert.Null(entry.FindElementByTestId("created-task-link"));
+        Assert.Null(entry.FindElementByTestId("details"));
     }
 
     [Fact]
@@ -109,7 +108,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request received");
-        Assert.Contains("TRN request support task", entry.GetElementByTestId("support-task-created-message")?.TextContent);
+        Assert.Contains("TRN request support task", entry.FindElementByTestId("support-task-created-message")?.TextContent);
     }
 
     [Fact]
@@ -140,9 +139,8 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: supportTask.SupportTaskReference);
 
         // Assert
-        Assert.Contains("TRN request matched to", entry.GetElementByTestId("trn-request-summary")?.TextContent);
+        Assert.Contains("TRN request matched to", entry.FindElementByTestId("trn-request-summary")?.TextContent);
         var matchedPersonLink = entry.GetElementByTestId("matched-person-link");
-        Assert.NotNull(matchedPersonLink);
         Assert.EndsWith($"/persons/{resolvedPersonId}", matchedPersonLink!.GetAttribute("href"));
     }
 
@@ -192,7 +190,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: contextType == "supportTask" ? supportTask.SupportTaskReference : null);
 
         // Assert
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -203,7 +201,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);
@@ -238,12 +236,11 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request manual checks needed task completed");
-        Assert.Contains("Checks completed", entry.GetElementByTestId("outcome-tag")?.TextContent);
-        Assert.Equal("TRN request completed and matched to this record.", entry.GetElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Contains("Checks completed", entry.FindElementByTestId("outcome-tag")?.TextContent);
+        Assert.Equal("TRN request completed and matched to this record.", entry.FindElementByTestId("trn-request-summary")?.TrimmedText());
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
-        Assert.NotNull(entry.GetElementByTestId("support-task-link"));
+        Assert.NotNull(entry.FindElementByTestId("support-task-link"));
     }
 
     [Fact]
@@ -271,14 +268,13 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request manual checks needed task completed");
-        Assert.Contains("TRN request completed and matched to", entry.GetElementByTestId("trn-request-summary")?.TextContent);
+        Assert.Contains("TRN request completed and matched to", entry.FindElementByTestId("trn-request-summary")?.TextContent);
 
         var personLink = entry.GetElementByTestId("person-link");
-        Assert.NotNull(personLink);
         Assert.EndsWith($"/persons/{resolvedPersonId}", personLink!.GetAttribute("href"));
 
-        Assert.Equal("Task closed.", entry.GetElementByTestId("task-closed-message")?.TrimmedText());
-        Assert.Null(entry.GetElementByTestId("support-task-link"));
+        Assert.Equal("Task closed.", entry.FindElementByTestId("task-closed-message")?.TrimmedText());
+        Assert.Null(entry.FindElementByTestId("support-task-link"));
     }
 
     [Fact]
@@ -308,10 +304,10 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request reset");
-        Assert.Equal("TRN request reset and moved to pending.", entry.GetElementByTestId("trn-request-summary")?.TrimmedText());
-        Assert.Contains($"TRN request support task was created.", entry.GetElementByTestId("support-task-created-message")?.TrimmedText());
-        Assert.Null(entry.GetElementByTestId("created-task-link"));
-        entry.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(reason, v.TrimmedText()));
+        Assert.Equal("TRN request reset and moved to pending.", entry.FindElementByTestId("trn-request-summary")?.TrimmedText());
+        Assert.Contains($"TRN request support task was created.", entry.FindElementByTestId("support-task-created-message")?.TrimmedText());
+        Assert.Null(entry.FindElementByTestId("created-task-link"));
+        Assert.SummaryListHasRow(entry.GetElementByTestId("change-reason"), "Reason", reason);
     }
 
     [Fact]
@@ -336,16 +332,14 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: supportTask.SupportTaskReference);
 
         // Assert
-        Assert.Contains("TRN request resolved to", entry.GetElementByTestId("trn-request-summary")?.TextContent);
+        Assert.Contains("TRN request resolved to", entry.FindElementByTestId("trn-request-summary")?.TextContent);
 
         var matchedPersonLink = entry.GetElementByTestId("matched-person-link");
-        Assert.NotNull(matchedPersonLink);
         Assert.EndsWith($"/persons/{person.PersonId}", matchedPersonLink!.GetAttribute("href"));
 
         var taskClosedMessage = entry.GetElementByTestId("task-closed-message");
-        Assert.NotNull(taskClosedMessage);
         Assert.Contains("Task closed.", taskClosedMessage!.TrimmedText());
-        Assert.Null(entry.GetElementByTestId("support-task-link"));
+        Assert.Null(entry.FindElementByTestId("support-task-link"));
     }
 
     [Fact]
@@ -368,7 +362,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
         var entry = await GetEntryHtmlAsync(process.ProcessId, person.PersonId);
 
         // Assert
-        entry.AssertSummaryListRowValue("change-reason", "Reason", v => Assert.Equal(comments, v.TrimmedText()));
+        Assert.SummaryListHasRow(entry.GetElementByTestId("change-reason"), "Reason", comments);
     }
 
     [Theory]
@@ -413,7 +407,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: contextType == "supportTask" ? supportTask.SupportTaskReference : null);
 
         // Assert
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -424,7 +418,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);
@@ -463,10 +457,10 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
 
         // Assert
         AssertTitle(entry, "TRN request activated");
-        Assert.Null(entry.GetElementByTestId("trn-request-summary"));
-        Assert.Contains("TRN request support task", entry.GetElementByTestId("support-task-created-message")?.TextContent);
-        Assert.Null(entry.GetElementByTestId("created-task-link"));
-        Assert.Null(entry.GetElementByTestId("details"));
+        Assert.Null(entry.FindElementByTestId("trn-request-summary"));
+        Assert.Contains("TRN request support task", entry.FindElementByTestId("support-task-created-message")?.TextContent);
+        Assert.Null(entry.FindElementByTestId("created-task-link"));
+        Assert.Null(entry.FindElementByTestId("details"));
     }
 
     [Fact]
@@ -497,9 +491,8 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: supportTask.SupportTaskReference);
 
         // Assert
-        Assert.Contains("activated and matched to", entry.GetElementByTestId("trn-request-summary")?.TextContent);
+        Assert.Contains("activated and matched to", entry.FindElementByTestId("trn-request-summary")?.TextContent);
         var matchedPersonLink = entry.GetElementByTestId("matched-person-link");
-        Assert.NotNull(matchedPersonLink);
         Assert.EndsWith($"/persons/{resolvedPersonId}", matchedPersonLink!.GetAttribute("href"));
     }
 
@@ -549,7 +542,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             supportTaskReference: contextType == "supportTask" ? supportTask.SupportTaskReference : null);
 
         // Assert
-        var oneLoginLink = entry.GetElementByTestId("one-login-link");
+        var oneLoginLink = entry.FindElementByTestId("one-login-link");
         if (expectOneLoginLink)
         {
             Assert.NotNull(oneLoginLink);
@@ -560,7 +553,7 @@ public class TrnRequestProcessesTests(HostFixture hostFixture) : ChangeHistoryEn
             Assert.Null(oneLoginLink);
         }
 
-        var personLink = entry.GetElementByTestId("person-link");
+        var personLink = entry.FindElementByTestId("person-link");
         if (expectPersonLink)
         {
             Assert.NotNull(personLink);

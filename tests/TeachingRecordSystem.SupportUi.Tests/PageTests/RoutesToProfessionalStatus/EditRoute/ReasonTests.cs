@@ -38,17 +38,17 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")!
+        var reasonChoiceSelection = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(editRouteState.ChangeReason.ToString(), reasonChoiceSelection);
 
-        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(ProvideMoreInformationOption.Yes.ToString(), additionalDetailChoices);
 
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Single(i => i.IsChecked).Value;
         Assert.Equal(false.ToString(), uploadEvidenceChoices);
@@ -57,7 +57,7 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             doc.GetElementById("ChangeReasonDetail") as IHtmlInputElement;
         Assert.Equal(editRouteState.ChangeReasonDetail.ChangeReasonDetail, reasonDetailTextbox!.Value);
 
-        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail")!.GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
+        var additionalDetailTextArea = doc.GetElementByTestId("additional-detail").GetElementsByTagName("textarea").Single() as IHtmlTextAreaElement;
         Assert.Equal(editRouteState.ChangeReasonDetail.AdditionalInformation, additionalDetailTextArea!.Value);
     }
 
@@ -94,19 +94,19 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var reasonChoicesLegend = doc.GetElementByTestId("reason-options-legend");
+        var reasonChoicesLegend = doc.FindElementByTestId("reason-options-legend");
         Assert.Equal("Why are you editing this route?", reasonChoicesLegend!.TrimmedText());
-        var reasonChoices = doc.GetElementByTestId("reason-options")!
+        var reasonChoices = doc.GetElementByTestId("reason-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
              .Select(i => i.Value);
         Assert.Equal(expectedChoices, reasonChoices);
 
-        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")!
+        var additionalDetailChoices = doc.GetElementByTestId("provide-more-information-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Select(i => i.Value);
         Assert.Equal([ProvideMoreInformationOption.Yes.ToString(), ProvideMoreInformationOption.No.ToString()], additionalDetailChoices);
 
-        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")!
+        var uploadEvidenceChoices = doc.GetElementByTestId("upload-evidence-options")
             .QuerySelectorAll<IHtmlInputElement>("input[type='radio']")
             .Select(i => i.Value);
         Assert.Equal(["True", "False"], uploadEvidenceChoices);
@@ -154,8 +154,7 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         Assert.Equal(changeReason.GetDisplayName(), GetJourneyInstanceState(journeyInstance)!.ChangeReason!.GetDisplayName());
         Assert.Equal(changeReasonDetails, GetJourneyInstanceState(journeyInstance)!.ChangeReasonDetail.ChangeReasonDetail);
         Assert.Equal(additionalInformation, GetJourneyInstanceState(journeyInstance)!.ChangeReasonDetail.AdditionalInformation);
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/{qualificationId}/edit/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/{qualificationId}/edit/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -178,21 +177,19 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "Evidence.UploadEvidence", "" }
-            }
-        };
+            { "Evidence.UploadEvidence", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReason", "Select a reason");
-        await Assert.HtmlResponseHasErrorAsync(response, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re editing this route");
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReason", "Select a reason");
+        Assert.FieldHasError(doc, "ProvideAdditionalInformation", "Select yes if you want to add more information about why you’re editing this route");
+        Assert.FieldHasError(doc, "Evidence.UploadEvidence", "Select yes if you want to upload evidence");
     }
 
     [Fact]
@@ -227,8 +224,9 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "ChangeReasonDetail", "Enter a reason");
-        await Assert.HtmlResponseHasErrorAsync(response, "AdditionalInformation", "Enter details");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "ChangeReasonDetail", "Enter a reason");
+        Assert.FieldHasError(doc, "AdditionalInformation", "Enter details");
     }
 
     [Fact]
@@ -261,22 +259,20 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ChangeReasonDetail", changeReasonDetails },
-                { "AdditionalInformation", ProvideMoreInformationOption.No },
-                { "Evidence.UploadEvidence", true }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ChangeReasonDetail", changeReasonDetails },
+            { "AdditionalInformation", ProvideMoreInformationOption.No },
+            { "Evidence.UploadEvidence", true }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Evidence.EvidenceFile", "Select a file");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Evidence.EvidenceFile", "Select a file");
     }
 
     [Fact]
@@ -309,17 +305,13 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/{qualificationId}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new MultipartFormDataContentBuilder
-            {
-                { "ChangeReason", changeReason },
-                { "ProvideAdditionalInformation", ProvideMoreInformationOption.No},
-                { "ChangeReasonDetail", changeReasonDetails },
-                { "Evidence.UploadEvidence", true },
-                { "Evidence.EvidenceFile", (CreateEvidenceFileBinaryContent(), evidenceFileName) }
-            }
-        };
+            { "ChangeReason", changeReason },
+            { "ProvideAdditionalInformation", ProvideMoreInformationOption.No},
+            { "ChangeReasonDetail", changeReasonDetails },
+            { "Evidence.UploadEvidence", true }
+        }.AddFile("Evidence.EvidenceFile", CreateEvidenceFileBinaryContent(), evidenceFileName).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -354,10 +346,7 @@ public class ReasonTests(HostFixture hostFixture) : EditRouteTestBase(hostFixtur
             editRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/{qualificationid}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/{qualificationid}/edit/reason?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

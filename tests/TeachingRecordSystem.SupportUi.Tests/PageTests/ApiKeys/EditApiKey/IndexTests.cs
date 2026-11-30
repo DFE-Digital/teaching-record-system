@@ -66,7 +66,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.NotNull(doc.GetElementByTestId("ExpireButton")?.GetAttribute("disabled"));
+        Assert.NotNull(doc.FindElementByTestId("ExpireButton")?.GetAttribute("disabled"));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Null(doc.GetElementByTestId("ExpireButton")?.GetAttribute("disabled"));
+        Assert.Null(doc.FindElementByTestId("ExpireButton")?.GetAttribute("disabled"));
     }
 
     [Fact]
@@ -151,8 +151,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/application-users/{applicationUser.UserId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/application-users/{applicationUser.UserId}");
 
         await WithDbContextAsync(async dbContext =>
         {
@@ -174,7 +173,7 @@ public class IndexTests(HostFixture hostFixture) : TestBase(hostFixture)
         });
 
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "API key expired");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "API key expired");
     }
 }

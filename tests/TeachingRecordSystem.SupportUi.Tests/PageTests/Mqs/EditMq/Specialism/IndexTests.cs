@@ -38,7 +38,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var specialismList = doc.GetElementByTestId("specialism-list");
+        var specialismList = doc.FindElementByTestId("specialism-list");
         var radioButtons = specialismList!.GetElementsByTagName("input");
         var selectedSpecialism = radioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedSpecialism);
@@ -67,7 +67,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var specialismList = doc.GetElementByTestId("specialism-list");
+        var specialismList = doc.FindElementByTestId("specialism-list");
         var radioButtons = specialismList!.GetElementsByTagName("input");
         var selectedSpecialism = radioButtons.SingleOrDefault(r => r.HasAttribute("checked"));
         Assert.NotNull(selectedSpecialism);
@@ -147,13 +147,10 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
         var specialismValue = "Hearing";
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "SpecialismValue", specialismValue }
-            }
-        };
+            { "SpecialismValue", specialismValue }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -170,16 +167,14 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
         var qualificationId = person.Qualifications!.OfType<MandatoryQualification>().Single().QualificationId;
         var journeyInstance = await CreateJourneyInstanceAsync(qualificationId);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "Specialism", "Select a specialism");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "Specialism", "Select a specialism");
     }
 
     [Fact]
@@ -197,20 +192,16 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
                 Specialism = oldSpecialism
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "Specialism", newSpecialism }
-            }
-        };
+            { "Specialism", newSpecialism }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/mqs/{qualificationId}/specialism/reason?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/mqs/{qualificationId}/specialism/reason?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -227,10 +218,7 @@ public class IndexTests(HostFixture hostFixture) : EditMqSpecialismTestBase(host
                 Specialism = specialism
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/mqs/{qualificationId}/specialism?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

@@ -90,16 +90,14 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
             person.PersonId,
             b => b.WithDateOfBirth(TestData.GenerateChangedDateOfBirth(person.DateOfBirth!.Value)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
-        {
-            Content = new FormUrlEncodedContentBuilder()
-        };
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "RejectionReasonChoice", "Select the reason for rejecting this change");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "RejectionReasonChoice", "Select the reason for rejecting this change");
     }
 
     [Theory]
@@ -113,13 +111,10 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
             person.PersonId,
             b => b.WithDateOfBirth(TestData.GenerateChangedDateOfBirth(person.DateOfBirth!.Value)));
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "RejectionReasonChoice", "RequestAndProofDontMatch" }
-            }
-        };
+            { "RejectionReasonChoice", "RequestAndProofDontMatch" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -152,13 +147,10 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
         EventObserver.Clear();
         Events.Clear();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "RejectionReasonChoice", "RequestAndProofDontMatch" }
-            }
-        };
+            { "RejectionReasonChoice", "RequestAndProofDontMatch" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -215,8 +207,8 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
 
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "The request has been rejected");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "The request has been rejected");
     }
 
     [Theory]
@@ -242,13 +234,10 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
 
         EventObserver.Clear();
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
+        var request = new FormSubmission($"/support-tasks/change-requests/{supportTask.SupportTaskReference}/reject")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "RejectionReasonChoice", "ChangeNoLongerRequired" }
-            }
-        };
+            { "RejectionReasonChoice", "ChangeNoLongerRequired" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -283,8 +272,8 @@ public class RejectTests(HostFixture hostFixture) : TestBase(hostFixture), IAsyn
 
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
         var redirectResponse = await response.FollowRedirectAsync(HttpClient);
-        var redirectDoc = await redirectResponse.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(redirectDoc, "The request has been cancelled");
+        var redirectDoc = await Assert.HtmlResponseAsync(redirectResponse);
+        Assert.NotificationBannerContains(redirectDoc, "The request has been cancelled");
     }
 
     // These tests reject with RequestAndProofDontMatch

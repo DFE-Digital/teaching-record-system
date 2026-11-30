@@ -47,7 +47,6 @@ public class FoundTests(HostFixture hostFixture) : TestBase(hostFixture)
                 // Assert
                 var doc = await Assert.HtmlResponseAsync(response);
                 var continueLink = doc.GetElementByTestId("continue-link");
-                Assert.NotNull(continueLink);
                 Assert.Contains("access your teaching record", continueLink.TextContent);
                 Assert.Equal(JourneyUrls.ContinueToApplication(coordinator.InstanceId), continueLink.GetAttribute("href"));
             });
@@ -79,7 +78,6 @@ public class FoundTests(HostFixture hostFixture) : TestBase(hostFixture)
                 // Assert
                 var doc = await Assert.HtmlResponseAsync(response);
                 var customLink = doc.GetElementByTestId("custom-link");
-                Assert.NotNull(customLink);
                 Assert.Contains("Register for a national professional qualification", customLink.TextContent);
                 Assert.Equal(JourneyUrls.ContinueToApplication(coordinator.InstanceId), customLink.GetAttribute("href"));
             });

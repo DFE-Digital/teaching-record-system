@@ -30,8 +30,7 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/edit-induction/status?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -79,10 +78,7 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder().WithStartDate(dateValid).BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder().WithStartDate(dateValid).ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -112,7 +108,8 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "Enter an induction start date");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "Enter an induction start date");
     }
 
     [Fact]
@@ -130,16 +127,14 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder().WithStartDate(dateTomorrow).BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder().WithStartDate(dateTomorrow).ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "The induction start date cannot be in the future");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "The induction start date cannot be in the future");
     }
 
     [Fact]
@@ -157,16 +152,14 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
                 CurrentInductionStatus = inductionStatus
             });
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder().WithStartDate(dateTooEarly).BuildFormUrlEncoded()
-        };
+        var postRequest = new EditInductionPostRequestSubmissionBuilder().WithStartDate(dateTooEarly).ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "StartDate", "The induction start date cannot be before 7 May 1999");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "StartDate", "The induction start date cannot be before 7 May 1999");
     }
 
     [Theory]
@@ -191,27 +184,21 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
                 StartDate = TimeProvider.Today.AddYears(-2)
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(TimeProvider.Today.AddDays(-1))
-                .WithCompletedDate(TimeProvider.Today)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(TimeProvider.Today.AddDays(-1))
+            .WithCompletedDate(TimeProvider.Today)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -240,16 +227,10 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         // Act
         // Cancelling is a field on the form rather than a handler of its own: a distinct URL would be
         // an invalid step for the journey.
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}/induction", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/induction");
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }
 
@@ -278,16 +259,11 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
             });
 
         // Act
-        var response = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        });
+        var response = await HttpClient.SendAsync(new FormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest());
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        FileServiceMock.AssertFileWasDeleted(evidenceFileId);
+        Assert.FileWasDeleted(FileServiceMock, evidenceFileId);
     }
 
     [Theory]
@@ -315,8 +291,8 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/{expectedBackPage}", backlink!.Href);
     }
 
@@ -350,8 +326,8 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        var document = await response.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(response);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/edit-induction/check-answers", backlink!.Href);
     }
 
@@ -382,29 +358,21 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
 
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}";
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithExemptionReasonIds(exemptionReasonIds)
-                .WithStartDate(startDate)
-                .WithCompletedDate(completedDate)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithExemptionReasonIds(exemptionReasonIds)
+            .WithStartDate(startDate)
+            .WithCompletedDate(completedDate)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}/{expectedNextPageUrl}?{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -434,18 +402,12 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
 
         // Act
         // Change the start date from check answers, leaving it as it was.
-        var startDateResponse = await HttpClient.SendAsync(new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
+        var startDateResponse = await HttpClient.SendAsync(new EditInductionPostRequestSubmissionBuilder()
                 .WithStartDate(new DateOnly(2021, 1, 1))
-                .BuildFormUrlEncoded()
-        });
+                .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest());
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)startDateResponse.StatusCode);
-        Assert.Equal(checkAnswersUrl, startDateResponse.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(startDateResponse, checkAnswersUrl);
 
         // Going back to check answers must not push a step: that would truncate the path and take the
         // completed date question — which check answers still offers a Change link for — with it.
@@ -479,14 +441,9 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
         var checkAnswersUrl = $"/persons/{person.PersonId}/edit-induction/check-answers";
 
         // Change the start date from check answers to one that falls after the completed date.
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithStartDate(new DateOnly(2003, 2, 2))
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithStartDate(new DateOnly(2003, 2, 2))
+            .ToFormSubmission($"/persons/{person.PersonId}/edit-induction/start-date?returnUrl={Uri.EscapeDataString(checkAnswersUrl)}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -498,8 +455,8 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
 
         // Answering it returns the user to check answers, which is where they came from.
         var completedDateResponse = await HttpClient.GetAsync(location);
-        var document = await completedDateResponse.GetDocumentAsync();
-        var backlink = document.GetElementByTestId("back-link") as IHtmlAnchorElement;
+        var document = await Assert.HtmlResponseAsync(completedDateResponse);
+        var backlink = document.FindElementByTestId("back-link") as IHtmlAnchorElement;
         Assert.Contains($"/persons/{person.PersonId}/edit-induction/check-answers", backlink!.Href);
     }
 
@@ -529,17 +486,14 @@ public class EditStartDateTests(HostFixture hostFixture) : EditInductionTestBase
                 ChangeReason = PersonInductionChangeReason.AnotherReason
             });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/persons/{person.PersonId}/{fromPage}?returnUrl={Uri.EscapeDataString($"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new EditInductionPostRequestContentBuilder()
-                .WithInductionStatus(inductionStatus)
-                .WithStartDate(startDate)
-                .WithCompletedDate(completedDate)
-                .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
-                .WithProvideAdditionalInformation(false)
-                .WithUploadEvidence(false)
-                .BuildFormUrlEncoded()
-        };
+        var request = new EditInductionPostRequestSubmissionBuilder()
+            .WithInductionStatus(inductionStatus)
+            .WithStartDate(startDate)
+            .WithCompletedDate(completedDate)
+            .WithChangeReason(PersonInductionChangeReason.IncompleteDetails)
+            .WithProvideAdditionalInformation(false)
+            .WithUploadEvidence(false)
+            .ToFormSubmission($"/persons/{person.PersonId}/{fromPage}?returnUrl={Uri.EscapeDataString($"/persons/{person.PersonId}/edit-induction/check-answers?{journeyInstance.GetUniqueIdQueryParameter()}")}&{journeyInstance.GetUniqueIdQueryParameter()}").ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

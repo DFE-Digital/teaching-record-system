@@ -53,7 +53,6 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
         var noChanges = doc.GetElementByTestId("no-changes");
-        Assert.NotNull(noChanges);
     }
 
     [Fact]
@@ -83,7 +82,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        var changeHistoryItem = doc.GetElementByDataAttribute("data-process-id", process.ProcessId.ToString());
+        var changeHistoryItem = doc.FindElementByDataAttribute("data-process-id", process.ProcessId.ToString());
         Assert.NotNull(changeHistoryItem);
     }
 
@@ -121,7 +120,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Empty(doc.GetElementsByClassName("govuk-pagination"));
+        Assert.Null(doc.Pagination);
     }
 
     [Fact]
@@ -139,7 +138,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Contains(doc.GetElementsByClassName("govuk-pagination__link"), e => e.GetAttribute("rel") == "next");
+        Assert.NotNull(doc.Pagination?.Next);
     }
 
     [Fact]
@@ -157,7 +156,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.DoesNotContain(doc.GetElementsByClassName("govuk-pagination__link"), e => e.GetAttribute("rel") == "next");
+        Assert.Null(doc.Pagination?.Next);
     }
 
     [Fact]
@@ -175,7 +174,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.Contains(doc.GetElementsByClassName("govuk-pagination__link"), e => e.GetAttribute("rel") == "prev");
+        Assert.NotNull(doc.Pagination?.Previous);
     }
 
     [Fact]
@@ -193,7 +192,7 @@ public class ChangeHistoryTests(HostFixture hostFixture) : TestBase(hostFixture)
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        Assert.DoesNotContain(doc.GetElementsByClassName("govuk-pagination__link"), e => e.GetAttribute("rel") == "prev");
+        Assert.Null(doc.Pagination?.Previous);
     }
 
     [Fact]

@@ -100,9 +100,9 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectOneLoginTest
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        //doc.AssertSummaryListRowValue("GOV.UK One Login email address", v => Assert.Equal(oneLogin.Subject, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Why are you disconnecting GOV.UK One Login from this record?", v => Assert.Contains(reason!.GetDisplayName()!, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Should this GOV.UK One Login stay verified?", v => Assert.Contains(stayVerified!.GetDisplayName()!, v.TrimmedText()));
+        //Assert.SummaryListHasRow(doc, "GOV.UK One Login email address", oneLogin.Subject);
+        Assert.Contains(reason!.GetDisplayName()!, doc.GetSummaryListRowByKey("Why are you disconnecting GOV.UK One Login from this record?").Value);
+        Assert.Contains(stayVerified!.GetDisplayName()!, doc.GetSummaryListRowByKey("Should this GOV.UK One Login stay verified?").Value);
     }
 
     [Theory]
@@ -126,11 +126,10 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectOneLoginTest
 
         // Assert
         var doc = await Assert.HtmlResponseAsync(response);
-        //doc.AssertSummaryListRowValue("GOV.UK One Login email address", v => Assert.Equal(oneLogin.Subject, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Why are you disconnecting GOV.UK One Login from this record?", v => Assert.Contains(reason!.GetDisplayName()!, v.TrimmedText()));
-        doc.AssertSummaryListRowValue("Should this GOV.UK One Login stay verified?", v => Assert.Contains(stayVerified!.GetDisplayName()!, v.TrimmedText()));
+        //Assert.SummaryListHasRow(doc, "GOV.UK One Login email address", oneLogin.Subject);
+        Assert.Contains(reason!.GetDisplayName()!, doc.GetSummaryListRowByKey("Why are you disconnecting GOV.UK One Login from this record?").Value);
+        Assert.Contains(stayVerified!.GetDisplayName()!, doc.GetSummaryListRowByKey("Should this GOV.UK One Login stay verified?").Value);
         var otherReasonDetails = doc.GetElementByTestId("disconnect-reason-detail");
-        Assert.NotNull(otherReasonDetails);
         Assert.Equal(details, otherReasonDetails!.TextContent!.Trim());
     }
 
@@ -155,8 +154,7 @@ public class CheckAnswersTests(HostFixture hostFixture) : DisconnectOneLoginTest
         var response = await PostCancelAsync(pageUrl);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/persons/{person.PersonId}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/persons/{person.PersonId}");
 
         Assert.Null(GetJourneyInstanceState(journeyInstance));
     }

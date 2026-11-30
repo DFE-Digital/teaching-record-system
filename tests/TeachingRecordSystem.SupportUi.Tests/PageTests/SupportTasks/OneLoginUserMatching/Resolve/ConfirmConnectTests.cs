@@ -32,16 +32,14 @@ public class ConfirmConnectTests(HostFixture hostFixture) : ResolveOneLoginUserM
         var doc = await Assert.HtmlResponseAsync(response);
 
         var oneLoginUserSummaryList = doc.GetElementByTestId("one-login-user-details");
-        Assert.NotNull(oneLoginUserSummaryList);
-        Assert.Equal(oneLoginUser.EmailAddress, oneLoginUserSummaryList.GetSummaryListValueByKey("Email address"));
+        Assert.SummaryListHasRow(oneLoginUserSummaryList, "Email address", oneLoginUser.EmailAddress);
 
         var matchedPersonSummaryList = doc.GetElementByTestId("matched-person-details");
-        Assert.NotNull(matchedPersonSummaryList);
-        Assert.Equal($"{matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}", matchedPersonSummaryList.GetSummaryListValueByKey("Name"));
-        Assert.Equal(matchedPerson.EmailAddress, matchedPersonSummaryList.GetSummaryListValueByKey("Email address"));
-        Assert.Equal(matchedPerson.DateOfBirth?.ToString(WebConstants.DateDisplayFormat), matchedPersonSummaryList.GetSummaryListValueByKey("Date of birth"));
-        Assert.Equal(matchedPerson.Trn, matchedPersonSummaryList.GetSummaryListValueByKey("TRN"));
-        Assert.Equal(matchedPerson.NationalInsuranceNumber, matchedPersonSummaryList.GetSummaryListValueByKey("National Insurance number"));
+        Assert.SummaryListHasRow(matchedPersonSummaryList, "Name", $"{matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}");
+        Assert.SummaryListHasRow(matchedPersonSummaryList, "Email address", matchedPerson.EmailAddress);
+        Assert.SummaryListHasRow(matchedPersonSummaryList, "Date of birth", matchedPerson.DateOfBirth?.ToString(WebConstants.DateDisplayFormat));
+        Assert.SummaryListHasRow(matchedPersonSummaryList, "TRN", matchedPerson.Trn);
+        Assert.SummaryListHasRow(matchedPersonSummaryList, "National Insurance number", matchedPerson.NationalInsuranceNumber);
     }
 
     [Fact]
@@ -83,13 +81,10 @@ public class ConfirmConnectTests(HostFixture hostFixture) : ResolveOneLoginUserM
         Events.AssertProcessesCreated(p => Assert.Equal(ProcessType.OneLoginUserIdVerificationSupportTaskCompleting, p.ProcessContext.ProcessType));
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            $"GOV.UK One Login connected to {matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}’s record");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, $"GOV.UK One Login connected to {matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}’s record");
 
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/one-login-user-matching/id-verification", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/id-verification");
     }
 
     [Fact]
@@ -129,13 +124,10 @@ public class ConfirmConnectTests(HostFixture hostFixture) : ResolveOneLoginUserM
         Events.AssertProcessesCreated(p => Assert.Equal(ProcessType.OneLoginUserRecordMatchingSupportTaskCompleting, p.ProcessContext.ProcessType));
 
         var nextPage = await response.FollowRedirectAsync(HttpClient);
-        var nextPageDoc = await nextPage.GetDocumentAsync();
-        Assert.HtmlDocumentHasFlashNotificationBanner(
-            nextPageDoc,
-            $"GOV.UK One Login connected to {matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}’s record");
+        var nextPageDoc = await Assert.HtmlResponseAsync(nextPage);
+        Assert.NotificationBannerContains(nextPageDoc, $"GOV.UK One Login connected to {matchedPerson.FirstName} {matchedPerson.MiddleName} {matchedPerson.LastName}’s record");
 
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal("/support-tasks/one-login-user-matching/record-matching", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, "/support-tasks/one-login-user-matching/record-matching");
     }
 
     [Theory]
@@ -154,12 +146,7 @@ public class ConfirmConnectTests(HostFixture hostFixture) : ResolveOneLoginUserM
                 state.MatchedPersonId = matchedPerson.PersonId;
             });
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder { { "Cancel", "true" } }
-        };
+        var request = new FormSubmission($"/support-tasks/one-login-user-matching/{supportTask.SupportTaskReference}/resolve/confirm-connect?{journeyInstance.GetUniqueIdQueryParameter()}") { { "Cancel", "true" } }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);

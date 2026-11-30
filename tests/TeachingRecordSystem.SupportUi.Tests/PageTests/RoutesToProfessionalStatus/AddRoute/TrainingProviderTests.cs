@@ -29,15 +29,14 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
         Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
         var doc = await Assert.HtmlResponseAsync(response);
 
-        var heading = doc.QuerySelector("label.govuk-label--l");
-        Assert.NotNull(heading);
+        var heading = doc.GetFieldByName("TrainingProviderId").Label;
         if (expectFieldsToBeOptional)
         {
-            Assert.Contains("(optional)", heading.TrimmedText());
+            Assert.Contains("(optional)", heading);
         }
         else
         {
-            Assert.DoesNotContain("(optional)", heading.TrimmedText());
+            Assert.DoesNotContain("(optional)", heading);
         }
     }
 
@@ -69,7 +68,8 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
         }
         else
         {
-            await Assert.HtmlResponseHasErrorAsync(response, "TrainingProviderId", "Select a training provider");
+            var doc = await Assert.HtmlResponseAsync(response, 400);
+            Assert.FieldHasError(doc, "TrainingProviderId", "Select a training provider");
         }
     }
 
@@ -96,10 +96,7 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
             addRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
-        {
-            Content = new FormUrlEncodedContentBuilder().Add("Cancel", bool.TrueString)
-        };
+        var request = new FormSubmission($"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}").Add("Cancel", bool.TrueString).ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
@@ -133,19 +130,17 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
             addRouteState
             );
 
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var request = new FormSubmission($"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId", "" }
-            }
-        };
+            { "TrainingProviderId", "" }
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        await Assert.HtmlResponseHasErrorAsync(response, "TrainingProviderId", "Select a training provider");
+        var doc = await Assert.HtmlResponseAsync(response, 400);
+        Assert.FieldHasError(doc, "TrainingProviderId", "Select a training provider");
     }
 
     [Fact]
@@ -171,13 +166,10 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
             addRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString()}
-            }
-        };
+            { "TrainingProviderId", trainingProvider.TrainingProviderId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
@@ -208,20 +200,16 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
             addRouteState
             );
 
-        var postRequest = new HttpRequestMessage(HttpMethod.Post, $"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
+        var postRequest = new FormSubmission($"/routes/add/training-provider?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}")
         {
-            Content = new FormUrlEncodedContentBuilder
-            {
-                { "TrainingProviderId" , trainingProvider.TrainingProviderId.ToString()}
-            }
-        };
+            { "TrainingProviderId" , trainingProvider.TrainingProviderId.ToString()}
+        }.ToRequest();
 
         // Act
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/degree-type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/degree-type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -252,8 +240,7 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
         var response = await HttpClient.SendAsync(postRequest);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal($"/routes/add/degree-type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}", response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/degree-type?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Fact]
@@ -277,10 +264,7 @@ public class TrainingProviderTests(HostFixture hostFixture) : AddRouteTestBase(h
         var response = await HttpClient.SendAsync(request);
 
         // Assert
-        Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-        Assert.Equal(
-            $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}",
-            response.Headers.Location?.OriginalString);
+        Assert.RedirectsTo(response, $"/routes/add/check-answers?personId={person.PersonId}&{journeyInstance.GetUniqueIdQueryParameter()}");
     }
 
     [Theory]

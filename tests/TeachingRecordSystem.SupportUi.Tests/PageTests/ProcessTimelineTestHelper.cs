@@ -8,7 +8,7 @@ public static class ProcessTimelineTestHelper
         doc.QuerySelectorAll(".moj-timeline__title").Select(e => e.TrimmedText()).ToArray();
 
     public static string[] GetEventNames(IHtmlDocument doc) =>
-        doc.GetAllElementsByTestId("timeline-item-event-name").Select(e => e.TrimmedText()).ToArray();
+        doc.GetElementsByTestId("timeline-item-event-name").Select(e => e.TrimmedText()).ToArray();
 
     // An unordered query over a process's events comes back in event ID order; these give a test rows whose
     // IDs sort the opposite way to the order the page should show them in, so an assertion on that order

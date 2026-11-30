@@ -27,6 +27,6 @@ public class PersonReactivatingInDqtTests(HostFixture hostFixture) : ChangeHisto
         // Assert
         AssertTitle(entry, "Record reactivated in DQT");
 
-        Assert.Empty(entry.QuerySelectorAll(".govuk-summary-list"));
+        Assert.Empty(entry.SummaryLists);
     }
 }

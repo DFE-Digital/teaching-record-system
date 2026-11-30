@@ -41,8 +41,9 @@ public class PersonMigratingFromDqtTests(HostFixture hostFixture) : ChangeHistor
         Assert.NotNull(recordDetails);
         Assert.Equal("Record details", recordDetails.GetElementsByTagName("summary").SingleOrDefault()?.TrimmedText());
 
-        entry.AssertSummaryListHasRows(
-            ("TRN", person.Trn!),
+        Assert.SummaryListHasRows(
+            entry,
+            ("TRN", person.Trn),
             ("Name", $"{person.FirstName} {person.MiddleName} {person.LastName}"),
             ("Date of birth", person.DateOfBirth!.Value.ToString(WebConstants.DateDisplayFormat)),
             ("Email address", person.EmailAddress),
@@ -74,7 +75,7 @@ public class PersonMigratingFromDqtTests(HostFixture hostFixture) : ChangeHistor
         // Assert
         AssertTitle(entry, "Record migrated from DQT");
         Assert.NotNull(entry.QuerySelector("details"));
-        entry.AssertSummaryListHasRows(("TRN", person.Trn!));
+        Assert.SummaryListHasRows(entry, ("TRN", person.Trn));
     }
 
     private async Task<IHtmlElement> PublishPersonMigratedEventAsync(

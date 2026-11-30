@@ -2,7 +2,7 @@ using TeachingRecordSystem.Core.Services.Persons;
 
 namespace TeachingRecordSystem.SupportUi.Tests.PageTests.Persons.PersonDetail.EditDetails;
 
-public class EditDetailsPostRequestContentBuilder : PostRequestContentBuilder
+public class EditDetailsPostRequestSubmissionBuilder : PostRequestSubmissionBuilder
 {
     public string? FirstName { get; set; }
     public string? MiddleName { get; set; }
@@ -16,75 +16,75 @@ public class EditDetailsPostRequestContentBuilder : PostRequestContentBuilder
     public string? ReasonDetail { get; set; }
     public TestEvidenceUploadModel Evidence { get; set; } = new();
 
-    public EditDetailsPostRequestContentBuilder WithFirstName(string? firstName)
+    public EditDetailsPostRequestSubmissionBuilder WithFirstName(string? firstName)
     {
         FirstName = firstName;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithMiddleName(string? middleName)
+    public EditDetailsPostRequestSubmissionBuilder WithMiddleName(string? middleName)
     {
         MiddleName = middleName;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithLastName(string? lastName)
+    public EditDetailsPostRequestSubmissionBuilder WithLastName(string? lastName)
     {
         LastName = lastName;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithDateOfBirth(DateOnly? dateOfBirth)
+    public EditDetailsPostRequestSubmissionBuilder WithDateOfBirth(DateOnly? dateOfBirth)
     {
         DateOfBirth = dateOfBirth;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithEmailAddress(string? emailAddress)
+    public EditDetailsPostRequestSubmissionBuilder WithEmailAddress(string? emailAddress)
     {
         EmailAddress = emailAddress;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithMobileNumber(string? mobileNumber)
+    public EditDetailsPostRequestSubmissionBuilder WithMobileNumber(string? mobileNumber)
     {
         MobileNumber = mobileNumber;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithNationalInsuranceNumber(string? nationalInsuranceNumber)
+    public EditDetailsPostRequestSubmissionBuilder WithNationalInsuranceNumber(string? nationalInsuranceNumber)
     {
         NationalInsuranceNumber = nationalInsuranceNumber;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithGender(Gender? gender)
+    public EditDetailsPostRequestSubmissionBuilder WithGender(Gender? gender)
     {
         Gender = gender;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithReason(PersonNameChangeReason nameChangeReason)
+    public EditDetailsPostRequestSubmissionBuilder WithReason(PersonNameChangeReason nameChangeReason)
     {
         Reason = nameChangeReason;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithReason(PersonDetailsChangeReason otherDetailsChangeReason, string? detail = null)
+    public EditDetailsPostRequestSubmissionBuilder WithReason(PersonDetailsChangeReason otherDetailsChangeReason, string? detail = null)
     {
         Reason = otherDetailsChangeReason;
         ReasonDetail = detail;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithUploadEvidence(bool uploadEvidence, (HttpContent content, string filename)? evidenceFile = null)
+    public EditDetailsPostRequestSubmissionBuilder WithUploadEvidence(bool uploadEvidence, (HttpContent content, string filename)? evidenceFile = null)
     {
         Evidence.UploadEvidence = uploadEvidence;
         Evidence.EvidenceFile = evidenceFile;
         return this;
     }
 
-    public EditDetailsPostRequestContentBuilder WithUploadEvidence(bool uploadEvidence, Guid? evidenceFileId, string? evidenceFileName, string? evidenceFileSizeDescription)
+    public EditDetailsPostRequestSubmissionBuilder WithUploadEvidence(bool uploadEvidence, Guid? evidenceFileId, string? evidenceFileName, string? evidenceFileSizeDescription)
     {
         Evidence.UploadEvidence = uploadEvidence;
         Evidence.UploadedEvidenceFile = evidenceFileId is not Guid id ? null : new()

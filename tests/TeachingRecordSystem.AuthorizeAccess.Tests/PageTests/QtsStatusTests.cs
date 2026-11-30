@@ -43,16 +43,14 @@ public class QtsStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsStatus(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { }
-                };
+                var request = new FormSubmission(JourneyUrls.QtsStatus(coordinator.InstanceId)) { }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                await Assert.HtmlResponseHasErrorAsync(response, "HaveQts", "Select yes if you have qualified teacher status (QTS)");
+                var doc = await Assert.HtmlResponseAsync(response, 400);
+                Assert.FieldHasError(doc, "HaveQts", "Select yes if you have qualified teacher status (QTS)");
             });
 
     [Fact]
@@ -66,17 +64,13 @@ public class QtsStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsStatus(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveQts", bool.FalseString } }
-                };
+                var request = new FormSubmission(JourneyUrls.QtsStatus(coordinator.InstanceId)) { { "HaveQts", bool.FalseString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.CheckAnswers(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.CheckAnswers(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.False(state.HaveQts);
@@ -93,17 +87,13 @@ public class QtsStatusTests(HostFixture hostFixture) : TestBase(hostFixture)
 
                 await SetupInstanceStateAsync(coordinator, oneLoginUser);
 
-                var request = new HttpRequestMessage(HttpMethod.Post, JourneyUrls.QtsStatus(coordinator.InstanceId))
-                {
-                    Content = new FormUrlEncodedContentBuilder { { "HaveQts", bool.TrueString } }
-                };
+                var request = new FormSubmission(JourneyUrls.QtsStatus(coordinator.InstanceId)) { { "HaveQts", bool.TrueString } }.ToRequest();
 
                 // Act
                 var response = await HttpClient.SendAsync(request);
 
                 // Assert
-                Assert.Equal(StatusCodes.Status302Found, (int)response.StatusCode);
-                Assert.Equal(JourneyUrls.QtsDetails(coordinator.InstanceId), response.Headers.Location?.OriginalString);
+                Assert.RedirectsTo(response, JourneyUrls.QtsDetails(coordinator.InstanceId));
 
                 var state = coordinator.State;
                 Assert.True(state.HaveQts);
