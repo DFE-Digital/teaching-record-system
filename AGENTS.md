@@ -3,7 +3,9 @@
 ## Build, Test, and Format Commands
 
 - **Build the solution**: Use `just build` to build the .NET solution.
-- **Test changes**: Use `just test-changed` to test projects affected by changes from the main branch.
+- **Test changes**: Run the tests relevant to your change with a filter, from the test project's directory, e.g. `dotnet test --filter-method "*SearchSupportTasksAsync_*"` (or `--filter-class`).
+  The test projects use Microsoft.Testing.Platform, so VSTest options such as `--filter` and `--logger` aren't supported; use `--output detailed` for verbose output.
+  `just test-changed` runs every test project affected by changes from the main branch in full, which is slow; only use it when a change could affect a wide range of tests.
 - **Format changes**: Use `just format-changed` to format uncommitted .tf or .cs files.
 
 ## Code Style and Testing Guidelines
@@ -57,6 +59,6 @@ See [docs/test-databases.md](docs/test-databases.md).
 Before completing any work:
 
 1. The solution must build without any errors or warnings using `just build`.
-2. All tests affected by changes must pass using `just test-changed`.
+2. All tests affected by changes must pass, run with a filter as described above.
 3. All code changes must be formatted using `just format-changed`.
 4. If there are any changes to emitted events, update docs/process-type-events.md accordingly.
