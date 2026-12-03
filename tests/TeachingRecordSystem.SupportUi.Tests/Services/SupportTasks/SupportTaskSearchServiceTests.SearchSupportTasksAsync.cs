@@ -197,6 +197,30 @@ public partial class SupportTaskSearchServiceTests
     [Theory]
     [InlineData(SortDirection.Ascending)]
     [InlineData(SortDirection.Descending)]
+    public async Task SearchSupportTasksAsync_SortByTaskTypeWithTies_BreaksTiesByCreatedOnInSortDirection(SortDirection sortDirection)
+    {
+        // Arrange
+        // All the same type, so it's the tie-breaker alone that decides the order - and it has to follow
+        // the sort direction, or toggling the direction leaves the rows where they were.
+        var tasks = new SupportTaskLookup
+        {
+            ["ST1"] = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 21))),
+            ["ST2"] = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 20))),
+            ["ST3"] = await TestData.CreateChangeNameRequestSupportTaskAsync(r => r.WithCreatedOn(new DateTime(2025, 1, 22))),
+        };
+
+        // Act
+        var result = await SearchSupportTasksAsync(sortBy: SupportTasksSortByOption.TaskType, sortDirection: sortDirection);
+
+        // Assert
+        Assert.Equal(3, result.SearchResults.TotalItemCount);
+        Assert.Equal(sortDirection == SortDirection.Ascending ? ["ST2", "ST1", "ST3"] : ["ST3", "ST1", "ST2"],
+            tasks.GetKeysFor(result.SearchResults));
+    }
+
+    [Theory]
+    [InlineData(SortDirection.Ascending)]
+    [InlineData(SortDirection.Descending)]
     public async Task SearchSupportTasksAsync_SortByRequestedOn_SortsByCreatedOn(SortDirection sortDirection)
     {
         // Arrange
