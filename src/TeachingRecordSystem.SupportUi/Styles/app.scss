@@ -653,3 +653,11 @@ body:not(.js-enabled) .trs-requires-js {
 .trs-tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+// htmx's outerHTML swap inserts the new content before removing the old, so for a moment the page
+// holds both. If the browser lays out in between, scroll anchoring keeps the (old) content in view
+// by scrolling down by the height of the new content; once the old content's removed that leaves the
+// page scrolled to the bottom. Excluding the content being swapped from anchor selection stops this.
+.htmx-swapping {
+  overflow-anchor: none;
+}
