@@ -8,8 +8,20 @@ public static class SupportTasksSortExtensions
     // Shared by the active tasks list and the assign page so that the tasks a user picked are
     // confirmed in the order they saw them in. Selections can span several pages, so the order they
     // arrive in isn't the order they were listed in.
+    //
+    // Ties are broken by when the task was requested, then by its reference, in the same direction as
+    // the main sort. Without that the database returns tied rows in the same order either way, so on a
+    // page of, say, all the same type, changing the direction of the type sort appears to do nothing.
     public static IOrderedQueryable<SupportTask> OrderBySupportTasksSortOption(
         this IQueryable<SupportTask> tasks,
+        SupportTasksSortByOption sortBy,
+        SortDirection sortDirection) =>
+        OrderByPrimarySortOption(tasks, sortBy, sortDirection)
+            .ThenBy(t => t.CreatedOn, sortDirection)
+            .ThenBy(t => t.SupportTaskReference, sortDirection);
+
+    private static IOrderedQueryable<SupportTask> OrderByPrimarySortOption(
+        IQueryable<SupportTask> tasks,
         SupportTasksSortByOption sortBy,
         SortDirection sortDirection) =>
         sortBy switch
