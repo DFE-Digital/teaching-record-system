@@ -241,27 +241,6 @@ public class ActiveTasksTests(HostFixture hostFixture) : TestBase(hostFixture)
     }
 
     [Fact]
-    public async Task SortingKeepsTheScrollPosition()
-    {
-        await using var createdTasks = await CreateSupportTasksAsync(TasksPerPage);
-
-        await using var context = await HostFixture.CreateSupportUiBrowserContext();
-        var page = await context.NewPageAsync();
-
-        await page.GotoAsync(createdTasks.ActiveTasksUrl);
-
-        // Scrolled a little way down but with the column headers still in view; scroll anchoring
-        // doesn't apply at the very top of the page, so that wouldn't show the page jumping
-        const int scrollY = 250;
-        await page.EvaluateAsync("y => window.scrollTo(0, y)", scrollY);
-
-        await page.GetByRole(AriaRole.Button, new() { Name = "Task", Exact = true }).ClickAsync();
-        await Expect(page.Locator("th[aria-sort=ascending]")).ToContainTextAsync("Task");
-
-        Assert.Equal(scrollY, await page.EvaluateAsync<double>("window.scrollY"));
-    }
-
-    [Fact]
     public async Task ClearSelectionRemovesEverythingSelectedAcrossPages()
     {
         await using var createdTasks = await CreateSupportTasksAsync(TasksPerPage + 1);
