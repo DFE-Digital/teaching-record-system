@@ -57,7 +57,7 @@ WITH withdrawal_indicator_revert_keys AS (
 SELECT
   trn,
   local_authority_code,
-  establishment_number,	
+  establishment_number,
   employment_start_date,
   employment_end_date,
   CASE
@@ -136,7 +136,7 @@ WITH withdrawal_end_date_change_keys AS (
 SELECT
   trn,
   local_authority_code,
-  establishment_number,	
+  establishment_number,
   employment_start_date,
   employment_end_date,
   CASE
@@ -219,7 +219,7 @@ WITH latest_extracts AS (
      FROM
       tps_csv_extract_items) x
   WHERE
-    x.row_number = 1		 	
+    x.row_number = 1
 )
 SELECT
   SUM(CASE WHEN withdrawal_indicator = 'W' THEN 1 ELSE 0 END) as count_with_withdrawal_indicator,
@@ -261,12 +261,12 @@ WITH latest_extracts AS (
      FROM
       tps_csv_extract_items) x
   WHERE
-    x.row_number = 1		 	
+    x.row_number = 1
 )
 SELECT
   trn,
   local_authority_code,
-  establishment_number,	
+  establishment_number,
   employment_start_date,
   employment_end_date,
   CASE
@@ -300,11 +300,11 @@ This is to check that it is indeed possible that records can skip multiple extra
 WITH keys AS (
   SELECT
     *,
-      CASE 
-      WHEN extract_date = to_date('20240325','YYYYMMDD') THEN 1 
+      CASE
+      WHEN extract_date = to_date('20240325','YYYYMMDD') THEN 1
       WHEN extract_date = to_date('20240425','YYYYMMDD') THEN 2
-      WHEN extract_date = to_date('20240525','YYYYMMDD') THEN 3 
-      WHEN extract_date = to_date('20240626','YYYYMMDD') THEN 4 
+      WHEN extract_date = to_date('20240525','YYYYMMDD') THEN 3
+      WHEN extract_date = to_date('20240626','YYYYMMDD') THEN 4
     END as extract_number
   FROM
     tps_csv_extract_items
@@ -333,7 +333,7 @@ WHERE
                 AND k4.extract_number = 4)
 ```
 
-### Get counts of employment types with Withdrawal Indicator 'W' 
+### Get counts of employment types with Withdrawal Indicator 'W'
 
 Check that the Withrawal Indicator can also be applied to part-time employment
 
@@ -352,7 +352,7 @@ GROUP BY
   extract_date
 ```
 
-### Check if we are getting data with end dates within the expected date range (i.e. 6 months of the extract date) 
+### Check if we are getting data with end dates within the expected date range (i.e. 6 months of the extract date)
 
 This is a sanity check on the data
 
@@ -391,7 +391,7 @@ WITH latest_extracts AS (
      FROM
       tps_csv_extract_items) x
   WHERE
-    x.row_number = 1		 	
+    x.row_number = 1
 )
 SELECT
   COUNT(1)
@@ -457,7 +457,7 @@ SELECT
   e.establishment_number,
   substr(e.establishment_name, 1, 30),
   te.start_date,
-  te.last_known_employed_date	
+  te.last_known_employed_date
 FROM
     tps_employments te
   JOIN
@@ -491,7 +491,7 @@ WHERE
   extract_date = to_date('20240626','YYYYMMDD')
 GROUP BY
   employment_end_date
-ORDER BY 
+ORDER BY
   COUNT(1) DESC
 LIMIT 10
 ```
@@ -504,7 +504,7 @@ WITH updated_employment_type_keys AS (
     distinct key
   FROM
     tps_csv_extract_items x1
-  WHERE		
+  WHERE
     EXISTS (SELECT
               1
             FROM
@@ -541,7 +541,7 @@ WITH updated_employment_type_keys AS (
 SELECT
   trn,
   local_authority_code,
-  establishment_number,	
+  establishment_number,
   employment_start_date,
   employment_end_date,
   CASE
@@ -641,3 +641,272 @@ ORDER BY
   la_code,
   establishment_code
 ```
+
+### Get count of withdrawn employments that are immediately followed by a new employment at the same establishment (tps_employments)
+
+Checks whether a person appears to "leave" an establishment (withdrawal indicator 'W') and start again the next day (or within N days).
+Change `max_gap_days` to widen the window (1 = starts the day after the end date).
+
+```
+WITH params AS (
+  SELECT 1 AS max_gap_days
+),
+withdrawn_followed AS (
+  SELECT DISTINCT
+    te1.tps_employment_id
+  FROM
+    tps_employments te1
+    JOIN params p ON TRUE
+    JOIN tps_employments te2
+      ON te2.person_id = te1.person_id
+      AND te2.establishment_id = te1.establishment_id
+      AND te2.tps_employment_id <> te1.tps_employment_id
+      AND te2.start_date > te1.end_date
+      AND te2.start_date <= te1.end_date + p.max_gap_days
+  WHERE
+    te1.withdrawal_confirmed
+    AND te1.end_date IS NOT NULL
+)
+SELECT
+  (SELECT COUNT(1) FROM tps_employments WHERE withdrawal_confirmed) AS total_withdrawn,
+  (SELECT COUNT(1) FROM withdrawn_followed) AS withdrawn_followed_by_new_employment
+```
+
+### Get examples of withdrawn employments that are immediately followed by a new employment at the same establishment (tps_employments)
+
+```
+WITH params AS (
+  SELECT 1 AS max_gap_days
+)
+SELECT
+  te1.person_id,
+  te1.establishment_id,
+  te1.key AS withdrawn_key,
+  te1.start_date AS withdrawn_start_date,
+  te1.end_date AS withdrawn_end_date,
+  te1.employment_type AS withdrawn_employment_type,
+  te2.key AS next_key,
+  te2.start_date AS next_start_date,
+  te2.end_date AS next_end_date,
+  te2.employment_type AS next_employment_type,
+  te2.start_date - te1.end_date AS gap_days,
+  te2.withdrawal_confirmed AS next_withdrawal_confirmed
+FROM
+  tps_employments te1
+  JOIN params p ON TRUE
+  JOIN tps_employments te2
+    ON te2.person_id = te1.person_id
+    AND te2.establishment_id = te1.establishment_id
+    AND te2.tps_employment_id <> te1.tps_employment_id
+    AND te2.start_date > te1.end_date
+    AND te2.start_date <= te1.end_date + p.max_gap_days
+WHERE
+  te1.withdrawal_confirmed
+  AND te1.end_date IS NOT NULL
+ORDER BY
+  te1.end_date DESC
+LIMIT 1000
+```
+
+### Get distribution of gap (days) between a withdrawn employment and the next employment at the same establishment (tps_employments)
+
+Shows whether next-day restarts are the norm or just one part of a wider spread.
+
+```
+WITH next_employments AS (
+  SELECT
+    te1.tps_employment_id,
+    MIN(te2.start_date - te1.end_date) AS gap_days
+  FROM
+    tps_employments te1
+    JOIN tps_employments te2
+      ON te2.person_id = te1.person_id
+      AND te2.establishment_id = te1.establishment_id
+      AND te2.tps_employment_id <> te1.tps_employment_id
+      AND te2.start_date > te1.end_date
+  WHERE
+    te1.withdrawal_confirmed
+    AND te1.end_date IS NOT NULL
+  GROUP BY
+    te1.tps_employment_id
+)
+SELECT
+  CASE
+    WHEN gap_days = 1 THEN '1 (next day)'
+    WHEN gap_days <= 7 THEN '2-7'
+    WHEN gap_days <= 31 THEN '8-31'
+    WHEN gap_days <= 92 THEN '32-92'
+    ELSE '93+'
+  END AS gap_bucket,
+  COUNT(1) AS count
+FROM
+  next_employments
+GROUP BY
+  1
+ORDER BY
+  MIN(gap_days)
+```
+
+### Get count of all employments (withdrawn or not) that are immediately followed by a new employment at the same establishment (tps_employments)
+
+Compares with the withdrawn-only query to see how much of the pattern is specific to the withdrawal indicator.
+
+```
+SELECT
+  te1.withdrawal_confirmed,
+  COUNT(DISTINCT te1.tps_employment_id) AS count
+FROM
+  tps_employments te1
+  JOIN tps_employments te2
+    ON te2.person_id = te1.person_id
+    AND te2.establishment_id = te1.establishment_id
+    AND te2.tps_employment_id <> te1.tps_employment_id
+    AND te2.start_date = te1.end_date + 1
+WHERE
+  te1.end_date IS NOT NULL
+GROUP BY
+  te1.withdrawal_confirmed
+```
+
+### Get count of withdrawal records immediately followed by a new start at the same establishment (tps_csv_extract_items)
+
+Uses the staging data, which keeps every extract. Takes the latest extract row per key (TRN + LA + establishment + start date), then looks for another key
+for the same TRN/LA/establishment that starts the day after the 'W' row's end date. Mirrors the supplier's example (W on 6th Aug, new line from 7th Aug).
+
+```
+WITH params AS (
+  SELECT 1 AS max_gap_days
+),
+latest_items AS (
+  SELECT DISTINCT ON (key)
+    key,
+    trn,
+    local_authority_code,
+    establishment_number,
+    employment_start_date,
+    employment_end_date,
+    employment_type,
+    withdrawal_indicator,
+    extract_date
+  FROM
+    tps_csv_extract_items
+  ORDER BY
+    key,
+    extract_date DESC
+),
+withdrawn_followed AS (
+  SELECT DISTINCT
+    x1.key
+  FROM
+    latest_items x1
+    JOIN params p ON TRUE
+    JOIN latest_items x2
+      ON x2.trn = x1.trn
+      AND x2.local_authority_code = x1.local_authority_code
+      AND x2.establishment_number IS NOT DISTINCT FROM x1.establishment_number
+      AND x2.key <> x1.key
+      AND x2.employment_start_date > x1.employment_end_date
+      AND x2.employment_start_date <= x1.employment_end_date + p.max_gap_days
+  WHERE
+    x1.withdrawal_indicator = 'W'
+    AND x1.employment_end_date IS NOT NULL
+)
+SELECT
+  (SELECT COUNT(1) FROM latest_items WHERE withdrawal_indicator = 'W') AS total_withdrawn,
+  (SELECT COUNT(1) FROM withdrawn_followed) AS withdrawn_followed_by_new_start
+```
+
+### Get examples of withdrawal records immediately followed by a new start at the same establishment (tps_csv_extract_items)
+
+```
+WITH params AS (
+  SELECT 1 AS max_gap_days
+),
+latest_items AS (
+  SELECT DISTINCT ON (key)
+    *
+  FROM
+    tps_csv_extract_items
+  ORDER BY
+    key,
+    extract_date DESC
+)
+SELECT
+  x1.trn,
+  x1.local_authority_code,
+  x1.establishment_number,
+  x1.key AS withdrawn_key,
+  x1.employment_start_date AS withdrawn_start_date,
+  x1.employment_end_date AS withdrawn_end_date,
+  x1.extract_date AS withdrawn_extract_date,
+  CASE WHEN x1.employment_type = 0 THEN 'FT' WHEN x1.employment_type = 1 THEN 'PTR' WHEN x1.employment_type = 2 THEN 'PTI' WHEN x1.employment_type = 3 THEN 'PT' END AS withdrawn_employment_type,
+  x2.key AS next_key,
+  x2.employment_start_date AS next_start_date,
+  x2.employment_end_date AS next_end_date,
+  x2.extract_date AS next_extract_date,
+  x2.withdrawal_indicator AS next_withdrawal_indicator,
+  CASE WHEN x2.employment_type = 0 THEN 'FT' WHEN x2.employment_type = 1 THEN 'PTR' WHEN x2.employment_type = 2 THEN 'PTI' WHEN x2.employment_type = 3 THEN 'PT' END AS next_employment_type,
+  x2.employment_start_date - x1.employment_end_date AS gap_days
+FROM
+  latest_items x1
+  JOIN params p ON TRUE
+  JOIN latest_items x2
+    ON x2.trn = x1.trn
+    AND x2.local_authority_code = x1.local_authority_code
+    AND x2.establishment_number IS NOT DISTINCT FROM x1.establishment_number
+    AND x2.key <> x1.key
+    AND x2.employment_start_date > x1.employment_end_date
+    AND x2.employment_start_date <= x1.employment_end_date + p.max_gap_days
+WHERE
+  x1.withdrawal_indicator = 'W'
+  AND x1.employment_end_date IS NOT NULL
+ORDER BY
+  x1.extract_date DESC
+LIMIT 1000
+```
+
+### Get count of withdrawal records followed by a new start at the same establishment, within the same extract (tps_csv_extract_items)
+
+Matches the supplier's scenario exactly: the 'W' line and the following line appear together in the same monthly file.
+
+```
+SELECT
+  COUNT(DISTINCT (x1.tps_csv_extract_item_id)) AS count
+FROM
+  tps_csv_extract_items x1
+  JOIN tps_csv_extract_items x2
+    ON x2.tps_csv_extract_id = x1.tps_csv_extract_id
+    AND x2.trn = x1.trn
+    AND x2.local_authority_code = x1.local_authority_code
+    AND x2.establishment_number IS NOT DISTINCT FROM x1.establishment_number
+    AND x2.tps_csv_extract_item_id <> x1.tps_csv_extract_item_id
+    AND x2.employment_start_date = x1.employment_end_date + 1
+WHERE
+  x1.withdrawal_indicator = 'W'
+```
+
+### Get monthly trend of withdrawal records followed by a new start the next day at the same establishment, within the same extract (tps_csv_extract_items)
+
+```
+SELECT
+  x1.extract_date,
+  COUNT(DISTINCT x1.tps_csv_extract_item_id) AS withdrawn_followed_by_next_day_start,
+  (SELECT COUNT(1) FROM tps_csv_extract_items a WHERE a.extract_date = x1.extract_date AND a.withdrawal_indicator = 'W') AS total_withdrawn
+FROM
+  tps_csv_extract_items x1
+  JOIN tps_csv_extract_items x2
+    ON x2.tps_csv_extract_id = x1.tps_csv_extract_id
+    AND x2.trn = x1.trn
+    AND x2.local_authority_code = x1.local_authority_code
+    AND x2.establishment_number IS NOT DISTINCT FROM x1.establishment_number
+    AND x2.tps_csv_extract_item_id <> x1.tps_csv_extract_item_id
+    AND x2.employment_start_date = x1.employment_end_date + 1
+WHERE
+  x1.withdrawal_indicator = 'W'
+GROUP BY
+  x1.extract_date
+ORDER BY
+  x1.extract_date
+```
+
+Note: the import key is `trn.la_code.establishment_number.start_date`, so each service line with a different start date becomes a separate `tps_employments` row, and the `W` sets `end_date` on that row only.
