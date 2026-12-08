@@ -328,7 +328,7 @@ jobs:
           merge-multiple: true
           path: results
 
-      - uses: dorny/test-reporter@v3
+      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525   # Pinned at v3.3.1
         with:
           name: ${{ matrix.project }} test results
           path: "results/**/*.trx"
