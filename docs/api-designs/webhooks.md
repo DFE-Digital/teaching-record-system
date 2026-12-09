@@ -139,9 +139,14 @@ Find the endpoint to ping, then send it a ping message:
 Reference the API Swagger document for the message schemas for the API version your webhook is registered to use
 e.g. https://preprod.teacher-qualifications-api.education.gov.uk/swagger/v3_20240307.json
 
-| Message `type` | Swagger schema name | Description |
-| - | - | - |
-| `ping` | `PingNotification` | Used for verifying that a webhook endpoint is reachable and can successfully process messages. These messages are sent manually by a TRS developer. |
-| `alert.created` | `AlertCreatedNotification` | Generated whenever a new alert is added to a `person`. |
-| `alert.updated` | `AlertUpdatedNotification` | Generated whenever an existing alert updated for a `person`. |
-| `alert.deleted` | `AlertDeletedNotification` | Generated whenever an alert is deleted for a `person`. |
+A message type is only available to endpoints registered with the minimum API version shown or later.
+
+| Message `type` | Swagger schema name | Minimum API version | Description |
+| - | - | - | - |
+| `ping` | `PingNotification` | Any (schema published from `20260915`) | Used for verifying that a webhook endpoint is reachable and can successfully process messages. These messages are sent manually by a TRS developer. |
+| `alert.created` | `AlertCreatedNotification` | `20250804` | Generated whenever a new alert is added to a `person`. |
+| `alert.updated` | `AlertUpdatedNotification` | `20250804` | Generated whenever an existing alert is updated for a `person`. |
+| `alert.deleted` | `AlertDeletedNotification` | `20250804` | Generated whenever an alert is deleted for a `person`. |
+| `trn_request.completed` | `TrnRequestCompletedNotification` | `20260224` | Generated when a TRN request is completed. Only sent to the application that made the TRN request. |
+| `one_login_user.updated` | `OneLoginUserUpdatedNotification` | `20260224` | Generated whenever a One Login user's email address or connected `person` changes. Not sent for changes made while the user is signing in for the first time. |
+| `person.deactivated` | `PersonDeactivatedNotification` | `20260612` | Generated whenever a `person` is deactivated, including when it is merged into another `person` (in which case `mergedWithPerson` identifies the retained record). |
