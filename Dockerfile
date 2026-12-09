@@ -31,6 +31,9 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 RUN apk --no-cache add postgresql17-client
 
+# SFTP client (sftp/ssh/scp/ssh-keyscan) and sshpass for non-interactive password auth
+RUN apk --no-cache add openssh-client sshpass
+
 # Fix for invoking trscli
 RUN apk --no-cache add libc6-compat
 
