@@ -19,6 +19,7 @@ It is a 7 character string e.g.:
 ```
 # High level architecture
 * [Logical Data Model](docs/logical-data-model.md)
+* [Ontology](docs/ontology.md)
 * [Technical Architecture](docs/trs-technical-architecture-hld.md)
 # Data Integrations
 * [High Level Data Integrations](docs/trs-data-integrations.md)
