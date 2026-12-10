@@ -28,10 +28,10 @@
                 </after-input>
             </govuk-input>
 
-            <input type="hidden" asp-for="Type" />
-            <input type="hidden" asp-for="CompletedByUserId" />
-            <input type="hidden" asp-for="SortDirection" />
-            <input type="hidden" asp-for="SortBy" />
+            <input type="hidden" name="@Html.NameFor(m => m.Type)" value="@Model.Type" />
+            <input type="hidden" name="@Html.NameFor(m => m.CompletedByUserId)" value="@Model.CompletedByUserId" />
+            <input type="hidden" name="@Html.NameFor(m => m.SortDirection)" value="@Model.SortDirection" />
+            <input type="hidden" name="@Html.NameFor(m => m.SortBy)" value="@Model.SortBy" />
         </form>
     </div>
 </div>
@@ -43,7 +43,7 @@
             <form method="get" asp-antiforgery="false">
                 <h2 class="govuk-heading-m trs-vertical-filters__heading">Filter by</h2>
 
-                <input type="hidden" asp-for="Search" />
+                <input type="hidden" name="@Html.NameFor(m => m.Search)" value="@Model.Search" />
 
                 <div class="trs-display-flex trs-column-gap-1 govuk-!-margin-bottom-3">
                     <govuk-select for="Type"
@@ -100,8 +100,8 @@
                     </div>
                 </div>
 
-                <input type="hidden" name="SortBy" value="@Model.SortBy" />
-                <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+                <input type="hidden" name="@Html.NameFor(m => m.SortBy)" value="@Model.SortBy" />
+                <input type="hidden" name="@Html.NameFor(m => m.SortDirection)" value="@Model.SortDirection" />
 
             </form>
         </div>
