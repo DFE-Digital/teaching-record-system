@@ -43,6 +43,47 @@ public class CompletedTests(HostFixture hostFixture) : TestBase(hostFixture)
         Assert.Null(doc.FindElementByTestId("results"));
     }
 
+    [Theory]
+    [InlineData("Type", "Task type")]
+    [InlineData("CompletedByUserId", "Completed by")]
+    public async Task Get_FilterLabelIsAssociatedWithSelect(string selectId, string expectedLabel)
+    {
+        // Arrange
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/support-tasks/completed?Search=x&Type={SupportTaskType.ChangeNameRequest}&CompletedByUserId={Guid.NewGuid()}");
+
+        // Act
+        var response = await HttpClient.SendAsync(request);
+
+        // Assert
+        var doc = await Assert.HtmlResponseAsync(response);
+
+        var elementsWithId = doc.QuerySelectorAll($"[id='{selectId}']");
+        var element = Assert.Single(elementsWithId);
+        Assert.IsAssignableFrom<IHtmlSelectElement>(element);
+
+        var label = Assert.Single(doc.QuerySelectorAll($"label[for='{selectId}']"));
+        Assert.Equal(expectedLabel, label.TrimmedText());
+    }
+
+    [Fact]
+    public async Task Get_WithFiltersAndSearch_RendersNoDuplicateIds()
+    {
+        // Arrange
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/support-tasks/completed?Search=x&Type={SupportTaskType.ChangeNameRequest}&CompletedByUserId={Guid.NewGuid()}");
+
+        // Act
+        var response = await HttpClient.SendAsync(request);
+
+        // Assert
+        var doc = await Assert.HtmlResponseAsync(response);
+
+        var duplicateIds = doc.QuerySelectorAll("[id]")
+            .GroupBy(e => e.Id)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key);
+        Assert.Empty(duplicateIds);
+    }
+
     [Fact]
     public async Task Get_WithTask_ShowsExpectedDataInResultsTable()
     {
