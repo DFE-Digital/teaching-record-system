@@ -128,8 +128,30 @@ public static class Extensions
 
                 options.RegisterScopes(OpenIddictConstants.Scopes.Email, OpenIddictConstants.Scopes.Profile, OpenIddictConstants.Scopes.OfflineAccess, CustomScopes.TeachingRecord);
 
+                options.RegisterClaims(
+                    AuthorizeAccessClaimTypes.Subject,
+                    AuthorizeAccessClaimTypes.Trn,
+                    AuthorizeAccessClaimTypes.Email,
+                    AuthorizeAccessClaimTypes.VerifiedName,
+                    AuthorizeAccessClaimTypes.VerifiedDateOfBirth);
+
                 options.AllowAuthorizationCodeFlow();
                 options.AllowRefreshTokenFlow();
+                options.RequireProofKeyForCodeExchange();
+
+                options.Configure(o =>
+                {
+                    // Every authorization request starts a new One Login journey and consent is implicit,
+                    // so none of the 'prompt' values can be honoured; OpenIddict rejects requests that specify one.
+                    o.PromptValues.Clear();
+
+                    o.CodeChallengeMethods.Remove(OpenIddictConstants.CodeChallengeMethods.Plain);
+
+                    // Clients authenticate with a shared secret; no client has a JWKS registered.
+                    o.ClientAuthenticationMethods.Remove(OpenIddictConstants.ClientAuthenticationMethods.PrivateKeyJwt);
+
+                    o.ResponseModes.Remove(OpenIddictConstants.ResponseModes.Fragment);
+                });
 
                 options.DisableAccessTokenEncryption();
                 options.SetAccessTokenLifetime(TimeSpan.FromHours(1));
