@@ -37,6 +37,8 @@ public class Program
 
         var app = builder.Build();
 
+        app.UseMiddleware<AppendApiSecurityResponseHeadersMiddleware>();
+
         app.MapDefaultEndpoints();
 
         app.UseMiddleware<AssignRequestedVersionMiddleware>();
