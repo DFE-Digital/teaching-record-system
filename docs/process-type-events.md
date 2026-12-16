@@ -127,6 +127,23 @@ The command only reverses the deactivation and the link back to the retained rec
 copied onto the retained record and any One Login users it re-pointed are deliberately left alone, so no
 `PersonDetailsUpdatedEvent`, `RouteToProfessionalStatusDeletedEvent` or `OneLoginUserUpdatedEvent` is emitted.
 
+### `PreviousNameUpdating` (109)
+`trscli previous-names update`.
+
+| Event | Emitted | Scenario |
+| --- | --- | --- |
+| `PreviousNameUpdatedEvent` | Sometimes | Only when the name actually changes. |
+
+### `PreviousNameDeleting` (110)
+`trscli previous-names delete`.
+
+| Event | Emitted | Scenario |
+| --- | --- | --- |
+| `PreviousNameDeletedEvent` | Always | — |
+
+The previous name is soft deleted (its `DeletedOn` is set). The person's current name is untouched, so no
+`PersonDetailsUpdatedEvent` is emitted by either process.
+
 ### `TeacherPensionsRecordImporting` (28)
 No longer created. Historically the since-removed `CapitaImportJob` (Teachers' Pensions import).
 

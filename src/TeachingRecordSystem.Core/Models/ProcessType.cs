@@ -107,5 +107,7 @@ public enum ProcessType
     TeamCreating = 105,
     TeamDeleting = 106,
     TeamUpdating = 107,
-    PersonImportingFromEwcWales = 108
+    PersonImportingFromEwcWales = 108,
+    PreviousNameUpdating = 109,
+    PreviousNameDeleting = 110
 }

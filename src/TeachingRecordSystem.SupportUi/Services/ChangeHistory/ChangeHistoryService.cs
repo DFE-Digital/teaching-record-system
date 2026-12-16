@@ -50,6 +50,8 @@ public class ChangeHistoryService(
             ProcessType.PersonReactivating,
             ProcessType.PersonDeceased,
             ProcessType.PersonDetailsUpdating,
+            ProcessType.PreviousNameUpdating,
+            ProcessType.PreviousNameDeleting,
             ProcessType.AlertCreating,
             ProcessType.AlertUpdating,
             ProcessType.AlertDeleting,
