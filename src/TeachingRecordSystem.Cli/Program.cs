@@ -18,6 +18,7 @@ var rootCommand = new RootCommand("Development tools for the Teaching Record Sys
     Commands.CorrectQualificationStartDate(configuration),
     Commands.CreateAppContentCommand(configuration),
     Commands.CreatePersonCommand(configuration),
+    Commands.CreatePreviousNamesCommand(configuration),
     Commands.CreateMatchPersonsCommand(configuration),
     Commands.CreateFilesCommand(configuration)
 };

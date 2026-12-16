@@ -1,0 +1,12 @@
+@using TeachingRecordSystem.Core.Events
+@model ChangeHistoryEntryViewModel
+@{
+    var deletedEvent = Model.GetEvent<PreviousNameDeletedEvent>();
+    var name = deletedEvent.PreviousName;
+}
+
+<timeline-entry title="Previous name deleted" by="@Model.UserName" timestamp="@Model.Timestamp" data-process-id="@Model.ProcessId">
+    <p class="govuk-body" data-testid="previous-name">
+        Previous name @string.JoinNonEmpty(' ', name.FirstName, name.MiddleName, name.LastName) deleted
+    </p>
+</timeline-entry>

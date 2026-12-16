@@ -10,6 +10,7 @@ public class PreviousNameMapping : IEntityTypeConfiguration<PreviousName>
     {
         builder.IncludeInAnalyticsSync(includeAllColumns: false);
         builder.ToTable("previous_names");
+        builder.HasQueryFilter(QueryFilterNames.Deleted, p => EF.Property<DateTime?>(p, nameof(PreviousName.DeletedOn)) == null);
         builder.HasKey(p => p.PreviousNameId);
         builder.Property(p => p.PreviousNameId).ConfigureAnalyticsSync(hidden: false);
         builder.Property(p => p.PersonId).ConfigureAnalyticsSync(hidden: true);
