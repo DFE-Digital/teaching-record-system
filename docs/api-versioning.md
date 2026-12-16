@@ -66,9 +66,14 @@ Versions are named for the date the change is expected to be released, in `yyyyM
 
 1. Add the constant to `VersionRegistry.V3MinorVersions` and add it to `AllV3MinorVersions`. The collection is kept
    in ascending order, with `VNext` last.
-2. Create `src/TeachingRecordSystem.Api/V3/V<version>/` and add **only** the controllers that change. Copy the
-   controller from the previous version, apply the change, and leave everything else alone — the backfill
-   convention keeps the untouched endpoints serving the new version.
+2. Create `src/TeachingRecordSystem.Api/V3/V<version>/` and add **only** the endpoints that change. Create a
+   controller (conventionally with the same name as the existing one), copy across just the actions being changed
+   from the version that most recently declared them, and apply the change. Don't copy the whole controller: any
+   action declared in the new version stops the backfill for its route and method, so copying unchanged actions
+   duplicates them for no benefit. Leave everything else alone — the backfill convention keeps the untouched
+   endpoints serving the new version. See
+   [`V20260120/Controllers/PersonsController.cs`](../src/TeachingRecordSystem.Api/V3/V20260120/Controllers/PersonsController.cs),
+   which redeclares only `GET /v3/persons/{trn}`.
 3. If a DTO's shape changes, add the new version of it under
    `src/TeachingRecordSystem.Core/ApiSchema/V3/V<version>/Dtos/` alongside a `Mappings.cs` in the corresponding API
    folder. Don't edit the previous version's DTO.
