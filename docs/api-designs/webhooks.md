@@ -51,7 +51,7 @@ The body is shown formatted for readability; it is sent without any whitespace, 
 
 You need a publicly-accessible HTTPS endpoint that accepts JSON using the POST method. Ask one of the TRS developers to configure your endpoint.
 You will also need to specify the V3 API minor version you want to receive messages with; see [the README.md](../../README.md) for more information on versions.
-You will be given a public key with which you can [verify the webhook](#verifying-the-webhook).
+The public keys you need to [verify the webhook](#verifying-the-webhook) are published by each environment; you don't need to be given them.
 
 Your endpoint should return a success status code (200-299) when the webhook has been processed successfully.
 If any other status code is returned, or the endpoint takes longer than 30 seconds to respond, the message will be retried later. The retry intervals are:
@@ -72,13 +72,23 @@ If after the final retry the message was still not delivered successfully no fur
 
 See [the spec](https://www.rfc-editor.org/rfc/rfc9421.html#name-verifying-a-signature) for the details of how to verify the webhook's signature.
 
-Signatures are made up of `content-digest`, `content-length`, `ce-id`, `ce-type`, and `ce-time` HTTP header components and the `target-uri` derived component.
+Signatures are made up of `content-digest`, `content-length`, `ce-id`, `ce-type`, and `ce-time` HTTP header components and the `@target-uri` derived component.
 
-Each environment publishes the certificates to use for verification at `/webhook-jwks` (see [README.md](../../README.md#Environments) for the environment-specific base URL).
-Each HTTP message signature contains the ID of the key that was used to sign the request.
-Find the corresponding keys in the `/webhook-jwks` (identified by the `kid` parameter) and use this to verify the signature.
+Each environment publishes the public keys to use for verification as a [JSON Web Key Set](https://www.rfc-editor.org/rfc/rfc7517.html#section-5) at `/webhook-jwks`
+(see [README.md](../../README.md#environments) for the environment-specific base URL), e.g.
+https://preprod.teacher-qualifications-api.education.gov.uk/webhook-jwks.
+Each key is a P-384 EC key with an `alg` of `ES384`, and its `x5c` parameter contains the corresponding certificate.
 
-Note that certificates are rotated from time-to-time so these should not be hard-coded anywhere or cached for too long.
+The `keyid` parameter in `signature-input` identifies the key that was used to sign the request.
+Find the key in the JWKS whose `kid` matches it and use that key to verify the signature.
+
+As well as verifying the signature, you should:
+- check that the `content-digest` header matches a SHA-256 digest of the body you received; the signature covers the header, not the body itself;
+- reject the message if the signature's `expires` time has passed;
+- check that `tag` is `trs-webhooks`.
+
+Keys are rotated from time to time, so don't hard-code them. The JWKS response can be cached for as long as its `Cache-Control` header allows
+(currently an hour); if a message arrives with a `keyid` you don't recognise, fetch the JWKS again before rejecting the message.
 
 
 ## Testing verification with the `ping` message
