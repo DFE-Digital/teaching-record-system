@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="Sentry.Extensions.Logging" />
+    <PackageReference Include="Sentry.Hangfire" />
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Settings.Configuration" />
   </ItemGroup>

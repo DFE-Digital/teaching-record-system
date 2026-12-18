@@ -91,6 +91,7 @@
     <PackageVersion Include="Scrutor" Version="7.0.0" />
     <PackageVersion Include="Sentry.AspNetCore" Version="7.1.0" />
     <PackageVersion Include="Sentry.Extensions.Logging" Version="7.1.0" />
+    <PackageVersion Include="Sentry.Hangfire" Version="7.1.0" />
     <PackageVersion Include="Serilog" Version="3.1.1" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.1" />

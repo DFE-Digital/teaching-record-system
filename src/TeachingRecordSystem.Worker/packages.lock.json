@@ -26,6 +26,16 @@
           "Sentry": "7.1.0"
         }
       },
+      "Sentry.Hangfire": {
+        "type": "Direct",
+        "requested": "[7.1.0, )",
+        "resolved": "7.1.0",
+        "contentHash": "F4KnruFXM0wsGvGhW0X0OYXalyDvXhzbXjFNWVDD/qM2tN/OXVcv2LxVF+eCFrB01T/vPnQKar3CGSvQH5JDkw==",
+        "dependencies": {
+          "Hangfire.Core": "1.8.12",
+          "Sentry": "7.1.0"
+        }
+      },
       "Serilog.Extensions.Hosting": {
         "type": "Direct",
         "requested": "[11.0.1, )",
