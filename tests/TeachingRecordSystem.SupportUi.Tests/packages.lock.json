@@ -974,8 +974,8 @@
           "CsvHelper": "[34.0.0, )",
           "GovUk.Frontend.AspNetCore": "[5.1.0, )",
           "GovUk.Questions.AspNetCore": "[1.0.4, )",
-          "Htmx": "[1.12.0, )",
-          "Htmx.TagHelpers": "[1.12.0, )",
+          "Htmx": "[1.13.0, )",
+          "Htmx.TagHelpers": "[1.13.0, )",
           "Humanizer.Core": "[3.0.10, )",
           "JetBrains.Annotations": "[2026.2.0, )",
           "Joonasw.AspNetCore.SecurityHeaders": "[6.0.0, )",
@@ -1268,15 +1268,15 @@
       },
       "Htmx": {
         "type": "CentralTransitive",
-        "requested": "[1.12.0, )",
-        "resolved": "1.12.0",
-        "contentHash": "HbFkLTDTjAhLUqaPNOFKOsm2qkYZKQQegD6cP8WbrtyaC8BXRLuz7LkxVbarOMkZiJDXhu0L9N2ry83Ai7BLrA=="
+        "requested": "[1.13.0, )",
+        "resolved": "1.13.0",
+        "contentHash": "ugh+kC6TMOG0Fea5HHRw1crw5lC8EwQQPCoKn5dsxBtfUp8CGF1/2d8Tu5kWixf6mGoaEw6/m6rcfbi3MA4j7w=="
       },
       "Htmx.TagHelpers": {
         "type": "CentralTransitive",
-        "requested": "[1.12.0, )",
-        "resolved": "1.12.0",
-        "contentHash": "37I/ltAUVqXPAYNi3grIbxAVG+8GHM1XE1nh3m9OyeneUN9fFt0C7lDsGHorPmgheCr1h7M2dJlHeXAOmOZgBw=="
+        "requested": "[1.13.0, )",
+        "resolved": "1.13.0",
+        "contentHash": "Ogyv5TqDOSelHBRkRqaTjZryoBjgvlpdAo/VxNYnZFCS40NqPh2VM2bQiX/RAeRiYKxGQ4fVX70fnSZ/wD/g/A=="
       },
       "Humanizer.Core": {
         "type": "CentralTransitive",
