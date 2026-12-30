@@ -465,8 +465,8 @@
       },
       "NSign.Abstractions": {
         "type": "Transitive",
-        "resolved": "1.2.8",
-        "contentHash": "mhY3u6NaZFtyqbY1LlQxQ865D/gJ0EpxrnLk3+dYO9poba/DvkgdvYnoeyAQO7WS8t73RNeyJwzbMmL0tNgGCQ==",
+        "resolved": "1.2.9",
+        "contentHash": "jc2xAE0bCyuXN2UZIkmjrl42povEQDgdTBxyrU0zMXEi5QqgDNL7uLB9UEPmjrgTt1z/Q0swxRTsRjT8rNHpxA==",
         "dependencies": {
           "StructuredFieldValues": "0.8.1"
         }
@@ -768,8 +768,8 @@
           "Microsoft.EntityFrameworkCore.InMemory": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.1, )",
           "Microsoft.Extensions.Azure": "[1.14.1, )",
-          "NSign.Client": "[1.2.8, )",
-          "NSign.SignatureProviders": "[1.2.8, )",
+          "NSign.Client": "[1.2.9, )",
+          "NSign.SignatureProviders": "[1.2.9, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
           "OpenIddict.EntityFrameworkCore": "[7.10.1, )",
           "Optional": "[4.0.0, )",
@@ -815,8 +815,8 @@
           "Microsoft.Extensions.Azure": "[1.14.1, )",
           "Microsoft.Extensions.Caching.Postgres": "[1.2.2, )",
           "Mime-Detective": "[25.8.1, )",
-          "NSign.Client": "[1.2.8, )",
-          "NSign.SignatureProviders": "[1.2.8, )",
+          "NSign.Client": "[1.2.9, )",
+          "NSign.SignatureProviders": "[1.2.9, )",
           "OpenIddict.EntityFrameworkCore": "[7.10.1, )",
           "Sentry.AspNetCore": "[7.1.0, )",
           "Serilog.AspNetCore": "[11.0.1, )",
@@ -1148,21 +1148,21 @@
       },
       "NSign.Client": {
         "type": "CentralTransitive",
-        "requested": "[1.2.8, )",
-        "resolved": "1.2.8",
-        "contentHash": "VI1yoe/mOivrcrCYMx9jXj9Od08FHxSuWOIID7F4EgBbMI3Uvt0earZ9hh32WPFfBE9ZjarDWvPMuquBi3p7bw==",
+        "requested": "[1.2.9, )",
+        "resolved": "1.2.9",
+        "contentHash": "3QoarkpfRMiVoPr1XE1qwaSsG803ykQLzhwNgZPzaagMHhFtwh59thdakG0uEPdtrvNJbKdJr4SaFCWtkxM1lw==",
         "dependencies": {
-          "NSign.Abstractions": "1.2.8",
+          "NSign.Abstractions": "1.2.9",
           "StructuredFieldValues": "0.8.1"
         }
       },
       "NSign.SignatureProviders": {
         "type": "CentralTransitive",
-        "requested": "[1.2.8, )",
-        "resolved": "1.2.8",
-        "contentHash": "Y1b09sdwcwkOJc6sIKUP5D4bHQ9gf0kz3hbQa5TcwoYscGd1tZhJWOjZkur4SpXziFfw9VMTZ7n1dtAd7jPX7g==",
+        "requested": "[1.2.9, )",
+        "resolved": "1.2.9",
+        "contentHash": "xpFr6v/Xfe3KP40N6A6RWCrYCXD9TnucinhJr3ngV2Nqs8qIDXvBb+1sr51mAXXWjvCSoOmJXHuYJyLUGM77NA==",
         "dependencies": {
-          "NSign.Abstractions": "1.2.8"
+          "NSign.Abstractions": "1.2.9"
         }
       },
       "OpenIddict.EntityFrameworkCore": {
