@@ -6,6 +6,7 @@ ARM_TEMPLATE_TAG=1.1.10
 REGION=UK South
 SERVICE_SHORT=trs
 SERVICE_NAME=teaching-record-system
+MAINTENANCE_IMAGE_REPOSITORY=ghcr.io/dfe-digital/teaching-record-system-maintenance
 
 .PHONY: help
 help: ## Show this help
@@ -135,6 +136,44 @@ production-cluster:
 get-cluster-credentials: set-azure-account
 	az aks get-credentials --overwrite-existing -g ${CLUSTER_RESOURCE_GROUP_NAME} -n ${CLUSTER_NAME}
 	kubelogin convert-kubeconfig -l $(if ${GITHUB_ACTIONS},spn,azurecli)
+
+maintenance-image-push:
+	$(if ${GITHUB_TOKEN},, $(error Provide a valid Github token with write:packages permissions as GITHUB_TOKEN variable))
+	$(if ${MAINTENANCE_IMAGE_TAG},, $(eval export MAINTENANCE_IMAGE_TAG=$(shell date +%s)))
+	docker build -t ${MAINTENANCE_IMAGE_REPOSITORY}:${MAINTENANCE_IMAGE_TAG} maintenance_page
+	printf '%s' "${GITHUB_TOKEN}" | docker login ghcr.io -u USERNAME --password-stdin
+	docker push ${MAINTENANCE_IMAGE_REPOSITORY}:${MAINTENANCE_IMAGE_TAG}
+
+maintenance-fail-over: get-cluster-credentials
+	$(eval export CONFIG)
+	$(eval export CONFIG_FILE=terraform/aks/config/${CONFIG}.tfvars.json)
+	$(eval export TEMP_ROUTE)
+	./maintenance_page/scripts/failover.sh
+	$(if $(filter true,$(STOP_SERVICE)),$(MAKE) ci ${CONFIG} scale-app REPLICAS=0,)
+
+enable-maintenance: maintenance-image-push maintenance-fail-over
+
+disable-maintenance: get-cluster-credentials
+	$(eval export CONFIG)
+	$(eval export CONFIG_FILE=terraform/aks/config/${CONFIG}.tfvars.json)
+	@config_file="${CONFIG_FILE}"; \
+	namespace=$$(jq -er '.namespace' "$$config_file"); \
+	app_environment=$$(jq -er '.app_name // .environment_name // .environment' "$$config_file"); \
+	for app in api authz ui worker; do \
+		replicas=$$(jq -r --arg app "$$app" '.[$app + "_replicas"] // 1' "$$config_file"); \
+		kubectl -n "$$namespace" scale deployment/${SERVICE_SHORT}-"$$app_environment"-"$$app" --replicas "$$replicas"; \
+		kubectl -n "$$namespace" rollout status deployment/${SERVICE_SHORT}-"$$app_environment"-"$$app" --timeout=300s; \
+	done
+	./maintenance_page/scripts/failback.sh
+
+scale-app:
+	$(if ${REPLICAS},, $(error Missing REPLICAS))
+	@config_file="terraform/aks/config/${CONFIG}.tfvars.json"; \
+	namespace=$$(jq -er '.namespace' "$$config_file"); \
+	app_environment=$$(jq -er '.app_name // .environment_name // .environment' "$$config_file"); \
+	for app in api authz ui worker; do \
+		kubectl -n "$$namespace" scale deployment/${SERVICE_SHORT}-"$$app_environment"-"$$app" --replicas ${REPLICAS}; \
+	done
 
 dev-cluster:
 	$(eval CLUSTER_RESOURCE_GROUP_NAME=s189d01-tsc-dv-rg)

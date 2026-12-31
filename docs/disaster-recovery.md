@@ -3,6 +3,8 @@ This is an accompaniment to the [Teacher Services Disaster Recovery testing docu
 and [Teacher Services Disaster Recovery documentation](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md).
 
 See also the [Data recovery testing document](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/TRATransformationTeamDocs/_layouts/15/Doc.aspx?sourcedoc=%7BEEA3DDFA-B4E2-4987-9815-D9D7C644636E%7D&file=Draft_TRS_DR_Checklist.docx&action=default&mobileredirect=true).
+
+The maintenance workflow supports `dev`, `pre-production`, `tps-sandbox` and `production`. It does not configure `pentest`.
 ## Prerequisites
 We use the `pentest` environment for doing disaster recovery testing. Unlike production, the `pentest` environment does not have scheduled backups so we will need to manually create a backup prior to testing.
 
@@ -21,7 +23,7 @@ We use the `pentest` environment for doing disaster recovery testing. Unlike pro
 ### [Freeze pipeline](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#freeze-pipeline)
 * Skip this step for DR testing - there are no active pipelines merging into the `pentest` environment
 ### [Enable maintenance mode](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#enable-maintenance-mode)
-* Skip this step - TRS does not have a maintenance mode
+* Skip this step for DR testing because `pentest` is not configured in the maintenance workflow.
 ### [Recreate the lost postgres database server](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#recreate-the-lost-postgres-database-server)
 #### Option 1. Recover from Azure backups
 * Run the [Recover deleted postgres database workflow](https://github.com/DFE-Digital/teaching-record-system/actions/workflows/restore-deleted-postgres.yml):
@@ -39,7 +41,7 @@ We use the `pentest` environment for doing disaster recovery testing. Unlike pro
    * Subscription: `s189-teacher-services-cloud-test`
    * Resource group: `s189t01-trs-pt-rg`
    * Database: `s189t01-trs-pt-pg-ptr`
-2. Ignore the terraform changes as these are just to allow deployment to continue while in maintenenace mode - TRS does not have a maintenance mode
+2. Ignore the Terraform changes because they allow deployment while maintenance mode is active.
 3. Run the [Build and deploy workflow](https://github.com/DFE-Digital/teaching-record-system/actions/workflows/main.yml) against `main` branch
 3. If the following error occurs:
    ```
@@ -56,7 +58,7 @@ We use the `pentest` environment for doing disaster recovery testing. Unlike pro
 ### Validate app
 * See [Data recovery testing document](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/TRATransformationTeamDocs/_layouts/15/Doc.aspx?sourcedoc=%7BEEA3DDFA-B4E2-4987-9815-D9D7C644636E%7D&file=Draft_TRS_DR_Checklist.docx&action=default&mobileredirect=true) for steps
 ### Disable maintenance mode
-* Skip this step - TRS does not have a maintenance mode
+* Skip this step for DR testing because `pentest` is not configured in the maintenance workflow.
 ### Unfreeze pipeline
 * Skip this step for DR testing - there are no active pipelines merging into the `pentest` environment
 ## [Scenario 2: Loss of data](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#scenario-2-loss-of-data)
@@ -82,7 +84,7 @@ We use the `pentest` environment for doing disaster recovery testing. Unlike pro
 ### [Freeze pipeline](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#freeze-pipeline-1)
 * Skip this step for DR testing - there are no active pipelines merging into the `pentest` environment
 ### [Enable maintenance mode](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#enable-maintenance-mode-1)
-* Skip this step - TRS does not have a maintenance mode
+* Skip this step for DR testing because `pentest` is not configured in the maintenance workflow.
 ### [Consider backing up the database](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#consider-backing-up-the-database)
 * Skip this step for DR testing
 ### [Restore postgres database](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#restore-postgres-database)
@@ -120,7 +122,7 @@ We use the `pentest` environment for doing disaster recovery testing. Unlike pro
 ### [Validate app](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#validate-app-1)
 * See [Data recovery testing document](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/TRATransformationTeamDocs/_layouts/15/Doc.aspx?sourcedoc=%7BEEA3DDFA-B4E2-4987-9815-D9D7C644636E%7D&file=Draft_TRS_DR_Checklist.docx&action=default&mobileredirect=true) for steps
 ### [Disable maintenance mode](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#disable-maintenance-mode-1)
-* Skip this step - TRS does not have a maintenance mode
+* Skip this step for DR testing because `pentest` is not configured in the maintenance workflow.
 ### [Unfreeze pipeline](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#unfreeze-pipeline-1)
 * Skip this step for DR testing - there are no active pipelines merging into the `pentest` environment
 ### [Tidy up](https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/disaster-recovery.md#tidy-up)

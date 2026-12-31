@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-tps-sandbox-api.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-tps-sandbox-api.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-tps-sandbox-api
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-tps-sandbox-authz.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-tps-sandbox-authz.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-tps-sandbox-authz
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-tps-sandbox-ui.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-tps-sandbox-ui.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-tps-sandbox-ui
+            port:
+              number: 80

@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trs-maintenance
+spec:
+  selector:
+    app: trs-maintenance
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
