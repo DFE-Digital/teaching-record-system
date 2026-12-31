@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-pre-production-api.test.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-pre-production-api.test.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-maintenance
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-pre-production-authz.test.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-pre-production-authz.test.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-maintenance
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trs-pre-production-ui.test.teacherservices.cloud
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: trs-pre-production-ui.test.teacherservices.cloud
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: trs-maintenance
+            port:
+              number: 80
